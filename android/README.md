@@ -18,18 +18,23 @@ ring like a phone call (ringtone until answered, call screen over the lock scree
 
 ## Build and publish
 
+The app comes only from **Google Play** (Internal testing: family and friends). Use `/deploy`
+(`.claude/skills/deploy/SKILL.md`). By hand:
+
 ```
 cd android
-ANDROID_HOME=~/Android/Sdk JAVA_HOME=/opt/android-studio/jbr ./gradlew assembleRelease
-cp app/build/outputs/apk/release/app-release.apk ../data/android/minivoip.apk
-echo 0.3 > ../data/android/version   # the versionName you just built
+ANDROID_HOME=~/Android/Sdk JAVA_HOME=/opt/android-studio/jbr ./gradlew bundleRelease
+# 1. upload app/build/outputs/bundle/release/app-release.aab to Google Play (Internal testing), wait until it's available
+# 2. then tell the app pages a new version is out ("Update to …"):
+echo 0.6 > ../data/android/version   # the versionName you just built
 ```
 
-Phones download it at `/download/minivoip.apk` (the app's account page, "Get the Android app"; the QR code on the landing page and in the dashboard's phone window, which always gives the latest, so it never needs changing). Bump `versionCode` and
-`versionName` in `app/build.gradle.kts` for each new build, and write the new `versionName` to
-`data/android/version`: the app tells the page its version (`MinivoipAndroid.version()`, from 0.3), and the account page
-shows it, with "Update to …" when the published one is newer.
+Every "Get the Android app" button and the QR code use `/download/minivoip.apk`, which now sends people to
+Google Play (`MINIVOIP_PLAY_URL` in `.env`: Play's invite link for testers; empty, the app's Play page). The
+address never changes, so QR codes already shared keep working. In the app, "Update the app" opens Google
+Play's update screen (`PlayStoreUpdate`). Bump `versionCode` and `versionName` in `app/build.gradle.kts` for each
+new build: Google Play refuses a versionCode it has already seen.
 
 **Signing key:** `android/release-keystore.jks`, passwords in `android/local.properties` (both gitignored). Back them
-up: without that key, phones can't update the app and must uninstall it first. The server address is `SERVER` in
+up: it is the upload key for Google Play. The server address is `SERVER` in
 `local.properties` (default https://voip.dresdell.com).

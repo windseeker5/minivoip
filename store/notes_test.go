@@ -109,7 +109,7 @@ func TestNotesBelongToTheirAccount(t *testing.T) {
 	if _, err := s.NoteByID(sue.AccountID, id); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("someone else reads it: %v", err)
 	}
-	if err := s.DeleteNote(sue.AccountID, id); !errors.Is(err, ErrNotFound) {
+	if _, err := s.DeleteNote(sue.AccountID, id); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("someone else deletes it: %v", err)
 	}
 	if list, _ := s.Notes(sue.AccountID); len(list) != 0 {
@@ -137,16 +137,16 @@ func TestFinishNoteCuts(t *testing.T) {
 	u := notesAccount(t, s, "joe@example.com", "joes")
 	id, _ := s.AddNote("joes", NoteCall, "notes/a.webm", "audio/webm", 10)
 	s.ClaimNote()
-	actions := make([]string, maxNoteActions+5)
+	actions := make([]Action, maxNoteActions+5)
 	for i := range actions {
-		actions[i] = strings.Repeat("é", maxNoteAction+5)
+		actions[i].Text = strings.Repeat("é", maxNoteAction+5)
 	}
-	if err := s.FinishNote(id, strings.Repeat("é", maxNoteSummary+5), actions); err != nil {
+	if err := s.FinishNote(id, Written{Summary: strings.Repeat("é", maxNoteSummary+5), Actions: actions}); err != nil {
 		t.Fatal(err)
 	}
 	n, _ := s.NoteByID(u.AccountID, id)
-	if len([]rune(n.Summary)) != maxNoteSummary || len(n.NextActions) != maxNoteActions || len([]rune(n.NextActions[0])) != maxNoteAction {
-		t.Fatalf("%d %d %d", len([]rune(n.Summary)), len(n.NextActions), len([]rune(n.NextActions[0])))
+	if len([]rune(n.Summary)) != maxNoteSummary || len(n.Actions) != maxNoteActions || len([]rune(n.Actions[0].Text)) != maxNoteAction {
+		t.Fatalf("%d %d %d", len([]rune(n.Summary)), len(n.Actions), len([]rune(n.Actions[0].Text)))
 	}
 }
 
@@ -373,9 +373,9 @@ func TestNotesListHasNoTranscripts(t *testing.T) {
 	if err := s.SaveTranscript(n, []NoteLine{{Speaker: "speaker_0", Text: "Bonjour"}}, 10, 10); err != nil {
 		t.Fatal(err)
 	}
-	s.FinishNote(id, "Joe", []string{"Call"})
+	s.FinishNote(id, Written{Summary: "Joe", Actions: []Action{{Text: "Call"}}})
 	list, err := s.Notes(u.AccountID)
-	if err != nil || len(list) != 1 || list[0].Transcript != nil || list[0].Summary != "Joe" || list[0].NextActions[0] != "Call" {
+	if err != nil || len(list) != 1 || list[0].Transcript != nil || list[0].Summary != "Joe" || list[0].Actions[0].Text != "Call" {
 		t.Fatalf("%+v %v", list, err)
 	}
 	if one, _ := s.NoteByID(u.AccountID, id); len(one.Transcript) != 1 {

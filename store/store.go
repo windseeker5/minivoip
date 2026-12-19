@@ -267,6 +267,35 @@ var migrations = []string{
 	ALTER TABLE note_usage ADD COLUMN voicemail INTEGER NOT NULL DEFAULT 0;
 	UPDATE note_usage SET billed = seconds;
 	`,
+	// 22: notes that say more: a title, the caller's name, what was decided and the
+	// topics with their times (store/written.go). next_actions becomes a list of
+	// {text, due, done}; older notes keep their plain sentences, read as such.
+	`
+	ALTER TABLE note ADD COLUMN title TEXT NOT NULL DEFAULT '';
+	ALTER TABLE note ADD COLUMN caller TEXT NOT NULL DEFAULT '';
+	ALTER TABLE note ADD COLUMN decisions TEXT NOT NULL DEFAULT '';
+	ALTER TABLE note ADD COLUMN topics TEXT NOT NULL DEFAULT '';
+	`,
+	// 23: Undo after deleting a note or a message: deleted ones wait a little
+	// before they're gone for good (purgeDeleted).
+	`
+	ALTER TABLE note ADD COLUMN deleted_at TEXT;
+	ALTER TABLE voicemail ADD COLUMN deleted_at TEXT;
+	`,
+	// 24: a note's private links: who has one reads the parts chosen, nothing else,
+	// until it expires or the owner turns it off.
+	`
+	CREATE TABLE note_share (
+		token      TEXT PRIMARY KEY,
+		note_id    INTEGER NOT NULL REFERENCES note(id) ON DELETE CASCADE,
+		summary    INTEGER NOT NULL,
+		actions    INTEGER NOT NULL,
+		transcript INTEGER NOT NULL,
+		expires_at TEXT NOT NULL,
+		created_at TEXT NOT NULL DEFAULT (datetime('now')),
+		UNIQUE (note_id, summary, actions, transcript)
+	);
+	`,
 }
 
 // Open opens (and creates or upgrades) the database file at path.

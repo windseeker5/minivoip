@@ -1,0 +1,22 @@
+package layouts
+
+// Paper is a page meant to be printed or read by someone outside (pages/notes.templ):
+// only its own stylesheet, always light, never in a search engine.
+templ Paper(title, lang string) {
+	<!DOCTYPE html>
+	<html lang={ lang }>
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			<meta name="color-scheme" content="light"/>
+			<meta name="robots" content="noindex, nofollow"/>
+			<link rel="icon" type="image/png" href="/assets/brand/icon.png"/>
+			<link rel="stylesheet" href="/assets/css/fonts.css"/>
+			<link rel="stylesheet" href="/assets/css/dash.css"/>
+			<title>{ title }</title>
+		</head>
+		<body class="np-page">
+			{ children... }
+		</body>
+	</html>
+}

@@ -32,7 +32,7 @@ func (s *Server) dashboard(w http.ResponseWriter, r *http.Request, u store.User)
 		serverError(w, r, err)
 		return
 	}
-	latest, err := s.Store.CallHistory(u.AccountID, 3)
+	history, err := s.Store.Calls(u.AccountID, s.onPremium(u), false)
 	if err != nil {
 		serverError(w, r, err)
 		return
@@ -43,7 +43,7 @@ func (s *Server) dashboard(w http.ResponseWriter, r *http.Request, u store.User)
 		Host:   baseURL(r),
 		Here:   s.here(l),
 		Phones: s.Store.DeviceCount(u.AccountID),
-		Latest: latest,
+		Calls:  history,
 	}))
 }
 

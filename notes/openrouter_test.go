@@ -156,13 +156,13 @@ func TestOpenRouterScribeTextOnly(t *testing.T) {
 
 func TestOpenRouterChat(t *testing.T) {
 	srv, got := fakeOpenRouter(t, func(openRouterRequest) string {
-		return `{"choices":[{"finish_reason":"stop","message":{"content":"{\"summary\":\" Marie veut la chambre bleue. \",\"next_actions\":[\"Rappeler Marie\"]}"}}]}`
+		return `{"choices":[{"finish_reason":"stop","message":{"content":"{\"title\":\"Chambre bleue\",\"caller\":\"Marie\",\"summary\":\" Marie veut la chambre bleue. \",\"decisions\":[],\"topics\":[],\"next_actions\":[{\"action\":\"Rappeler Marie\",\"due\":\"\"}]}"}}]}`
 	})
-	note, err := (&OpenRouterChat{Key: "secret", URL: srv.URL}).Summarize(context.Background(), twoLines.Lines, store.French, []string{"Marie"})
+	note, err := (&OpenRouterChat{Key: "secret", URL: srv.URL}).Summarize(context.Background(), store.Note{Transcript: twoLines.Lines, Language: store.French, People: []string{"Marie"}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if note.Text != "Marie veut la chambre bleue." || len(note.NextActions) != 1 {
+	if note.Summary != "Marie veut la chambre bleue." || len(note.Actions) != 1 {
 		t.Errorf("note: %+v", note)
 	}
 	r := (*got)[0]
@@ -212,7 +212,7 @@ func TestOpenRouterErrorsAndRedirects(t *testing.T) {
 			io.WriteString(w, strings.Repeat("no", 1000))
 		}))
 		_, scribeErr := (&OpenRouterScribe{Key: "k", URL: srv.URL}).Transcribe(context.Background(), file, "audio/webm", nil)
-		_, chatErr := (&OpenRouterChat{Key: "k", URL: srv.URL}).Summarize(context.Background(), twoLines.Lines, store.French, nil)
+		_, chatErr := (&OpenRouterChat{Key: "k", URL: srv.URL}).Summarize(context.Background(), store.Note{Transcript: twoLines.Lines, Language: store.French})
 		srv.Close()
 		for _, err := range []error{scribeErr, chatErr} {
 			if err == nil || errors.Is(err, ErrPermanent) != permanent || len(err.Error()) > 500 {
@@ -232,7 +232,7 @@ func TestOpenRouterErrorsAndRedirects(t *testing.T) {
 	if _, err := (&OpenRouterScribe{Key: "k", URL: srv.URL}).Transcribe(context.Background(), file, "audio/webm", nil); err == nil {
 		t.Error("scribe: a redirect counted as an answer")
 	}
-	if _, err := (&OpenRouterChat{Key: "k", URL: srv.URL}).Summarize(context.Background(), twoLines.Lines, store.French, nil); err == nil {
+	if _, err := (&OpenRouterChat{Key: "k", URL: srv.URL}).Summarize(context.Background(), store.Note{Transcript: twoLines.Lines, Language: store.French}); err == nil {
 		t.Error("chat: a redirect counted as an answer")
 	}
 	if reached {

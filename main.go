@@ -106,6 +106,15 @@ func main() {
 			time.Sleep(24 * time.Hour)
 		}
 	}()
+	// What the owner deleted goes for good once Undo is past.
+	go func() {
+		for {
+			time.Sleep(5 * time.Minute)
+			if err := db.PurgeDeleted(); err != nil {
+				fmt.Fprintln(os.Stderr, "deleted notes and messages:", err)
+			}
+		}
+	}()
 
 	ln, err := listen()
 	if err != nil {

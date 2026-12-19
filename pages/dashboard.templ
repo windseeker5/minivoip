@@ -22,12 +22,11 @@ type LineForm struct {
 
 // dashShell is the logged-in frame (DESIGN.md "Dashboard"): a menu on the
 // left with the phone app and the account at its foot; on a phone a top bar
-// and tabs at the bottom, like an app. Pages sit on light grey in white
-// cards. They need no component scripts (layouts.Lean); the account menu is
-// a native popover.
+// and tabs at the bottom, like an app. They need no component scripts
+// (layouts.Lean); the account menu is a native popover.
 templ dashShell(title, email, current string) {
 	@layouts.Lean(title+" · minivoip", "") {
-		<link rel="stylesheet" href="/assets/css/fonts.css"/>
+		<link rel="stylesheet" href="/assets/css/dash.css"/>
 		<div class="dash min-h-dvh md:grid md:grid-cols-[248px_minmax(0,1fr)]">
 			<header class="sticky top-0 z-40 flex h-14 items-center justify-between border-b bg-background pr-2 pl-4 md:hidden">
 				@brand()
@@ -35,7 +34,7 @@ templ dashShell(title, email, current string) {
 					@avatar(email)
 				</button>
 			</header>
-			<aside class="sticky top-0 hidden h-dvh flex-col border-r bg-background px-3.5 pt-5 pb-4 md:flex">
+			<aside class="sticky top-0 hidden h-dvh flex-col border-r bg-[var(--side)] px-3.5 pt-5 pb-4 md:flex">
 				<div class="px-2.5">
 					@brand()
 				</div>
@@ -43,34 +42,25 @@ templ dashShell(title, email, current string) {
 					@sideTab("/dashboard", "Home", current, 0) {
 						@icon.House(icon.Props{Class: "size-[18px]"})
 					}
+					@sideTab(callsTab, "Calls", current, newMessages(ctx)) {
+						@icon.Phone(icon.Props{Class: "size-[18px]"})
+					}
 					@sideTab("/dashboard/menu", "What callers hear", current, 0) {
 						@icon.AudioLines(icon.Props{Class: "size-[18px]"})
-					}
-					@sideTab("/dashboard/voicemail", "Messages", current, newMessages(ctx)) {
-						@icon.Voicemail(icon.Props{Class: "size-[18px]"})
-					}
-					@sideTab(notesTab, "Notes", current, 0) {
-						@icon.NotebookText(icon.Props{Class: "size-[18px]"})
 					}
 					@sideTab("/dashboard/business", "Business", current, 0) {
 						@icon.Store(icon.Props{Class: "size-[18px]"})
 					}
 				</nav>
-				<div class="mt-auto flex flex-col gap-1.5">
-					<a href="/app" data-phone-window class="focus-inset flex items-center gap-3 rounded-xl p-2.5 shadow-[inset_0_0_0_1px_var(--border)] hover:bg-muted">
-						<span class="grid size-9 flex-none place-items-center rounded-[10px] bg-muted">
-							@icon.Smartphone(icon.Props{Class: "size-[18px]"})
-						</span>
-						<span class="min-w-0 flex-1">
-							<span class="block font-medium">Phone app</span>
-							<span class="block text-xs text-muted-foreground">Get it on your phone</span>
-						</span>
-						@icon.QrCode(icon.Props{Class: "size-[18px] flex-none text-muted-foreground"})
+				<div class="mt-auto flex flex-col gap-1">
+					<a href="/app" data-phone-window class="focus-inset flex min-h-11 items-center gap-3 rounded-[10px] px-2.5 font-medium text-muted-foreground hover:bg-background hover:text-foreground">
+						@icon.Smartphone(icon.Props{Class: "size-[18px]"})
+						Get the phone app
 					</a>
-					<button type="button" popovertarget="account-menu" class="focus-inset flex items-center gap-2.5 rounded-xl p-2.5 text-left hover:bg-muted" data-account-button>
+					<button type="button" popovertarget="account-menu" class="focus-inset flex items-center gap-2.5 rounded-xl p-2.5 text-left hover:bg-background" data-account-button>
 						@avatar(email)
 						<span class="min-w-0 flex-1">
-							<span class="block text-[13px] font-semibold">Your account</span>
+							<span class="block truncate text-[13px] font-semibold">{ accountName(ctx) }</span>
 							<span class="block truncate text-xs text-muted-foreground">{ email }</span>
 						</span>
 						@icon.ChevronsUpDown(icon.Props{Class: "size-4 flex-none text-muted-foreground"})
@@ -85,18 +75,15 @@ templ dashShell(title, email, current string) {
 					Questions? <a href="mailto:kdresdell@minipass.me" class="underline underline-offset-4 hover:text-foreground">kdresdell@minipass.me</a>
 				</footer>
 			</div>
-			<nav aria-label="Dashboard" class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-background px-1.5 pt-1.5 max-[359px]:px-0 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden">
+			<nav aria-label="Dashboard" class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t bg-background px-1.5 pt-1.5 max-[359px]:px-0 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden">
 				@bottomTab("/dashboard", "Home", current, 0) {
 					@icon.House(icon.Props{Class: "size-[22px]"})
 				}
+				@bottomTab(callsTab, "Calls", current, newMessages(ctx)) {
+					@icon.Phone(icon.Props{Class: "size-[22px]"})
+				}
 				@bottomTab("/dashboard/menu", "Callers hear", current, 0) {
 					@icon.AudioLines(icon.Props{Class: "size-[22px]"})
-				}
-				@bottomTab("/dashboard/voicemail", "Messages", current, newMessages(ctx)) {
-					@icon.Voicemail(icon.Props{Class: "size-[22px]"})
-				}
-				@bottomTab(notesTab, "Notes", current, 0) {
-					@icon.NotebookText(icon.Props{Class: "size-[22px]"})
 				}
 				@bottomTab("/dashboard/business", "Business", current, 0) {
 					@icon.Store(icon.Props{Class: "size-[22px]"})
@@ -109,13 +96,13 @@ templ dashShell(title, email, current string) {
 	}
 }
 
-// sideTab is one line of the left menu; the open page is shaded.
+// sideTab is one line of the left menu; the open page is a white row.
 templ sideTab(href, text, current string, count int) {
 	<a
 		href={ templ.SafeURL(href) }
 		class={ "focus-inset flex items-center gap-3 rounded-[10px] px-2.5 py-2.5 font-medium",
-			templ.KV("bg-muted text-foreground", href == current),
-			templ.KV("text-muted-foreground hover:bg-muted hover:text-foreground", href != current) }
+			templ.KV("bg-background text-foreground shadow-[0_0_0_1px_var(--border)]", href == current),
+			templ.KV("text-muted-foreground hover:bg-background hover:text-foreground", href != current) }
 		if href == current {
 			aria-current="page"
 		}
@@ -124,9 +111,6 @@ templ sideTab(href, text, current string, count int) {
 		{ text }
 		if count > 0 {
 			@countBadge(count, "ml-auto")
-		}
-		if href == notesTab && onBasic(ctx) {
-			@premiumTag("ml-auto")
 		}
 	</a>
 }
@@ -157,7 +141,7 @@ templ premiumTag(class string) {
 
 // countBadge is the orange number of new messages.
 templ countBadge(count int, class string) {
-	<span class={ "grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#c2410c] px-1.5 text-[11px] font-semibold text-white tabular-nums", class } data-tab-count>{ strconv.Itoa(count) }<span class="sr-only">new</span></span>
+	<span class={ "grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[var(--due)] px-1.5 text-[11px] font-semibold text-[var(--due-ink)] tabular-nums", class } data-tab-count>{ strconv.Itoa(count) }<span class="sr-only">new</span></span>
 }
 
 // avatar is the account's round letter.
@@ -373,7 +357,7 @@ templ logoPicker(id, text string, submit bool, required bool) {
 			data-logo-submit
 		}
 	/>
-	@button.Button(button.Props{Variant: button.VariantOutline, Class: "self-start " + tap, Attributes: templ.Attributes{"data-logo-pick": id}}) {
+	@button.Button(button.Props{Variant: button.VariantOutline, Class: "self-start " + pill, Attributes: templ.Attributes{"data-logo-pick": id}}) {
 		@icon.ImageUp()
 		{ text }
 	}
@@ -405,62 +389,83 @@ func businessNote(msg string) (text string, bad bool) {
 	return "", false
 }
 
-// pill makes the Home tab's buttons round, as in DESIGN.md "Dashboard".
-const pill = "rounded-full px-4 " + tap
+// pill is the dashboard's one button: round, 40px, 44px on a phone (as .dh-btn).
+const pill = "h-10 rounded-full px-4 text-[15px] " + tap
 
-// card is a white card on the dashboard's grey.
+// card is a box with a hairline, on "Business".
 const card = "rounded-2xl bg-card p-5 shadow-[0_0_0_1px_var(--border)] sm:p-6"
 
-// Dashboard is the Home tab: the next setup step, the line (is it on, its
-// link), where to put it and the latest calls. Anything technical (the
-// website code) opens in a window only when the owner picks it.
+// Dashboard is the Home tab: is the line on, its link, what waits for the owner
+// today and the latest calls, with where to share the line and what callers hear
+// beside them. Anything technical (the website code) opens in a window only when
+// the owner picks it.
 templ Dashboard(h HomeTab) {
 	{{ l := h.Line }}
-	{{ left, next := nextStep(h.steps()) }}
 	@dashShell("Home", h.Email, "/dashboard") {
-		<h1 class="text-[22px] font-semibold tracking-[-0.025em] md:text-[26px]">Home</h1>
-		if left > 0 {
-			@setupBand(left, next)
-		}
-		<div class="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-			<section class={ card + " lg:col-span-2" } aria-label="Your line">
-				<div class="flex items-center gap-3.5">
-					@dashBadge(l, "size-14 text-lg")
-					<div class="min-w-0">
-						<p class="lp-display text-xl leading-tight font-semibold tracking-[-0.02em] text-balance">{ l.Business }</p>
-						@lineStatus(h)
-					</div>
+		<div class="dh">
+			<div class="flex items-center gap-4">
+				@dashBadge(l, "size-14 text-lg")
+				<div class="min-w-0">
+					<h1 class="dh-title">{ l.Business }</h1>
+					@lineStatus(h)
 				</div>
-				<div class="mt-5 flex flex-col gap-4 border-t pt-5 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
-					<div class="min-w-0">
-						<p class="text-[13px] font-medium text-muted-foreground">Your call link</p>
-						<p id="call-link" data-value={ h.callURL() } class="lp-display mt-0.5 text-xl leading-snug font-medium tracking-[-0.02em] [overflow-wrap:anywhere]"><span class="text-muted-foreground">{ h.hostName() }/call/</span>{ l.Name }</p>
-					</div>
-					<div class="flex gap-2.5 sm:flex-none max-sm:[&>*]:flex-1">
-						@copyButton("call-link", "Copy link", pill, true)
-						@button.Button(button.Props{Href: h.callURL(), Target: "_blank", Variant: button.VariantOutline, Class: pill}) {
-							@icon.Phone()
-							Try it
-						}
-					</div>
+			</div>
+			<div class="dh-strip" aria-label="Your line">
+				<div>
+					<p class="dh-mut dh-sm">Your call link</p>
+					<p id="call-link" data-value={ h.callURL() } class="dh-strip-link"><span class="dh-mut">{ h.hostName() }/call/</span>{ l.Name }</p>
 				</div>
-			</section>
-			@hearCard(l)
-			<section class={ card } aria-labelledby="share-title">
-				<h2 id="share-title" class="text-[17px] font-semibold tracking-[-0.015em]">Share your line</h2>
-				<p class="text-sm text-muted-foreground">Where do you want people to call you from?</p>
-				<ul class="mt-3 -mb-2">
-					@shareRow("dlg-website", "On your website", "A Call button in the corner of every page", "Set it up", icon.Globe(icon.Props{Class: "size-[18px]"}))
-					@shareRow("dlg-email", "In your emails", "A \"Call us\" line for your signature", "Get the line", icon.Mail(icon.Props{Class: "size-[18px]"}))
-					if l.Premium {
-						@shareRow("dlg-room", "Video meetings", "Your own meeting room, with a link to send", "Open", icon.Video(icon.Props{Class: "size-[18px]"}))
-					} else {
-						@shareRow("dlg-room", "Video meetings", "Your own meeting room comes with Premium", "See what it does", icon.Video(icon.Props{Class: "size-[18px]"}))
+				<div class="dh-strip-buttons">
+					@copyButton("call-link", "Copy link", pill, true)
+					@button.Button(button.Props{Href: h.callURL(), Target: "_blank", Variant: button.VariantOutline, Class: pill}) {
+						@icon.Phone()
+						Try it
 					}
-				</ul>
-			</section>
-			<div class={ card }>
-				@latestCalls(h.Latest)
+				</div>
+			</div>
+			<div class="dh-two">
+				<div>
+					<section aria-labelledby="today-title" data-today>
+						<h2 id="today-title">For you today</h2>
+						if list := h.today(); len(list) > 0 {
+							<ul class="mt-2.5">
+								for _, t := range list {
+									@todayRow(t)
+								}
+							</ul>
+						} else {
+							<p class="dh-mut mt-2.5 border-t pt-3.5" data-today-empty>Nothing waits for you. New messages and things to do show up here.</p>
+						}
+					</section>
+					<section class="mt-8" aria-labelledby="latest-title">
+						<div class="dh-between">
+							<h2 id="latest-title">Latest calls</h2>
+							if len(h.Calls) > 0 {
+								<a href={ callsTab } class="dh-link">See all</a>
+							}
+						</div>
+						if latest := h.latest(); len(latest) > 0 {
+							<ul class="mt-1.5" data-latest>
+								for _, r := range latest {
+									@latestRow(r, l.Premium)
+								}
+							</ul>
+						} else {
+							<p class="dh-mut mt-2.5 border-t pt-3.5" data-latest>No calls yet. Press Try it to hear what your callers hear.</p>
+						}
+					</section>
+				</div>
+				<div class="grid grid-cols-1 content-start gap-8 max-lg:sm:grid-cols-2">
+					<section aria-labelledby="share-title">
+						<h2 id="share-title">Share your line</h2>
+						<ul class="dh-list">
+							@shareRow("dlg-website", "On your website", icon.Globe())
+							@shareRow("dlg-email", "In your emails", icon.Mail())
+							@shareRow("dlg-room", "Video meetings", icon.Video())
+						</ul>
+					</section>
+					@hearRows(l)
+				</div>
 			</div>
 		</div>
 		@websiteSheet(h)
@@ -492,92 +497,73 @@ templ lineStatus(h HomeTab) {
 	</p>
 }
 
-// shareRow is one place to put the call link; the whole row opens its window.
-templ shareRow(open, title, hint, action string, ic templ.Component) {
-	<li class="border-t">
-		<button type="button" data-open={ open } class="focus-inset group flex w-full items-center gap-3.5 py-3.5 text-left">
-			<span class="grid size-10 flex-none place-items-center rounded-xl bg-muted">
-				@ic
-			</span>
-			<span class="min-w-0 flex-1">
-				<span class="block font-semibold">{ title }</span>
-				<span class="block text-[13px] text-muted-foreground">{ hint }</span>
-			</span>
-			<span class="flex-none rounded-full px-3.5 py-1.5 text-[13px] font-semibold shadow-[inset_0_0_0_1px_var(--border)] group-hover:bg-muted max-sm:hidden">{ action }</span>
-			@icon.ChevronRight(icon.Props{Class: "size-4 flex-none text-muted-foreground sm:hidden"})
+// shareRow is one place to put the call link; it opens its window.
+templ shareRow(open, title string, ic templ.Component) {
+	<li>
+		<button type="button" data-open={ open } class="dh-go focus-inset">
+			@ic
+			<b>{ title }</b>
+			if open == "dlg-room" && onBasic(ctx) {
+				@premiumTag("")
+			}
+			@icon.ChevronRight()
 		</button>
 	</li>
 }
 
-// stepButton does what a setup step asks: opens its window or its page.
-templ stepButton(s setupStep, class string) {
-	if s.Open != "" {
-		@button.Button(button.Props{Class: class, Attributes: templ.Attributes{"data-open": s.Open}}) {
-			{ s.Action }
-		}
-	} else {
-		@button.Button(button.Props{Href: s.Href, Class: class}) {
-			{ s.Action }
-		}
-	}
-}
-
-// setupBand is the next setup step, in peach at the top of Home, ticked from
-// what the line really has (a menu of its own, a phone that gets
-// notifications, a logo). It goes away once all three are done.
-templ setupBand(left int, next setupStep) {
-	<div class="mt-4 flex flex-col gap-3 rounded-2xl bg-[#fff4ec] p-4 shadow-[inset_0_0_0_1px_#ffd9c4] sm:flex-row sm:items-center sm:gap-5 sm:px-5 dark:bg-[#2a1a12] dark:shadow-[inset_0_0_0_1px_#4a2a1c]" data-setup-band>
-		<div class="min-w-0 flex-1">
-			<p class="font-semibold">{ stepsLeftText(left, next) }</p>
-			<p class="mt-0.5 text-sm text-muted-foreground">{ next.Hint }</p>
+// todayRow is one thing that waits for the owner, with the button that deals with it.
+templ todayRow(t todayItem) {
+	<li class="dh-row is-centered" data-today-row={ t.Kind }>
+		<span class="dh-ic">
+			switch t.Kind {
+				case "message":
+					@icon.Voicemail()
+				case "todo":
+					@icon.ListChecks()
+				default:
+					@icon.Sparkles()
+			}
+		</span>
+		<div>
+			<p class="dh-row-title" lang={ t.Lang }>{ t.Title }</p>
+			<p class="dh-row-line">{ t.Hint }</p>
 		</div>
-		@stepButton(next, pill+" sm:flex-none max-sm:w-full")
-	</div>
+		if t.Open != "" {
+			<button type="button" class="dh-btn" data-open={ t.Open }>{ t.Action }</button>
+		} else {
+			<a href={ templ.SafeURL(t.Href) } class="dh-btn">{ t.Action }</a>
+		}
+	</li>
 }
 
-// latestCalls is the last three calls and voicemails (the phone app's list).
-templ latestCalls(list []store.HistoryEntry) {
-	<section aria-labelledby="latest-title">
-		<h2 id="latest-title" class="text-[17px] font-semibold tracking-[-0.015em]">Latest calls</h2>
-		if len(list) == 0 {
-			<p class="mt-3 border-t pt-3.5 text-sm text-muted-foreground" data-latest>No calls yet. Press Try it to hear what your callers hear.</p>
-		} else {
-			<ul class="mt-3" data-latest>
-				for _, e := range list {
-					<li class="flex items-center gap-3 border-t py-3">
-						<span
-							class={ "grid size-9 flex-none place-items-center rounded-full",
-							templ.KV("bg-foreground text-background", e.Voicemail != nil && !e.Voicemail.Listened),
-							templ.KV("bg-muted", e.Voicemail == nil || e.Voicemail.Listened),
-							templ.KV("text-[#d33a2c]", entryKind(e) == "missed") }
-						>
-							switch entryKind(e) {
-								case "voicemail":
-									@icon.Voicemail(icon.Props{Class: "size-4"})
-								case "answered":
-									@icon.PhoneIncoming(icon.Props{Class: "size-4"})
-								default:
-									@icon.PhoneMissed(icon.Props{Class: "size-4"})
-							}
-						</span>
-						<div class="min-w-0 flex-1">
-							<p class="font-semibold">
-								{ entryTitle(e) }
-								if n := entryLength(e); n != "" {
-									<span class="font-normal text-muted-foreground tabular-nums">· { n }</span>
-								}
-							</p>
-							if e.Option != "" {
-								<p class="truncate text-[13px] text-muted-foreground">Chose { e.Option }</p>
-							}
-						</div>
-						<span class="text-[13px] whitespace-nowrap text-muted-foreground tabular-nums">{ latestWhen(e.At) }</span>
-					</li>
-				}
-			</ul>
-		}
-		<a href="/dashboard/voicemail" class="mt-2 inline-flex min-h-11 items-center font-semibold underline decoration-border underline-offset-4 hover:decoration-foreground">Your messages</a>
-	</section>
+// latestRow is a call on Home: a line that leads to its note, or to its place in the
+// Calls tab.
+templ latestRow(r callRow, premium bool) {
+	<li class="dh-row">
+		<span class={ "dh-ic", templ.KV("is-missed", shows(ShowMissed, r.HistoryEntry)) }>
+			switch {
+				case r.Voicemail != nil:
+					@icon.Voicemail()
+				case r.Note != nil && r.Note.Kind == store.NoteRoom:
+					@icon.Video()
+				case r.Outcome == "answered":
+					@icon.Phone()
+				default:
+					@icon.PhoneMissed()
+			}
+		</span>
+		<p class="dh-row-title">
+			if href := rowHref(r); premium && href != "" {
+				<a href={ templ.SafeURL(href) } if written(r.HistoryEntry) { lang={ string(r.Note.Language) } }>{ r.Title }</a>
+			} else if r.Voicemail != nil {
+				<a href={ templ.SafeURL(messageURL(r.Voicemail.ID)) }>{ r.Title }</a>
+			} else {
+				{ r.Title }
+			}
+		</p>
+		<p class="dh-row-line" style="grid-column:2">{ r.Line }</p>
+		@rowWhen(r.HistoryEntry, latestWhen(r.At))
+	</li>
 }
 
 // sheet is a window over the dashboard (a native dialog: dashboard.js opens
@@ -703,7 +689,7 @@ templ phoneSheet(email string) {
 templ Password(email, problem string, saved bool) {
 	@dashShell("Change password", email, "") {
 		<div class="max-w-md">
-			<h1 class="text-[22px] font-semibold tracking-[-0.025em] md:text-[26px]">Change password</h1>
+			<h1 class="dh-title">Change password</h1>
 			<p class="mt-2 text-muted-foreground">Your other phones and computers will be logged out. They ring again once you log in on them.</p>
 			if saved {
 				<p class="mt-6 rounded-lg bg-muted px-3 py-2 text-sm" role="status" data-password-saved>Your password is changed.</p>
@@ -729,7 +715,7 @@ templ Password(email, problem string, saved bool) {
 templ Language(email string, current store.Language, problem string, saved bool) {
 	@dashShell("Language of your notes", email, "") {
 		<div class="max-w-md">
-			<h1 class="text-[22px] font-semibold tracking-[-0.025em] md:text-[26px]">Language of your notes</h1>
+			<h1 class="dh-title">Language of your notes</h1>
 			<p class="mt-2 text-muted-foreground">Premium writes the summary and the next actions of your calls in this language. What people said stays in the words they used, and this site stays in English.</p>
 			if saved {
 				<p class="mt-6 rounded-lg bg-muted px-3 py-2 text-sm" role="status" data-language-saved>Your language is saved.</p>
@@ -748,7 +734,7 @@ templ Language(email string, current store.Language, problem string, saved bool)
 templ Business(email string, l lines.Line, callURL, plan, note string) {
 	@dashShell("Business", email, "/dashboard/business") {
 		<div class="max-w-3xl">
-			<h1 class="text-[22px] font-semibold tracking-[-0.025em] md:text-[26px]">Your business</h1>
+			<h1 class="dh-title">Your business</h1>
 			<p class="mt-2 text-muted-foreground">What your callers see.</p>
 			if text, bad := businessNote(note); bad {
 				<div class="mt-6">
@@ -784,7 +770,7 @@ templ Business(email string, l lines.Line, callURL, plan, note string) {
 					<dt class="font-semibold">Name</dt>
 					<dd>
 						<form method="post" action="/dashboard/business" class="flex flex-col gap-2 sm:flex-row sm:items-center" data-business-form>
-							@input.Input(input.Props{ID: "business", Name: "business", Value: l.Business, Required: true, Class: "h-10", Attributes: templ.Attributes{"aria-label": "Business name", "autocomplete": "organization"}})
+							@input.Input(input.Props{ID: "business", Name: "business", Value: l.Business, Required: true, Class: "h-11 md:h-10", Attributes: templ.Attributes{"aria-label": "Business name", "autocomplete": "organization"}})
 							@button.Button(button.Props{Type: button.TypeSubmit, Variant: button.VariantOutline, Class: "h-10 flex-none " + pill}) {
 								Save
 							}

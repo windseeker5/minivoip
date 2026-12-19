@@ -8,12 +8,15 @@ type viewerKey struct{}
 type Viewer struct {
 	// Admin is minivoip staff: the account menu links to the admin page.
 	Admin bool
-	// NewMessages counts the unheard voicemails for the Messages tab; it is
+	// NewMessages counts the unheard voicemails for the Calls tab; it is
 	// only called when a dashboard page renders.
 	NewMessages func() int
-	// Premium says whether the account is on Premium, for the Notes tab's tag;
+	// Premium says whether the account is on Premium, for what only Premium has;
 	// also only called when a dashboard page renders.
 	Premium func() bool
+	// Business names the account in the menu; also only called when a dashboard
+	// page renders.
+	Business func() string
 	// Host is this site's address as the user sees it, like https://voip.dresdell.com.
 	Host string
 	// AppVersion is the Android app phones download, "" when unknown; also only
@@ -50,4 +53,14 @@ func newMessages(ctx context.Context) int {
 		return f()
 	}
 	return 0
+}
+
+// accountName is the business, at the foot of the dashboard's menu.
+func accountName(ctx context.Context) string {
+	if f := viewer(ctx).Business; f != nil {
+		if name := f(); name != "" {
+			return name
+		}
+	}
+	return "Your account"
 }

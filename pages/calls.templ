@@ -1,0 +1,273 @@
+package pages
+
+import (
+	"strconv"
+
+	"minivoip/components/icon"
+	"minivoip/store"
+)
+
+// Calls is the Calls tab: every call, message and meeting on one row each, with its
+// note. calls.js searches as you type, plays messages in the list and saves the
+// notes switch.
+templ Calls(d CallsTab) {
+	@dashShell("Calls", d.Email, callsTab) {
+		<div class="dh" data-calls>
+			<div class="dh-between">
+				<h1 class="dh-title">Calls</h1>
+				<button type="button" class="dh-btn" data-open="dlg-notes" data-notes-button>
+					if d.Premium {
+						<span class={ "dh-dot", templ.KV("is-on", d.TakeNotes), templ.KV("is-off", !d.TakeNotes) } style="margin:0"></span>
+						if d.TakeNotes {
+							Notes on
+						} else {
+							Notes off
+						}
+						<span class="dh-mut dh-num max-sm:hidden">{ hours(d.Seconds) } of 10 h</span>
+					} else {
+						Notes
+						@premiumTag("")
+					}
+					@icon.Settings2()
+				</button>
+			</div>
+			<form action={ callsTab } method="get" role="search" class="dh-search" data-search>
+				@icon.Search()
+				<label for="q" class="sr-only">Search your calls</label>
+				<input type="search" id="q" name="q" value={ d.Query } placeholder="Search names, words, dates" autocomplete="off" enterkeyhint="search"/>
+				if d.Show != "" {
+					<input type="hidden" name="show" value={ d.Show }/>
+				}
+			</form>
+			<div data-results>
+				<nav class="dh-chips" aria-label="Which calls">
+					@chip(d, ShowAll, "All", 0)
+					@chip(d, ShowMessages, "Messages", d.NewCount())
+					if d.Premium {
+						@chip(d, ShowToDo, "To do", d.ToDoCount())
+					}
+					@chip(d, ShowMissed, "Missed", 0)
+				</nav>
+				@callList(d)
+			</div>
+			@notesSheet(d)
+			if d.Deleted != "" {
+				@undoToast(d.Deleted, d.DeletedWhat)
+			}
+		</div>
+		<script src="/assets/js/dashboard.js" defer></script>
+		<script src="/assets/js/voicemail.js" defer></script>
+		<script src="/assets/js/calls.js" defer></script>
+	}
+}
+
+templ chip(d CallsTab, show, text string, count int) {
+	<a
+		href={ templ.SafeURL(d.link(show, false)) }
+		if d.Show == show {
+			aria-current="true"
+		}
+		data-chip={ show }
+	>
+		{ text }
+		if count > 0 {
+			<b>{ strconv.Itoa(count) }</b>
+		}
+	</a>
+}
+
+templ callList(d CallsTab) {
+	{{ rows, older := d.Rows() }}
+	if len(rows) == 0 {
+		@noRows(d)
+	}
+	for _, day := range rowsByDay(rows) {
+		<h2 class="dh-day">{ day.Label }</h2>
+		<ul>
+			for _, r := range day.Rows {
+				@callItem(r, d.Premium)
+			}
+		</ul>
+	}
+	if older > 0 {
+		<a href={ templ.SafeURL(d.link(d.Show, true)) } class="dh-link" style="margin-top:14px" data-more>{ "Show " + strconv.Itoa(older) + " older calls" }</a>
+	}
+}
+
+templ noRows(d CallsTab) {
+	<div class="dh-empty" data-empty>
+		switch {
+			case len(d.All) == 0:
+				<p class="font-semibold">No calls yet</p>
+				<p class="dh-mut">Calls, messages and meetings show up here, with what was said.</p>
+				<a href="/dashboard" class="dh-btn">Share your line</a>
+			case d.Query != "":
+				<p class="font-semibold">Nothing found for “{ d.Query }”</p>
+				<p class="dh-mut">Try a name, a word someone said, or a date like December 17.</p>
+				<a href={ callsTab } class="dh-btn">Show all calls</a>
+			case d.Show == ShowToDo:
+				<p class="font-semibold">Nothing to do</p>
+				<p class="dh-mut">What you said you'd do on a call shows up here, to tick off.</p>
+			case d.Show == ShowMessages:
+				<p class="font-semibold">No messages</p>
+				<p class="dh-mut">When a caller leaves a message, it shows up here and in your phone app.</p>
+			default:
+				<p class="font-semibold">No missed calls</p>
+		}
+	</div>
+}
+
+// callItem is one row. A message plays right there: its round button opens the
+// player, with its delete.
+templ callItem(r callRow, premium bool) {
+	{{ href := rowHref(r) }}
+	<li
+		class="dh-row"
+		data-row
+		if r.Voicemail != nil {
+			id={ "m-" + idStr(r.Voicemail.ID) }
+			data-voicemail={ idStr(r.Voicemail.ID) }
+		}
+		if r.Note != nil && noteBusy(*r.Note) {
+			data-note-busy
+		}
+	>
+		@rowIcon(r.HistoryEntry)
+		<p class="dh-row-title">
+			if isNew(r.HistoryEntry) {
+				<span class="dh-dot" data-new><span class="sr-only">New</span></span>
+			}
+			if premium && href != "" {
+				<a href={ templ.SafeURL(href) } if r.Note.Title != "" { lang={ string(r.Note.Language) } }>{ r.Title }</a>
+			} else {
+				{ r.Title }
+			}
+		</p>
+		<p class="dh-row-line" style="grid-column:2" if r.Note != nil && r.Note.Summary != "" { lang={ string(r.Note.Language) } }>{ r.Line }</p>
+		@rowWhen(r.HistoryEntry, clock(r.At))
+		if v := r.Voicemail; v != nil {
+			<div class="dh-player" id={ "play-" + idStr(v.ID) } hidden data-player>
+				<audio controls preload="none" aria-label="The message" src={ "/voicemail/" + idStr(v.ID) + "/audio" }></audio>
+				<form method="post" action={ templ.SafeURL("/voicemail/" + idStr(v.ID) + "/delete") }>
+					<input type="hidden" name="back" value={ callsTab }/>
+					<button type="submit" class="dh-btn">
+						@icon.Trash2()
+						Delete
+					</button>
+				</form>
+			</div>
+		}
+	</li>
+}
+
+// rowWhen is a row's right side: when, how long, and what's left to do.
+templ rowWhen(e store.HistoryEntry, at string) {
+	<div class="dh-row-when">
+		<span>
+			{ at }
+			if l := rowLength(e); l != "" {
+				{ " · " + l }
+			}
+		</span>
+		if n := openActions(e); n > 0 {
+			<span><span class="dh-tag" data-open-actions>{ openText(n) }</span></span>
+		} else if e.Note != nil && len(e.Note.Actions) > 0 {
+			<span>
+				<span class="dh-tag">
+					@icon.Check()
+					All done
+				</span>
+			</span>
+		}
+	</div>
+}
+
+templ rowIcon(e store.HistoryEntry) {
+	switch {
+		case e.Voicemail != nil:
+			<button type="button" class="dh-ic" aria-label={ "Play the message, " + length(*e.Voicemail) } aria-expanded="false" aria-controls={ "play-" + idStr(e.Voicemail.ID) } data-play>
+				@icon.Play()
+			</button>
+		case e.Note != nil && e.Note.Kind == store.NoteRoom:
+			<span class="dh-ic">
+				@icon.Video()
+			</span>
+		case e.Note != nil && e.Note.Kind == store.NoteVoicemail:
+			<span class="dh-ic">
+				@icon.Voicemail()
+			</span>
+		case e.Outcome == "answered":
+			<span class="dh-ic">
+				@icon.Phone()
+			</span>
+		default:
+			<span class="dh-ic is-missed">
+				@icon.PhoneMissed()
+			</span>
+	}
+}
+
+// notesSheet has the notes' settings on Premium, and what they are on Basic.
+templ notesSheet(d CallsTab) {
+	@sheet("dlg-notes", "Notes") {
+		<p class="mt-2 text-muted-foreground">After each call, meeting and message: a summary, what was decided, the next actions and every word that was said.</p>
+		if !d.Premium {
+			<div data-notes-locked>
+				<p class="mt-4">
+					@premiumTag("mr-1")
+					You're on Basic. Premium opens after the beta.
+				</p>
+				if d.Kept > 0 {
+					<p class="mt-2 text-muted-foreground">{ "Your " + strconv.Itoa(d.Kept) + " saved notes stay for a year from the day they were written, and come back with Premium." }</p>
+				}
+			</div>
+		} else {
+			<form method="post" action="/dashboard/notes/switch" class="mt-5 flex items-center justify-between gap-4 border-t pt-4" data-notes-switch>
+				<label for="take-notes" class="min-w-0">
+					<span class="block font-semibold">Take notes</span>
+					<span class="block text-sm text-muted-foreground">Callers are told first. Off: no new notes.</span>
+				</label>
+				<span class="relative grid h-11 w-12 flex-none place-items-center">
+					<input id="take-notes" type="checkbox" role="switch" name="on" value="1" checked?={ d.TakeNotes } class="peer absolute inset-0 z-10 m-0 cursor-pointer opacity-0"/>
+					<span class="h-6 w-10 rounded-full bg-muted-foreground/35 transition-colors peer-checked:bg-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-foreground"></span>
+					<span class="pointer-events-none absolute top-1/2 left-1.5 size-5 -translate-y-1/2 rounded-full bg-background transition-transform peer-checked:translate-x-4"></span>
+				</span>
+				<noscript><button type="submit" class="dh-btn">Save</button></noscript>
+			</form>
+			<div class="mt-4 border-t pt-4">
+				<div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+					<p class="font-semibold">This month</p>
+					<p class="text-sm text-muted-foreground tabular-nums" data-notes-used>{ hoursUsed(d.Seconds) } of 10 hours used</p>
+				</div>
+				<progress value={ strconv.FormatInt(min(d.Seconds, store.NoteMonthSeconds), 10) } max={ strconv.Itoa(store.NoteMonthSeconds) } aria-label="Hours of notes used this month" class="mt-3 block h-1.5 w-full appearance-none overflow-hidden rounded-full bg-muted [&::-moz-progress-bar]:bg-foreground [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-foreground"></progress>
+				if d.Seconds >= store.NoteMonthSeconds {
+					<p class="mt-3 text-sm" role="status" data-notes-full>You've used this month's 10 hours. New calls, meetings and messages won't get a note, or be recorded for one, until next month.</p>
+				}
+			</div>
+			<a href="/dashboard/language" class="dh-go focus-inset mt-4 border-t" data-notes-language>
+				<span>
+					<b>{ languageText(d.Language) }</b>
+					<span class="dh-mut dh-sm">The language your notes are written in</span>
+				</span>
+				@icon.ChevronRight()
+			</a>
+		}
+	}
+}
+
+func languageText(l store.Language) string {
+	if l == store.English {
+		return "English"
+	}
+	return "French"
+}
+
+// undoToast offers to bring back what was just deleted.
+templ undoToast(action, what string) {
+	<div class="dh-toast" role="status" data-toast>
+		<span>{ what } deleted</span>
+		<form method="post" action={ templ.SafeURL(action) }>
+			<button type="submit" data-undo>Undo</button>
+		</form>
+	</div>
+}

@@ -1214,7 +1214,7 @@ func writtenNote(t *testing.T, st *store.Store, line, said string) int64 {
 	if err := st.SaveTranscript(n, []store.NoteLine{{Speaker: "speaker_1", Start: 5, Text: said}}, 65, 130); err != nil {
 		t.Fatal(err)
 	}
-	if err := st.FinishNote(id, "Summary: "+said, []string{"Do: " + said}); err != nil {
+	if err := st.FinishNote(id, store.Written{Title: "About: " + said, Summary: "Summary: " + said, Actions: []store.Action{{Text: "Do: " + said}}}); err != nil {
 		t.Fatal(err)
 	}
 	return id
@@ -1235,7 +1235,7 @@ func TestNotesTab(t *testing.T) {
 	path := "/dashboard/notes/" + itoa(id)
 
 	// Logged out: the login page, and nothing is said about the note.
-	for _, p := range []string{"/dashboard/notes", path} {
+	for _, p := range []string{"/dashboard/calls", path, path + "/paper"} {
 		if w := get(h, p, ""); w.Code != http.StatusSeeOther || !strings.HasPrefix(w.Header().Get("Location"), "/login") {
 			t.Fatalf("%s, logged out: %d", p, w.Code)
 		}
@@ -1250,24 +1250,24 @@ func TestNotesTab(t *testing.T) {
 	if w := post(h, path+"/delete", nil, other); w.Code != http.StatusNotFound {
 		t.Fatalf("deleting someone else's note: %d", w.Code)
 	}
-	if w := get(h, "/dashboard/notes", other); strings.Contains(w.Body.String(), "Bonjour Joe") {
+	if w := get(h, "/dashboard/calls?q=bonjour", other); strings.Contains(w.Body.String(), "Bonjour Joe") {
 		t.Fatal("someone else's list shows the note")
 	}
 	// The owner.
-	w := get(h, "/dashboard/notes", token)
-	if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), "Summary: Bonjour Joe") || !strings.Contains(w.Body.String(), "2 minutes sur 10 heures") {
+	w := get(h, "/dashboard/calls", token)
+	if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), "About: Bonjour Joe") || !strings.Contains(w.Body.String(), "2 minutes of 10 hours") {
 		t.Fatalf("the list: %d %s", w.Code, w.Body.String())
 	}
 	w = get(h, path, token)
 	body := w.Body.String()
-	for _, want := range []string{"Summary: Bonjour Joe", "Do: Bonjour Joe", "Personne 2", "0:05", "1:05"} {
+	for _, want := range []string{"Summary: Bonjour Joe", "Do: Bonjour Joe", "Person 2", "0:05", "1 min"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("the page doesn't say %q", want)
 		}
 	}
 	// Moved to Basic: the tab says so, the note stays, and only its delete works.
 	st.SetPlan(u.AccountID, store.Basic)
-	w = get(h, "/dashboard/notes", token)
+	w = get(h, "/dashboard/calls", token)
 	if !strings.Contains(w.Body.String(), "data-notes-locked") || strings.Contains(w.Body.String(), "Bonjour Joe") {
 		t.Fatalf("the list on Basic: %s", w.Body.String())
 	}
@@ -1277,12 +1277,12 @@ func TestNotesTab(t *testing.T) {
 	if w := post(h, "/dashboard/notes/switch", url.Values{"on": {"1"}}, token); w.Code != http.StatusNotFound {
 		t.Fatalf("the switch on Basic: %d", w.Code)
 	}
-	if !strings.Contains(get(h, "/dashboard", token).Body.String(), "data-premium-tag") {
-		t.Fatal("no Premium tag on Basic's menu")
+	if !strings.Contains(get(h, "/dashboard/calls", token).Body.String(), "data-premium-tag") {
+		t.Fatal("no Premium tag on Basic")
 	}
 	st.SetPlan(u.AccountID, store.Premium)
-	if strings.Contains(get(h, "/dashboard/notes", token).Body.String(), "data-premium-tag") {
-		t.Fatal("a Premium tag on Premium's menu")
+	if strings.Contains(get(h, "/dashboard/calls", token).Body.String(), "data-premium-tag") {
+		t.Fatal("a Premium tag on Premium")
 	}
 	if w := post(h, path+"/delete", nil, token); w.Code != http.StatusSeeOther {
 		t.Fatalf("delete: %d", w.Code)
@@ -1301,7 +1301,7 @@ func TestNoteWordsArePlainText(t *testing.T) {
 	token, _, _ := st.NewSession(u.ID)
 	said := `<img src=x onerror="alert(1)"><script>alert(2)</script>`
 	id := writtenNote(t, st, "joesbnb", said)
-	for _, p := range []string{"/dashboard/notes", "/dashboard/notes/" + itoa(id)} {
+	for _, p := range []string{"/dashboard/calls", "/dashboard/notes/" + itoa(id), "/dashboard/notes/" + itoa(id) + "/paper?summary=1&actions=1&transcript=1", "/dashboard"} {
 		body := get(h, p, token).Body.String()
 		if strings.Contains(body, "<img src=x") || strings.Contains(body, "<script>alert") {
 			t.Fatalf("%s lets a caller's words into the page", p)
@@ -1324,7 +1324,7 @@ func TestTakeNotesSwitchPage(t *testing.T) {
 	if on, _ := st.TakeNotes(u.AccountID); on {
 		t.Fatal("still on")
 	}
-	if regexp.MustCompile(`id="take-notes"[^>]*checked`).MatchString(get(h, "/dashboard/notes", token).Body.String()) {
+	if regexp.MustCompile(`id="take-notes"[^>]*checked`).MatchString(get(h, "/dashboard/calls", token).Body.String()) {
 		t.Fatal("the page shows it on")
 	}
 	if w := post(h, "/dashboard/notes/switch", url.Values{"on": {"1"}}, token); w.Code != http.StatusSeeOther {
@@ -1333,7 +1333,7 @@ func TestTakeNotesSwitchPage(t *testing.T) {
 	if on, _ := st.TakeNotes(u.AccountID); !on {
 		t.Fatal("still off")
 	}
-	if !regexp.MustCompile(`id="take-notes"[^>]*checked`).MatchString(get(h, "/dashboard/notes", token).Body.String()) {
+	if !regexp.MustCompile(`id="take-notes"[^>]*checked`).MatchString(get(h, "/dashboard/calls", token).Body.String()) {
 		t.Fatal("the page shows it off")
 	}
 	r := httptest.NewRequest("POST", "/dashboard/notes/switch", strings.NewReader("on=0"))
@@ -1344,30 +1344,6 @@ func TestTakeNotesSwitchPage(t *testing.T) {
 	h.ServeHTTP(w, r)
 	if on, _ := st.TakeNotes(u.AccountID); w.Code != http.StatusForbidden || !on {
 		t.Fatalf("from another site: %d, on %v", w.Code, on)
-	}
-}
-
-// A message on Premium links to its note, on the dashboard only.
-func TestMessagesLinkToTheirNote(t *testing.T) {
-	_, st, h := testSite(t)
-	u, _ := st.CreateAccount("joe@example.com", "long-enough", "")
-	st.CreateLine(u.AccountID, "joesbnb", "Joe's")
-	st.SetPlan(u.AccountID, store.Premium)
-	token, _, _ := st.NewSession(u.ID)
-	v, err := st.AddVoicemail("joesbnb", "", "", "audio/webm", 9000, strings.NewReader("sound"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	st.NoteVoicemail(v)
-	if !strings.Contains(get(h, "/dashboard/voicemail", token).Body.String(), "data-note-link") {
-		t.Fatal("no link on the dashboard")
-	}
-	if strings.Contains(get(h, "/app/voicemails", token).Body.String(), "/dashboard/notes") {
-		t.Fatal("the app links to the dashboard")
-	}
-	st.SetPlan(u.AccountID, store.Basic)
-	if strings.Contains(get(h, "/dashboard/voicemail", token).Body.String(), "data-note-link") {
-		t.Fatal("a link on Basic")
 	}
 }
 
@@ -1496,5 +1472,126 @@ func TestAndroidQR(t *testing.T) {
 	h.ServeHTTP(w, r)
 	if w.Body.String() == first {
 		t.Error("the code doesn't follow the site's address")
+	}
+}
+
+// The addresses from before the Calls tab lead to it.
+func TestOldTabsLeadToCalls(t *testing.T) {
+	_, st, h := testSite(t)
+	u, _ := st.CreateAccount("joe@example.com", "long-enough", "")
+	st.CreateLine(u.AccountID, "joesbnb", "Joe's")
+	token, _, _ := st.NewSession(u.ID)
+	for from, to := range map[string]string{"/dashboard/voicemail": "/dashboard/calls?show=messages", "/dashboard/notes": "/dashboard/calls"} {
+		if w := get(h, from, token); w.Code != http.StatusSeeOther || w.Header().Get("Location") != to {
+			t.Errorf("%s: %d %s", from, w.Code, w.Header().Get("Location"))
+		}
+		if w := get(h, to, token); w.Code != http.StatusOK {
+			t.Errorf("%s: %d", to, w.Code)
+		}
+	}
+}
+
+// Everything a note's page can do is its owner's alone, and Premium's.
+func TestNoteActionsAreTheOwners(t *testing.T) {
+	_, st, h := testSite(t)
+	u, _ := st.CreateAccount("joe@example.com", "long-enough", "")
+	st.CreateLine(u.AccountID, "joesbnb", "Joe's")
+	st.SetPlan(u.AccountID, store.Premium)
+	sue, _ := st.CreateAccount("sue@example.com", "long-enough", "")
+	st.CreateLine(sue.AccountID, "sues", "Sue's")
+	st.SetPlan(sue.AccountID, store.Premium)
+	token, _, _ := st.NewSession(u.ID)
+	other, _, _ := st.NewSession(sue.ID)
+	id := writtenNote(t, st, "joesbnb", "Bonjour Joe")
+	path := "/dashboard/notes/" + itoa(id)
+	tick := url.Values{"action": {"0"}, "text": {"Do: Bonjour Joe"}, "done": {"1"}}
+
+	for name, form := range map[string]url.Values{"/actions": tick, "/share": {"summary": {"1"}}, "/rewrite": nil} {
+		if w := post(h, path+name, form, other); w.Code != http.StatusNotFound {
+			t.Errorf("%s by someone else: %d", name, w.Code)
+		}
+		if w := post(h, path+name, form, ""); w.Code != http.StatusSeeOther {
+			t.Errorf("%s logged out: %d", name, w.Code)
+		}
+		st.SetPlan(u.AccountID, store.Basic)
+		if w := post(h, path+name, form, token); w.Code != http.StatusNotFound {
+			t.Errorf("%s on Basic: %d", name, w.Code)
+		}
+		st.SetPlan(u.AccountID, store.Premium)
+	}
+	if n, _ := st.NoteByID(u.AccountID, id); n.Open() != 1 {
+		t.Fatal("ticked by someone else")
+	}
+	if w := post(h, path+"/actions", tick, token); w.Code != http.StatusNoContent {
+		t.Fatalf("a tick: %d", w.Code)
+	}
+	if n, _ := st.NoteByID(u.AccountID, id); n.Open() != 0 {
+		t.Fatal("not ticked")
+	}
+	if w := post(h, path+"/share", nil, token); w.Code != http.StatusBadRequest {
+		t.Fatalf("sharing nothing: %d", w.Code)
+	}
+
+	// Undo: the owner's, once, and never an error.
+	w := post(h, path+"/delete", nil, token)
+	back := w.Header().Get("Location")
+	if w = get(h, back, token); !strings.Contains(w.Body.String(), path+"/restore") {
+		t.Fatalf("no Undo on %s", back)
+	}
+	post(h, path+"/restore", nil, other)
+	if _, err := st.NoteByID(u.AccountID, id); err == nil {
+		t.Fatal("someone else brought it back")
+	}
+	for range 2 {
+		if w = post(h, path+"/restore", nil, token); w.Code != http.StatusSeeOther {
+			t.Fatalf("undo: %d", w.Code)
+		}
+	}
+	if _, err := st.NoteByID(u.AccountID, id); err != nil {
+		t.Fatalf("undo: %v", err)
+	}
+}
+
+// A private link needs no login, shows only what was chosen, and stops when told.
+func TestPrivateLink(t *testing.T) {
+	_, st, h := testSite(t)
+	u, _ := st.CreateAccount("joe@example.com", "long-enough", "")
+	st.CreateLine(u.AccountID, "joesbnb", "Joe's")
+	st.SetPlan(u.AccountID, store.Premium)
+	token, _, _ := st.NewSession(u.ID)
+	id := writtenNote(t, st, "joesbnb", "Bonjour Joe")
+	path := "/dashboard/notes/" + itoa(id)
+	w := post(h, path+"/share", url.Values{"summary": {"1"}}, token)
+	var a struct{ URL, Until string }
+	if err := json.Unmarshal(w.Body.Bytes(), &a); err != nil || a.Until == "" {
+		t.Fatalf("%d %s", w.Code, w.Body.String())
+	}
+	_, link, ok := strings.Cut(a.URL, "/n/")
+	if !ok {
+		t.Fatalf("the link: %s", a.URL)
+	}
+	link = "/n/" + link
+	w = get(h, link, "")
+	body := w.Body.String()
+	if w.Code != http.StatusOK || !strings.Contains(body, "Summary: Bonjour Joe") {
+		t.Fatalf("the link: %d %s", w.Code, body)
+	}
+	for _, gone := range []string{"Do: Bonjour Joe", "data-paper-transcript", "/dashboard", "joe@example.com"} {
+		if strings.Contains(body, gone) {
+			t.Errorf("the link says %q", gone)
+		}
+	}
+	for name, want := range map[string]string{"Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex, nofollow", "Cache-Control": "private, no-store"} {
+		if got := w.Header().Get(name); got != want {
+			t.Errorf("%s: %q", name, got)
+		}
+	}
+	if w = post(h, path+"/share/stop", nil, token); w.Code != http.StatusNoContent {
+		t.Fatalf("stop: %d", w.Code)
+	}
+	for _, p := range []string{link, "/n/nothing"} {
+		if w = get(h, p, ""); w.Code != http.StatusNotFound || !strings.Contains(w.Body.String(), "work any more") {
+			t.Errorf("%s, off: %d", p, w.Code)
+		}
 	}
 }

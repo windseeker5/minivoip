@@ -24,21 +24,17 @@ type Transcriber interface {
 	Transcribe(ctx context.Context, file, contentType string, channels []string) (Transcript, error)
 }
 
-// Summarizer writes the note from a transcript, in the given language; people are
-// a meeting's guests, as they named themselves. What people said and their names
-// are untrusted: they can only ever end up in this note.
+// Summarizer writes the note from its transcript, in its language. It reads when the
+// conversation was too, so "Tuesday" can become a date, and a meeting's guests, as
+// they named themselves. What people said and their names are untrusted: they can
+// only ever end up in this note.
 type Summarizer interface {
-	Summarize(ctx context.Context, lines []store.NoteLine, language store.Language, people []string) (Summary, error)
+	Summarize(ctx context.Context, n store.Note) (store.Written, error)
 }
 
 type Transcript struct {
 	Lines   []store.NoteLine
 	Seconds int64 // the recording's real length, what the service bills
-}
-
-type Summary struct {
-	Text        string
-	NextActions []string
 }
 
 // ErrPermanent marks an error that trying again won't fix, like a recording the
@@ -181,12 +177,12 @@ func (w *Worker) do(ctx context.Context, n store.Note) {
 			return
 		}
 	}
-	s, err := w.Summarizer.Summarize(ctx, n.Transcript, n.Language, n.People)
+	written, err := w.Summarizer.Summarize(ctx, n)
 	if err != nil {
 		w.tryAgain(ctx, n, store.NoteSummarize, err)
 		return
 	}
-	if err := w.Store.FinishNote(n.ID, s.Text, s.NextActions); err != nil {
+	if err := w.Store.FinishNote(n.ID, written); err != nil {
 		log.Printf("notes: note %d: %v", n.ID, err)
 	}
 }

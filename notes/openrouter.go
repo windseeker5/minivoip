@@ -228,16 +228,16 @@ type OpenRouterChat struct {
 	URL string // the real service unless a test sets it
 }
 
-func (c *OpenRouterChat) Summarize(ctx context.Context, lines []store.NoteLine, language store.Language, people []string) (Summary, error) {
-	message, err := noteMessage(lines, people)
+func (c *OpenRouterChat) Summarize(ctx context.Context, n store.Note) (store.Written, error) {
+	message, err := noteMessage(n)
 	if err != nil {
-		return Summary{}, err
+		return store.Written{}, err
 	}
 	body, err := json.Marshal(map[string]any{
 		"model":      openRouterNoteModel,
 		"max_tokens": 16000,
 		"messages": []map[string]any{
-			{"role": "system", "content": notePrompt(language)},
+			{"role": "system", "content": notePrompt(n.Language)},
 			{"role": "user", "content": message},
 		},
 		"response_format": map[string]any{
@@ -247,32 +247,32 @@ func (c *OpenRouterChat) Summarize(ctx context.Context, lines []store.NoteLine, 
 		"provider": map[string]any{"data_collection": "deny", "require_parameters": true},
 	})
 	if err != nil {
-		return Summary{}, err
+		return store.Written{}, err
 	}
 	ctx, cancel := context.WithTimeout(ctx, claudeTimeout)
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, orDefault(c.URL, openRouterURL)+"/chat/completions", bytes.NewReader(body))
 	if err != nil {
-		return Summary{}, err
+		return store.Written{}, err
 	}
 	req.Header.Set("Authorization", "Bearer "+c.Key)
 	req.Header.Set("Content-Type", "application/json")
 	resp, err := client.Do(req)
 	if err != nil {
-		return Summary{}, fmt.Errorf("openrouter chat: %w", err)
+		return store.Written{}, fmt.Errorf("openrouter chat: %w", err)
 	}
 	defer resp.Body.Close()
 	answer, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
 	if err != nil {
-		return Summary{}, fmt.Errorf("openrouter chat: %w", err)
+		return store.Written{}, fmt.Errorf("openrouter chat: %w", err)
 	}
 	if resp.StatusCode != http.StatusOK {
-		return Summary{}, statusError("openrouter chat", resp.StatusCode, answer)
+		return store.Written{}, statusError("openrouter chat", resp.StatusCode, answer)
 	}
 	return readOpenRouterAnswer(answer)
 }
 
-func readOpenRouterAnswer(answer []byte) (Summary, error) {
+func readOpenRouterAnswer(answer []byte) (store.Written, error) {
 	var a struct {
 		Choices []struct {
 			FinishReason string `json:"finish_reason"`
@@ -286,18 +286,18 @@ func readOpenRouterAnswer(answer []byte) (Summary, error) {
 		} `json:"error"`
 	}
 	if err := json.Unmarshal(answer, &a); err != nil {
-		return Summary{}, fmt.Errorf("openrouter chat: answer: %w", err)
+		return store.Written{}, fmt.Errorf("openrouter chat: answer: %w", err)
 	}
 	if a.Error != nil {
-		return Summary{}, fmt.Errorf("openrouter chat: %s", short(a.Error.Message))
+		return store.Written{}, fmt.Errorf("openrouter chat: %s", short(a.Error.Message))
 	}
 	if len(a.Choices) == 0 {
-		return Summary{}, errors.New("openrouter chat: no answer")
+		return store.Written{}, errors.New("openrouter chat: no answer")
 	}
 	choice := a.Choices[0]
 	// Checked before the content: the same transcript would stop the same way.
 	if choice.Message.Refusal != "" || choice.FinishReason == "content_filter" || choice.FinishReason == "length" {
-		return Summary{}, fmt.Errorf("%w: openrouter chat: stopped by %s", ErrPermanent, orDefault(choice.FinishReason, "refusal"))
+		return store.Written{}, fmt.Errorf("%w: openrouter chat: stopped by %s", ErrPermanent, orDefault(choice.FinishReason, "refusal"))
 	}
 	return parseNote("openrouter chat", choice.Message.Content)
 }

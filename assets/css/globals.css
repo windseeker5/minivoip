@@ -239,10 +239,10 @@ body:has(> .lp) {
 .dark body:has(> .lp) {
   background: #0b0b0c;
 }
-/* The dashboard: white cards on light grey. */
+/* The dashboard: a white page beside its grey menu (dash.css). */
 body:has(> .dash),
 .dash {
-  background: #f6f6f7;
+  background: #ffffff;
 }
 .dark body:has(> .dash),
 .dark .dash {

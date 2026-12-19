@@ -20,8 +20,8 @@
 .hr :is(h1, h2, p) { margin: 0; }
 
 .hr-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
-.hr-top h1 { font: 600 26px/1.15 "Funnel Display", "Funnel Sans", ui-sans-serif, system-ui, sans-serif; letter-spacing: -.025em; }
-.hr-top p { color: var(--hr-muted); }
+.hr-top h1 { font: 600 28px/1.18 "Funnel Display", "Funnel Sans", ui-sans-serif, system-ui, sans-serif; letter-spacing: -.025em; }
+.hr-top p { margin-top: 6px; color: var(--hr-muted); }
 
 .hr-card { display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 16px; background: var(--hr-surface);
   box-shadow: 0 0 0 1px var(--hr-ring); scroll-margin-top: 72px; }
@@ -35,8 +35,8 @@
   font: 500 12px/1.5 "Funnel Sans", ui-sans-serif, system-ui, sans-serif; letter-spacing: 0; vertical-align: 2px; white-space: nowrap; }
 .hr-chip.is-you { background: var(--hr-green-soft); color: var(--hr-green); }
 
-.hr-pill { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; padding: 0 15px; border: 0; border-radius: 999px;
-  background: var(--hr-surface); box-shadow: inset 0 0 0 1px var(--hr-ring); color: var(--hr-ink); font: 500 14px/1 "Funnel Sans", ui-sans-serif, system-ui, sans-serif;
+.hr-pill { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 40px; padding: 0 16px; border: 0; border-radius: 999px;
+  background: var(--hr-surface); box-shadow: inset 0 0 0 1px var(--hr-ring); color: var(--hr-ink); font: 500 15px/1 "Funnel Sans", ui-sans-serif, system-ui, sans-serif;
   white-space: nowrap; cursor: pointer; }
 .hr-pill:hover { background: var(--hr-soft); }
 .hr-pill.is-ink { background: var(--hr-ink); box-shadow: none; color: var(--hr-paper); }
@@ -45,7 +45,7 @@
 .hr-pill:disabled { opacity: .6; }
 
 .hr-player { display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 8px; border-radius: 12px; background: var(--hr-soft); }
-.hr-play { display: grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--hr-ink); color: var(--hr-paper); cursor: pointer; }
+.hr-play { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--hr-ink); color: var(--hr-paper); cursor: pointer; }
 .hr-bars { display: flex; flex: 1; align-items: center; gap: 2px; min-width: 0; height: 26px; overflow: hidden; }
 .hr-bars i { flex: 1 1 0; min-width: 1px; border-radius: 2px; background: var(--hr-muted); opacity: .4; }
 .hr-bars i.is-played { background: var(--hr-ink); opacity: 1; }
@@ -55,7 +55,7 @@
 .hr-text, .hr-edit { display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-width: 0; }
 .hr-text > label { font-size: 13px; font-weight: 500; color: var(--hr-muted); }
 .hr-text > .hr-link { align-self: flex-start; }
-.hr-field { width: 100%; min-height: 38px; padding: 8px 12px; border: 0; border-radius: 10px; background: var(--hr-paper); box-shadow: inset 0 0 0 1px var(--hr-ring);
+.hr-field { width: 100%; min-height: 40px; padding: 8px 12px; border: 0; border-radius: 10px; background: var(--hr-paper); box-shadow: inset 0 0 0 1px var(--hr-ring);
   color: var(--hr-ink); font: 400 15px/1.45 "Funnel Sans", ui-sans-serif, system-ui, sans-serif; resize: vertical; }
 .hr-field::placeholder { color: var(--hr-muted); }
 .hr-field:focus-visible { outline: 2px solid var(--hr-ink); outline-offset: 1px; }
@@ -104,7 +104,10 @@
   .hr-bar { bottom: calc(84px + env(safe-area-inset-bottom)); }
   .hr-card { padding: 16px; scroll-margin-top: 72px; }
   .hr-head .hr-pill { width: 100%; height: 44px; }
-  .hr-top .hr-pill, .hr-rec-row .hr-pill, .hr-save .hr-pill { height: 44px; }
+  .hr-pill, .hr-top .hr-pill, .hr-rec-row .hr-pill, .hr-save .hr-pill { height: 44px; }
+  .hr-play { width: 44px; height: 44px; }
+  .hr-field { min-height: 44px; }
+  button.hr-link { min-height: 44px; }
   .hr-choice > .hr-edit { padding-left: 0; }
   .hr-edit-row { grid-template-columns: 4rem minmax(0, 1fr); }
   .hr-edit-row > :last-child { grid-column: 1 / -1; }

@@ -9,21 +9,55 @@ Clean, lean and modern, at the craft level of top product sites (Quo, Aircall, L
 itself: the landing page is look "Voice" (2026-10-25), and its hero says in one line and five icon steps how a call goes (2026-11-01). No themed metaphors (answering machines,
 key tags, lanterns) and no objects drawn as decoration: Ken rejected both.
 
-## Tokens
+## Colors
 
-- **Type:** Onest (served from `assets/fonts/`, loaded in `layouts/base.templ`, set as `--font-sans` in `assets/css/globals.css`).
-  Headings semibold with tight tracking: hero `text-6xl`/`4rem`, `tracking-[-0.035em]`; section titles
-  `2.75rem`, `tracking-[-0.03em]` (the landing page uses Funnel, larger: 88px hero, 60px sections). Body 15 to 18px, `leading-relaxed`, muted colour for supporting text.
-- **Colour:** the shadcn neutral tokens in `globals.css` (light and dark). Ink buttons (`primary`), ink pills on the
-  landing page.
-  Colour is reserved for meaning:
-  - the logo's bar colours (orange #f3840f to blue #143495) for the live call path and played voice waves only;
-  - orange #f46422 for the caller's chosen option;
-  - green for Answer and check marks, red for Decline, recording and hang up.
-- **Focus:** a 2px ink outline, 2px out, on everything the keyboard reaches (the owner app already did this).
-- **Shape:** cards 14 to 20px radius with a 1px hairline ring (`shadow-[0_0_0_1px_var(--border)]`), a soft
-  offset shadow only on the hero picture; buttons 10 to 12px radius (pills on the landing page). One elevation per element (ring + shadow, never border + shadow).
-- **Layout:** `max-w-6xl` content, `px-4` gutter. Lists use hairline rows (`border-t`), not grids of icon cards.
+Two sets of tokens in `assets/css/globals.css`, light and dark: the shadcn neutrals on `:root`, and `.lp` / `.dash`
+(landing page and dashboard) on top: ink #0c0c0d, muted #66666c, hairline #e7e7ea, soft #f4f4f5, white. The app's are in
+`app.css`, the call window's in `callscreen.css`, the same values.
+
+Ink buttons (`primary`). Colour is reserved for meaning:
+- the logo's bar colours (orange #f3840f to blue #143495) for the live call path and played voice waves only;
+- orange #f46422 for the caller's chosen option;
+- deep orange #c2410c for what's new or due on the dashboard: new messages, an action's date;
+- peach #fff4ec and #ffe4d6 behind one thing to notice (the next setup step, a word found by search);
+- green #16a34a for Answer, check marks and "your line is on"; amber #d97706 when it isn't; red for Decline, recording,
+  missed calls and hang up.
+
+Every text reaches 4.5:1 on what's behind it.
+
+## Typography
+
+Served from `assets/fonts/`, never from Google (`assets/css/fonts.css`).
+- **Funnel Display** for headings and **Funnel Sans** for the rest, on the landing page, the dashboard, the app and the
+  call window. Landing: 88px hero, 60px sections. Dashboard: 28px page title, 17px sections, 16px text, 14px details,
+  never under 13px except the phone's tabs.
+- **Onest** (`--font-sans`) on sign up, log in and admin: headings semibold, `tracking-[-0.03em]`.
+- **JetBrains Mono** only for code and links to copy.
+- Headings have tight tracking (-0.015 to -0.035em) and `text-wrap: balance`; body text stays under 70 characters a line;
+  times and counts use tabular figures.
+
+## Layout
+
+`max-w-6xl` content and a 16px gutter on the landing page, 1060px on the dashboard. Lists use hairline rows (`border-t`),
+not grids of icon cards. On a phone, columns stack and everything to tap is 44px tall.
+
+## Shapes
+
+Cards have a 14 to 20px radius with a 1px hairline ring (`shadow-[0_0_0_1px_var(--border)]`); a soft offset shadow only on
+the hero picture and on windows. Buttons are pills on the landing page, the dashboard and the app, 10 to 12px elsewhere. One
+elevation per element (ring + shadow, never border + shadow).
+
+## Components
+
+Copied shadcn-templ components in `components/` (button, input, badge, icon: Lucide, one stroke weight), reused before
+writing one. The project's own:
+- **Buttons:** one ink button a page for its main action, the others white with a hairline ring, the least important a
+  text link. Words name the action ("Copy link", not "OK").
+- **Focus:** a 2px ink outline, 2px out (`:focus-visible` in `globals.css`), inside the edge in menus and rows
+  (`.focus-inset`).
+- **Windows** (`sheet` in `pages/dashboard.templ`): a native dialog, centred on a computer, rising from the bottom on a phone.
+- **Copy** (`copyButton`), **links shown whole** (`shownValue`), **the owner's badge** (`dashBadge`), the stage
+  (`assets/css/stage.css`): see their sections below.
 
 ## Landing page (chosen 2026-10-25: look "Voice")
 
@@ -159,12 +193,18 @@ voice in the middle, B answers first, C like a text conversation).
 - **Microphone blocked:** a red-tinted note under the choices says how to allow it, with Try again.
 - **Video, screen and whiteboard (2026-10-25):** on the line, five round buttons: Mute, Camera, Screen (computers
   only), Whiteboard, Hang up. While a camera, a screen or the whiteboard is on, the stage (below) takes the place of
-  the voice wave, the owner's name and the timer move to a small header, and on a computer the window grows to
-  almost the whole screen.
+  the voice wave, the owner's name and the timer move to a small header, and the call takes the whole window, on a
+  computer too.
+- **The picture has the whole window (2026-12-19, after the first one-hour call: "a screen inside a screen, too small"):**
+  a shared screen or a camera goes edge to edge on black (`data-fill`); the name, the buttons and the small pictures
+  float over it in dark glass and fade out after 3 seconds without the mouse (`.is-idle`); moving it, a tap or a key
+  brings them back, and that tap never presses a button. Only the recording's red dot never goes. The whiteboard keeps
+  its room and its buttons. A sixth button, Full screen, hides the browser's own bars too (not on an iPhone, which can't).
 - **Notes on (2026-11-04):** a quiet line with the recording's red dot (`noticeLine`, `.cw-notice`) on every step from
   the start to the call and the message, in the account's language; the words are in `lines.Notice`. Never said out loud (Ken's choice, 2026-11-05).
   Before the tone the shorter message version is said. A menu that only plays messages records nothing and says nothing.
-- **Keys:** the number keys pick a choice (not with Ctrl, Alt or Cmd); Escape hangs up.
+- **Keys:** the number keys pick a choice (not with Ctrl, Alt or Cmd); Escape hangs up, except while a picture or the whiteboard is on
+  (it leaves full screen then, never the call).
 
 ## Call button on a business's website (chosen 2026-10-27)
 
@@ -249,7 +289,7 @@ whiteboard fills the stage (the newest one), with the others small and, under it
 (Ken, 2026-10-27: empty tiles were noise); a click on a
 small screen or the whiteboard makes it fill the stage. My own screen shows small as "Your screen" with a red
 "Stop sharing" on it, never big unless I click it (a full-size copy of my screen repeats itself); Ken asked for this
-after his first test, 2026-10-26. The whiteboard is white paper with a faint dot grid (16:10, it
+after his first test, 2026-10-26. It never waits for "Show their video", which is for the caller's pictures. The whiteboard is white paper with a faint dot grid (16:10, it
 fits the space like a slide) on a light grey board, five pens (ink, orange, blue, green, red), Undo, Clear and a
 close button. Opening or closing it does so for everyone. The whiteboard stays open on my side while I show my screen.
 

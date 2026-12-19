@@ -43,6 +43,9 @@ type Server struct {
 	Push *push.Sender
 	// CallLine is the line behind the landing page's "Call us now" button.
 	CallLine string
+	// PlayURL is where "Get the Android app" leads: Google Play's invite link for
+	// testers (MINIVOIP_PLAY_URL); empty means the app's Play page.
+	PlayURL string
 	// Relay is the built-in TURN relay; empty when it isn't running.
 	Relay RelayInfo
 	// Rooms are the lines' meeting rooms (/room/<line>).

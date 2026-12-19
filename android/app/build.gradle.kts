@@ -13,12 +13,12 @@ val localProperties = Properties().apply {
 
 android {
     namespace = "com.kdresdell.minivoip"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.kdresdell.minivoip"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36 // Google Play requires Android 16 (API 36) since Aug 31 2026
         versionCode = 5
         versionName = "0.5"
         // The minivoip server this app is the phone for.
@@ -64,4 +64,6 @@ android {
 
 dependencies {
     implementation("com.google.firebase:firebase-messaging:24.1.0")
+    // Google Play's "update now" screen (PlayStoreUpdate)
+    implementation("com.google.android.play:app-update:2.1.0")
 }

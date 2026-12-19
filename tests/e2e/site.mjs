@@ -282,8 +282,8 @@ try {
   await visitorSite.locator("#steps > div").screenshot({ path: `${SHOTS}/landing-qr.png` });
   const qrSvg = await visitorSite.request.get(BASE + "/qr/android.svg");
   check(qrSvg.ok() && /image\/svg\+xml/.test(qrSvg.headers()["content-type"]) && (await qrSvg.text()).startsWith("<svg"), "the QR code is a picture anyone can load");
-  const appFile = await visitorSite.request.get(BASE + "/download/minivoip.apk");
-  check(appFile.ok() && (await appFile.body()).length > 100000, "the address it holds serves the app");
+  const appFile = await visitorSite.request.get(BASE + "/download/minivoip.apk", { maxRedirects: 0 });
+  check(appFile.status() === 302 && appFile.headers()["location"].startsWith("https://play.google.com/"), "the address it holds leads to the app on Google Play");
   const landingPhone = await newPage(390, 844);
   await landingPhone.goto(BASE + "/");
   check(await landingPhone.isVisible("[data-android-link]") && !(await landingPhone.isVisible("[data-android-qr]")), "on a phone, a link instead of the QR code");

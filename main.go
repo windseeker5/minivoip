@@ -62,7 +62,7 @@ func main() {
 	rooms.OriginPatterns = hub.OriginPatterns
 	rooms.OnKnock = sender.RoomKnock
 
-	site := &web.Server{Store: db, Hub: hub, Rooms: rooms, Push: sender, Dev: isDevelopment(), OnVoicemail: sender.Voicemail, CallLine: callLine()}
+	site := &web.Server{Store: db, Hub: hub, Rooms: rooms, Push: sender, Dev: isDevelopment(), OnVoicemail: sender.Voicemail, CallLine: callLine(), PlayURL: os.Getenv("MINIVOIP_PLAY_URL")}
 	site.Relay = startRelay(db)
 	site.Routes(mux)
 	if p := os.Getenv("MINIVOIP_TRUSTED_PROXY"); p != "" {

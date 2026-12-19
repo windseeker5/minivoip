@@ -117,12 +117,24 @@ func androidLatest() string {
 	return strings.TrimSpace(string(b))
 }
 
-// androidAPK serves the Android app (android/, built into data/android).
+// androidAPK is the Android app's address (every "Get the Android app" button and
+// the QR code): it sends people to the app on Google Play, the only place it comes
+// from (Play's private testing, family and friends). The address stays the same so
+// QR codes already shared keep working.
 func (s *Server) androidAPK(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "application/vnd.android.package-archive")
-	w.Header().Set("Content-Disposition", `attachment; filename="minivoip.apk"`)
 	w.Header().Set("Cache-Control", "no-cache")
-	http.ServeFile(w, r, filepath.Join("data", "android", "minivoip.apk"))
+	http.Redirect(w, r, s.playURL(), http.StatusFound)
+}
+
+// PlayStoreApp is the app's Google Play page, when the server isn't given
+// another link (PlayURL: Play's invite link for testers).
+const PlayStoreApp = "https://play.google.com/store/apps/details?id=com.kdresdell.minivoip"
+
+func (s *Server) playURL() string {
+	if s.PlayURL != "" {
+		return s.PlayURL
+	}
+	return PlayStoreApp
 }
 
 // declineCall is the Android app's Decline button on its ring screen.

@@ -50,6 +50,8 @@ class MainActivity : Activity() {
         web.webViewClient = object : WebViewClient() {
             // Other sites open in the browser.
             override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
+                // "Update the app" / "Get the Android app": the app comes from Google Play.
+                if (req.url.path == "/download/minivoip.apk") { PlayStoreUpdate.start(this@MainActivity); return true }
                 if (req.url.host == Uri.parse(Server.base).host) return false
                 browser(req.url)
                 return true
@@ -75,7 +77,7 @@ class MainActivity : Activity() {
                 }
             }
         }
-        // "Update the app" downloads with the browser: a web view can't.
+        // Any other download goes to the browser: a web view can't download.
         web.setDownloadListener { url, _, _, _, _ -> browser(Uri.parse(url)) }
         web.addJavascriptInterface(Bridge(), "MinivoipAndroid")
         setContentView(web)

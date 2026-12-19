@@ -732,7 +732,7 @@
     var mine = android && android.version ? android.version() : "";
     update.hidden = !android || !latest || !newer(latest, mine);
     if (android && !update.hidden) {
-      text.textContent = "You have minivoip for Android " + (mine || "0.2 or older") + ". Version " + latest + " is ready: download it and install it over this one.";
+      text.textContent = "You have minivoip for Android " + (mine || "0.2 or older") + ". Version " + latest + " is ready on Google Play.";
       update.textContent = "Update to " + latest;
     } else if (android) text.textContent = "Installed: minivoip for Android " + (mine || "0.2 or older") + (latest && mine ? ", the latest version." : ".");
     else if (androidWeb) text.textContent = "Get the minivoip Android app: it rings like a phone call, even when your phone is locked.";

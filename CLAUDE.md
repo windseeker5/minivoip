@@ -102,7 +102,7 @@ B&B and may become a SaaS.
   (the owner's app `/app`, login required: Calls, Messages, What callers hear and Room tabs, the account from the round letter; a side menu and a detail
   pane on a computer; the incoming call screen).
 - The owner's app has its own plain CSS, `assets/css/app.css` (the dashboard's look, DESIGN.md "Owner app"); the
-  visitor's call window has `assets/css/callscreen.css` (look A, white, DESIGN.md "Call window") and its own bare
+  visitor's call window has `assets/css/callscreen.css` (look A, white, DESIGN.md "Call window"; a shared screen or camera fills the window, `data-fill`, and the buttons fade out, `.is-idle` in `call.js`) and its own bare
   layout, `layouts.Plain`. The dashboard pages (`dashShell`) use `layouts.Lean`: Base without htmx and the component bundle, since their components need no script. The app never links to the dashboard;
   logging in from `/app` uses `AppLogin` (`/login?next=/app`) and stays in the app.
 - Notes for real: `node tests/e2e/notes-real.mjs` (a real call and voicemail with made-up French voices; needs notes on in `.env`).

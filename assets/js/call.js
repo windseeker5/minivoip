@@ -551,13 +551,65 @@
 
   // meetChanged follows the stage: it opens wide while a camera, a screen or
   // the whiteboard is on, and the buttons say what's on.
+  // A picture goes edge to edge (data-fill); the whiteboard keeps its room.
   function meetChanged(m) {
-    root.dataset.stageOn = m.active() ? "on" : "";
-    if (m.active() !== stageWas) { stageWas = m.active(); tellPage({ type: "stage", on: stageWas }); }
+    var on = m.active(), top = m.main(), fill = on && !(top && top.key === "board");
+    root.dataset.stageOn = on ? "on" : "";
+    if (fill !== (root.dataset.fill === "on")) { root.dataset.fill = fill ? "on" : ""; wake(); }
+    if (on !== stageWas) {
+      stageWas = on;
+      tellPage({ type: "stage", on: on });
+      if (!on) leaveFull();
+    }
     pressed("camera", !!m.cam);
     pressed("screen", !!m.scr);
     pressed("board", m.boardOpen);
   }
+
+  // Over a picture, the buttons, names and small pictures fade out after a few
+  // seconds without the mouse, like on a video; moving it, a tap or a key
+  // brings them back.
+  var IDLE_MS = 3000, idleT, at = "", wokeAt = 0;
+  var hovers = window.matchMedia("(hover: hover)").matches;
+  function wake() {
+    root.classList.remove("is-idle");
+    clearTimeout(idleT);
+    if (root.dataset.fill === "on") idleT = setTimeout(rest, IDLE_MS);
+  }
+  function rest() {
+    // Not under someone's mouse or keyboard.
+    var held = ".cw-round-row.is-meet:focus-within :focus-visible, .mv-strip :focus-visible" + (hovers ? ", .cw-round-row.is-meet:hover, .mv-strip:hover" : "");
+    if (root.querySelector(held)) return wake();
+    root.classList.add("is-idle");
+  }
+  document.addEventListener("pointermove", function (e) {
+    // Browsers also send a move when the page changes under a still mouse.
+    var now = e.clientX + "," + e.clientY;
+    if (now !== at) { at = now; wake(); }
+  });
+  document.addEventListener("pointerdown", function () {
+    if (root.classList.contains("is-idle")) wokeAt = Date.now();
+    wake();
+  });
+  document.addEventListener("keydown", wake);
+  document.addEventListener("focusin", wake);
+  // The tap that brings the buttons back never presses the one under it.
+  root.addEventListener("click", function (e) {
+    if (Date.now() - wokeAt < 500) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
+
+  // Full screen: the browser's own bars go too (not on an iPhone, which can't).
+  var fullBtn = $('[data-action="full"]');
+  if (fullBtn && document.fullscreenEnabled) fullBtn.hidden = false;
+  function full() {
+    if (document.fullscreenElement) leaveFull();
+    else document.documentElement.requestFullscreen().catch(function () { meetNote("Your browser didn't allow full screen."); });
+  }
+  function leaveFull() {
+    if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+  }
+  document.addEventListener("fullscreenchange", function () { pressed("full", !!document.fullscreenElement); });
+
   function pressed(action, on) {
     var b = $('[data-action="' + action + '"]');
     if (b) b.setAttribute("aria-pressed", String(on));
@@ -661,6 +713,7 @@
       case "camera": camera(); break;
       case "screen": screen(); break;
       case "board": if (meet) meet.board(); break;
+      case "full": full(); break;
       case "hangup": hangup(); break;
       case "leave-message": leaveNow(); break;
       case "retry-mic": if (choice) press(choice.key); break;
@@ -672,6 +725,7 @@
   document.addEventListener("keydown", function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (/^[0-9*#]$/.test(e.key)) press(e.key);
-    else if (e.key === "Escape" && /^(menu|ringing|connecting|talking)$/.test(phase)) hangup();
+    // With a picture or the whiteboard up, Escape is for leaving full screen, never the call.
+    else if (e.key === "Escape" && !stageWas && /^(menu|ringing|connecting|talking)$/.test(phase)) hangup();
   });
 })();

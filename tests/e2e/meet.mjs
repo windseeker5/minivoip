@@ -37,6 +37,9 @@ const server = createServer((req, res) => {
   if (u.pathname === "/app") return send(200, "text/html", readFileSync(join(PRE, "app.html")));
   if (u.pathname === "/app-notes") return send(200, "text/html", readFileSync(join(PRE, "app-notes.html")));
   if (u.pathname === "/call/notes") return send(200, "text/html", readFileSync(join(PRE, "call-notes.html")));
+  if (u.pathname === "/site") return send(200, "text/html", '<!doctype html><title>Site</title><h1>Our site</h1><script src="/w.js" data-line="auberge"></script>');
+  if (u.pathname === "/w.js") return send(200, "text/javascript", readFileSync(join(REPO, "assets/js/w.js")));
+  if (u.pathname === "/api/status/auberge") return send(200, "application/json", '{"here":true,"business":"Joe\'s B&B","owner":"Marie","initials":"JB","call":"/call/auberge"}');
   if (u.pathname === "/rec.bin") return send(200, "application/octet-stream", Buffer.concat(rec.parts));
   if (u.pathname.startsWith("/app/calls/c1/recording")) {
     const chunks = [];
@@ -126,6 +129,11 @@ const stage = (p) => p.evaluate(() => {
     names: [...s.querySelectorAll(".mv-name")].map((n) => n.textContent) };
 });
 const until = async (fn, ms = 8000) => { const end = Date.now() + ms; let v; while (Date.now() < end) { v = await fn(); if (v) return v; await new Promise((r) => setTimeout(r, 150)); } return v; };
+// over: whether what floats over the picture has faded out.
+const over = (p) => p.evaluate(() => {
+  const seen = [".cw-talk-head", ".cw-round-row.is-meet", ".mv-strip"].filter((q) => { const e = document.querySelector('[data-show="talking"] ' + q); return e && getComputedStyle(e).opacity !== "0"; });
+  return { gone: !seen.length, seen };
+});
 const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
 // draw drags a line across the whiteboard's paper.
@@ -189,7 +197,34 @@ for (const [name, vw, vh] of [["phone", 390, 844], ["desk", 1280, 860]]) {
   check(shared && v.vids.some((x) => x.tile === "screen:owner" && x.w > 0), `${name}: the owner's screen fills the visitor's stage (${JSON.stringify(v.vids)})`);
   const mine = await until(async () => (await stage(owner)).vids.some((x) => x.tile === "screen:me" && x.w > 0));
   check(mine && await owner.isVisible('.mv-strip [data-tile="screen:me"] .mv-stop'), `${name}: the owner sees their own screen, small, with Stop sharing`);
+  // The picture has the whole window (the first real one-hour call, 2026-12-19), and
+  // everything over it fades out until the mouse moves, a tap or a key.
+  await visitor.mouse.move(200, 300);
+  await visitor.waitForTimeout(400);
   await visitor.screenshot({ path: `${SHOTS}/meet-${name}-screen.png` });
+  const fills = await visitor.locator('[data-tile="screen:owner"]').boundingBox();
+  check(fills.x === 0 && fills.y === 0 && fills.width === vw && fills.height === vh, `${name}: the owner's screen has the whole window (${JSON.stringify(fills)})`);
+  check(!(await over(visitor)).gone, `${name}: the buttons are there while the mouse moves`);
+  check(await until(async () => (await over(visitor)).gone, 5000), `${name}: without the mouse, only the picture stays (${JSON.stringify(await over(visitor))})`);
+  await visitor.waitForTimeout(400);
+  await visitor.screenshot({ path: `${SHOTS}/meet-${name}-screen-idle.png` });
+  const hang = await visitor.locator('[data-show="talking"] [data-action="hangup"]').boundingBox();
+  await visitor.evaluate(([x, y]) => {
+    // A finger where the hidden Hang up is.
+    document.elementFromPoint(x, y).dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch", clientX: x, clientY: y }));
+    document.querySelector('[data-show="talking"] [data-action="hangup"]').click();
+  }, [hang.x + 20, hang.y + 20]);
+  await visitor.waitForTimeout(400); // the fade
+  check(!(await over(visitor)).gone && (await visitor.evaluate(() => document.querySelector("[data-call]").dataset.state)) === "talking", `${name}: the tap that brings the buttons back doesn't hang up`);
+  await visitor.keyboard.press("Escape");
+  check((await visitor.evaluate(() => document.querySelector("[data-call]").dataset.state)) === "talking", `${name}: Escape doesn't hang up while a screen shows`);
+  await visitor.waitForTimeout(600);
+  if (await visitor.evaluate(() => document.fullscreenEnabled)) {
+    await visitor.click('[data-action="full"]');
+    check(await until(() => visitor.evaluate(() => !!document.fullscreenElement && document.querySelector('[data-action="full"]').getAttribute("aria-pressed") === "true")), `${name}: Full screen takes the whole screen`);
+    await visitor.click('[data-action="full"]');
+    check(await until(() => visitor.evaluate(() => !document.fullscreenElement)), `${name}: and gives it back`);
+  }
   // The whiteboard while a screen shows: it fills both stages, the screen goes small (Ken's test, 2026-10-26).
   await owner.click('[data-action="board"]');
   const both = async (p, small) => (await p.isVisible(".mv-main .mv-board")) && (await p.isVisible(`.mv-strip [data-focus="${small}"]`));
@@ -228,6 +263,8 @@ for (const [name, vw, vh] of [["phone", 390, 844], ["desk", 1280, 860]]) {
   await visitor.click('[data-action="camera"]');
   await visitor.click('[data-action="board"]');
   const bare = async (p) => (await p.isVisible(".mv-main .mv-board")) && (await p.locator(".mv-strip > *").count()) === 0;
+  await visitor.waitForTimeout(3500);
+  check((await over(visitor)).seen.includes(".cw-round-row.is-meet"), `${name}: over the whiteboard, the buttons never fade`);
   check(await until(() => bare(visitor)) && await until(() => bare(owner)), `${name}: without cameras, nobody's tile shows under the whiteboard`);
   await visitor.mouse.move(5, 5);
   await visitor.waitForTimeout(700);
@@ -285,8 +322,45 @@ await owner.context().close();
   check(await o.evaluate(() => document.querySelector("[data-stage]").meet.wb.strokes.length) === 0, "junk whiteboard strokes are ignored");
   await o.click('[data-action="camera"]');
   check(await until(async () => (await o.getAttribute('[data-action="camera"]', "aria-pressed")) === "true") && await o.isHidden("text=blocked the camera"), "after the junk, the Camera button still tells the truth");
+  // My own screen never waits for "Show their video" (seen on the first real call, 2026-12-19).
+  await v.click('[data-action="camera"]');
+  await until(() => o.isVisible('[data-tile="p:c1"] [data-meet="show-video"]'));
+  await o.click('[data-action="screen"]');
+  check(await until(async () => (await stage(o)).vids.some((x) => x.tile === "screen:me" && x.w > 0)) && (await o.locator('[data-tile="screen:me"] .mv-show').count()) === 0
+    && await o.isVisible('[data-tile="p:c1"] .mv-show, .mv-strip [data-tile="p:c1"]'), "before the owner's tap, their own screen shows; the caller's camera still waits");
+  await o.screenshot({ path: `${SHOTS}/meet-owner-own-screen.png` });
+  await v.waitForTimeout(400);
   await v.click('[data-action="hangup"]:visible');
   await o.waitForSelector("[data-call-screen]", { state: "hidden", timeout: 10000 });
+  await v.context().close();
+  await o.context().close();
+}
+
+// The call window over our landing page (w.js) takes the whole page once there's a picture.
+{
+  const o = await context(1280, 860, "owner");
+  await o.goto(BASE + "/app");
+  await o.waitForFunction(() => document.querySelector("[data-phone]").dataset.online === "true");
+  const v = await context(1280, 800, "visitor");
+  await v.goto(BASE + "/site");
+  await v.click(".btn");
+  const f = await until(() => v.frames().find((x) => x.url().endsWith("/call/auberge")));
+  await f.click('[data-action="call"]:visible');
+  await f.waitForSelector('[data-key="1"]:visible');
+  await f.click('[data-key="1"]');
+  await o.waitForSelector('[data-action="accept"]:visible', { timeout: 15000 });
+  await o.click('[data-action="accept"]');
+  await f.waitForFunction(() => document.querySelector("[data-call]").dataset.state === "talking", null, { timeout: 15000 });
+  check(await v.isVisible(".close"), "landing window: × is there on a voice call");
+  await o.click('[data-action="screen"]');
+  const size = () => v.evaluate(() => { const b = document.querySelector("[data-minivoip]").shadowRoot.querySelector(".panel").getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(); });
+  check(await until(async () => (await size()) === "0,0,1280,800"), `landing window: a shared screen takes the whole page (${await size()})`);
+  check(await v.isHidden(".close") && await f.isVisible('[data-action="hangup"]:visible'), "landing window: only Hang up ends the call then");
+  check(await f.evaluate(() => document.fullscreenEnabled), "landing window: Full screen is allowed");
+  await v.waitForTimeout(500);
+  await v.screenshot({ path: `${SHOTS}/meet-landing-window.png` });
+  await o.click('[data-action="hangup"]');
+  check(await until(() => v.isVisible(".close")), "landing window: it goes back to its small size after the call");
   await v.context().close();
   await o.context().close();
 }
@@ -352,7 +426,22 @@ const peaks = (o) => o.evaluate(async () => {
 }
 for (const [mode, words] of [["limit", "10 hours"], ["start-error", "Recording stopped"], ["upload-error", null], ["refused", null], ["logged-out", null]]) {
   const before = errors.length;
-  const { o, v } = await notesCall(mode, async (o) => {
+  const { o, v } = await notesCall(mode, async (o, v) => {
+    if (mode === "limit") {
+      // The caller always sees they're recorded: the words, then the red dot alone.
+      await v.setViewportSize({ width: 1440, height: 810 });
+      await o.click('[data-action="screen"]');
+      await until(async () => (await stage(v)).vids.some((x) => x.tile === "screen:owner" && x.w > 0));
+      await v.mouse.move(400, 400);
+      await v.waitForTimeout(500);
+      await v.screenshot({ path: `${SHOTS}/meet-recorded-screen.png` });
+      await until(async () => (await over(v)).gone, 5000);
+      await v.waitForTimeout(400);
+      await v.screenshot({ path: `${SHOTS}/meet-recorded-screen-idle.png` });
+      const dot = await v.locator('[data-show="talking"] [data-notice]').evaluate((n) => ({ o: getComputedStyle(n).opacity, w: n.firstElementChild.getBoundingClientRect().width, say: n.textContent }));
+      check((await over(v)).gone && dot.o === "1" && dot.w > 5 && /enregistré/.test(dot.say), `the recording's red dot stays when the rest fades (${JSON.stringify(dot)})`);
+      await o.click('[data-action="screen"]');
+    }
     await o.waitForTimeout(mode === "upload-error" ? 2500 : 4000);
     if (words) check((await o.textContent("[data-rec-note]")).includes(words), `${mode}: the owner is told (${await o.textContent("[data-rec-note]")})`);
     if (mode === "limit") check(rec.parts.length === 0, "limit: nothing is sent");

@@ -215,15 +215,19 @@
 /* ------------------------------------------------------------ cameras, screen, whiteboard */
 
 /* While a camera, a screen or the whiteboard is on (meet.js), the stage takes
-   the place of the voice wave and the window opens wide on a computer. The menu
-   has its own .cw-stage (its wave and words), so these rules name [data-stage]. */
+   the place of the voice wave and the call takes the whole window, on a computer
+   too. The menu has its own .cw-stage (its wave and words), so these rules name
+   [data-stage]. */
 .cw-stage[data-stage] { display: none; }
 .cw-talk-head { display: none; }
-.cw-screen[data-stage-on="on"] { height: 100dvh; }
+.cw-full { display: none; }
+.cw-screen[data-stage-on="on"] { position: fixed; z-index: 1; inset: 0; width: auto; height: auto; min-height: 0; border-radius: 0; background: var(--cw-bg); box-shadow: none; }
+.cw-screen[data-stage-on="on"] [data-show="talking"] { min-height: 0; }
 .cw-screen[data-stage-on="on"] [data-show="talking"] .cw-center { display: none; }
 .cw-screen[data-stage-on="on"] .cw-talk-head { display: flex; margin-bottom: .75rem; }
 .cw-screen[data-stage-on="on"] .cw-stage[data-stage] { display: flex; flex: 1; }
 .cw-screen[data-stage-on="on"] .cw-round-row { padding-top: .875rem; }
+.cw-screen[data-stage-on="on"] .cw-full:not([hidden]) { display: grid; }
 .cw-talk-head .cw-head-status { font-variant-numeric: tabular-nums; }
 .cw-meet-note { margin: .75rem 0 0; padding: .625rem .875rem; border-radius: .875rem; background: var(--cw-end-soft); font-size: .875rem; line-height: 1.45; }
 
@@ -238,11 +242,57 @@
   .cw-round-row.is-meet .cw-round > span:first-child { width: 3.25rem; height: 3.25rem; }
   .cw-round-row.is-meet .cw-round > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 }
-@media (min-width: 35rem) and (min-height: 42rem) {
-  .cw-screen { transition: width .35s var(--cw-ease), height .35s var(--cw-ease); }
-  .cw-screen[data-stage-on="on"] { width: min(78rem, calc(100vw - 3rem)); height: calc(100dvh - 3rem); min-height: 0; }
-  .cw-screen[data-stage-on="on"] .cw-round-row.is-meet { width: 26rem; margin: 0 auto; }
+@media (min-width: 35rem) {
+  .cw-screen[data-stage-on="on"] .cw-round-row.is-meet { width: 31rem; margin: 0 auto; }
 }
+
+/* A screen or a camera (data-fill, everything but the whiteboard, which keeps
+   its room for drawing): the picture goes edge to edge and the rest floats over
+   it. It fades out after a few seconds without the mouse (.is-idle, call.js);
+   only the recording's red dot stays. */
+.cw-screen[data-fill="on"] { --cw-glass: rgb(20 20 22 / .78); padding: 0; background: var(--cw-ink); color: #fff; }
+.cw-screen[data-fill="on"] :focus-visible { outline-color: #fff; }
+.cw-screen[data-fill="on"] [data-show="talking"] { position: relative; animation: none; }
+.cw-screen[data-fill="on"] .cw-stage[data-stage] { position: absolute; inset: 0; padding: 0; gap: 0; }
+.cw-screen[data-fill="on"] .mv-main > .mv-tile:not(.is-pip) { border-radius: 0; background: var(--cw-ink); }
+.cw-screen[data-fill="on"] :is(.cw-talk-head, .cw-notice, .cw-round-row.is-meet) { position: absolute; z-index: 3; margin: 0; background: var(--cw-glass);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.cw-screen[data-fill="on"] .cw-talk-head { top: max(1rem, env(safe-area-inset-top)); left: 1rem; max-width: calc(60% - 1.5rem); min-height: 0; padding: .5rem .875rem .5rem .5rem; border-radius: 1rem; }
+.cw-screen[data-fill="on"] .cw-talk-head > div { min-width: 0; }
+.cw-screen[data-fill="on"] .cw-talk-head .cw-head-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cw-screen[data-fill="on"] .cw-talk-head .cw-head-status { color: #c9c9ce; }
+.cw-screen[data-fill="on"] .cw-notice { top: calc(max(1rem, env(safe-area-inset-top)) + 4rem); left: 1rem; max-width: min(22rem, calc(100% - 2rem)); padding: .5rem .75rem; border-radius: .875rem; color: #e7e7ea; }
+.cw-screen[data-fill="on"] .cw-meet-note { position: absolute; z-index: 4; left: 50%; bottom: 8.5rem; width: max-content; max-width: min(26rem, calc(100% - 2rem)); margin: 0; translate: -50%; color: var(--cw-ink); }
+
+.cw-screen[data-fill="on"] .cw-round-row.is-meet { left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); width: min(31rem, calc(100% - 1.5rem)); padding: .75rem .625rem .625rem; border-radius: 1.5rem; translate: -50%; }
+.cw-screen[data-fill="on"] .cw-round { gap: .375rem; color: #e7e7ea; white-space: nowrap; }
+.cw-screen[data-fill="on"] .cw-round-row.is-meet .cw-round > span:first-child { width: 3rem; height: 3rem; background: rgb(255 255 255 / .14); color: #fff; }
+.cw-screen[data-fill="on"] .cw-round-row.is-meet .cw-round:hover > span:first-child { background: rgb(255 255 255 / .24); }
+.cw-screen[data-fill="on"] .cw-round-row.is-meet .cw-round[aria-pressed="true"] > span:first-child { background: #fff; color: var(--cw-ink); }
+.cw-screen[data-fill="on"] .cw-round-row.is-meet .cw-round.is-end > span:first-child { background: var(--cw-end); }
+
+/* Who it is goes top right, away from the buttons; small pictures stand on the right, over the buttons on a phone. */
+.cw-screen[data-fill="on"] .mv-main > .mv-tile:not(.is-pip) > .mv-name { z-index: 2; top: max(1.25rem, env(safe-area-inset-top)); right: 1rem; bottom: auto; left: auto; max-width: calc(40% - 1rem); }
+.cw-screen[data-fill="on"] .mv-main > .mv-tile > .mv-stop { top: 3.75rem; right: 1rem; }
+.cw-screen[data-fill="on"] .mv-strip { position: absolute; z-index: 2; right: 1rem; bottom: 1rem; max-height: calc(100% - 5rem); flex-direction: column; overflow: hidden auto; }
+/* An edge over the small pictures, so they stand out from a picture of the same colour. */
+.cw-screen[data-fill="on"] .mv-strip .mv-tile::after { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .32); pointer-events: none; }
+.cw-screen[data-fill="on"] .mv-strip .mv-tile[data-focus]:is(:hover, :focus-visible)::after { box-shadow: inset 0 0 0 2px #fff; }
+.cw-screen[data-fill="on"] .mv-tile.is-pip { right: 1rem; bottom: 1rem; transition: bottom .25s var(--cw-ease); }
+@media (max-width: 35rem) { .cw-screen[data-fill="on"] .cw-head-on { display: none; } }
+@media (max-width: 60rem) {
+  .cw-screen[data-fill="on"] .mv-strip { bottom: 8rem; left: 1rem; max-height: none; flex-direction: row; overflow: auto hidden; }
+  .cw-screen[data-fill="on"]:not(.is-idle) .mv-tile.is-pip { bottom: 8rem; }
+}
+
+.cw-screen[data-fill="on"] :is(.cw-talk-head, .cw-notice, .cw-round-row.is-meet, .mv-strip, .mv-main > .mv-tile > .mv-name, .mv-main > .mv-tile > .mv-stop) { transition: opacity .25s; }
+.cw-screen.is-idle[data-fill="on"] { cursor: none; }
+.cw-screen.is-idle[data-fill="on"] :is(.cw-talk-head, .cw-round-row.is-meet, .mv-strip, .mv-main > .mv-tile > .mv-stop, .mv-main > .mv-tile:not(.is-lost) > .mv-name) { opacity: 0; pointer-events: none; }
+.cw-screen.is-idle[data-fill="on"] .mv-tile { cursor: none; }
+/* The recording's dot never goes: its words stay for screen readers. */
+.cw-screen.is-idle[data-fill="on"] .cw-notice { top: max(1rem, env(safe-area-inset-top)); padding: .5rem; border-radius: 999px; }
+.cw-screen.is-idle[data-fill="on"] .cw-notice i { width: .5625rem; height: .5625rem; background: #ff4d3d; transform: none; }
+.cw-screen.is-idle[data-fill="on"] .cw-notice span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) {
   .cw *, .cw *::before, .cw *::after { animation: none !important; transition: none !important; }

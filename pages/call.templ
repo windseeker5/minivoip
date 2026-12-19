@@ -157,6 +157,10 @@ templ iconBoard() {
 	<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19.2 8.8a2.8 2.8 0 0 0-4-4L4 16v4Z"></path><path d="m13.5 6.5 4 4"></path></svg>
 }
 
+templ iconFull() {
+	<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"></path></svg>
+}
+
 templ iconBack() {
 	<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
 }
@@ -173,7 +177,7 @@ templ faceBadge(l lines.Line, name, class string) {
 // noticeLine tells callers notes are on. Nothing is recorded before they've seen it.
 templ noticeLine(text, lang string) {
 	if text != "" {
-		<p class="cw-notice" lang={ lang } data-notice><i aria-hidden="true"></i>{ text }</p>
+		<p class="cw-notice" lang={ lang } data-notice><i aria-hidden="true"></i><span>{ text }</span></p>
 	}
 }
 
@@ -304,7 +308,7 @@ templ Call(l lines.Line, ringSeconds int, here bool) {
 					<header class="cw-head cw-talk-head">
 						@faceBadge(l, owner, "cw-badge")
 						<div>
-							<p class="cw-head-name">On the line with { owner }</p>
+							<p class="cw-head-name"><span class="cw-head-on">On the line with </span>{ owner }</p>
 							<p class="cw-head-status" data-timer aria-hidden="true">0:00</p>
 						</div>
 					</header>
@@ -346,6 +350,12 @@ templ Call(l lines.Line, ringSeconds int, here bool) {
 									@iconBoard()
 								</span>
 								<span>Whiteboard</span>
+							</button>
+							<button type="button" class="cw-round cw-full" data-action="full" aria-pressed="false" hidden>
+								<span>
+									@iconFull()
+								</span>
+								<span>Full screen</span>
 							</button>
 						}
 						<button type="button" class="cw-round is-end" data-action="hangup">

@@ -9,7 +9,7 @@
 // whole screen; on a computer, in its own window, so the microphone permission
 // belongs to us and never to the website the button sits on. On our own landing
 // page it opens in a window over the page, which dims and blurs behind it (it
-// grows while a camera, a screen or the whiteboard is on).
+// takes the whole page while a camera, a screen or the whiteboard is on).
 // Any link of the site with data-minivoip-call opens it too (our landing
 // page's "Call us now"), and the corner button steps aside while one of
 // those is on screen; data-corner="off" on the script keeps it out of the
@@ -58,7 +58,7 @@
     ".panel[open]{animation:pop .3s cubic-bezier(.16,1,.3,1)}" +
     ".panel::backdrop{background:rgba(12,12,13,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:fade .2s ease-out}" +
     "@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}}@keyframes fade{from{opacity:0}}" +
-    ".panel.big{width:calc(100vw - 48px);max-width:1240px;height:calc(100vh - 48px)}" +
+    ".panel.big{width:100vw;max-width:none;height:100vh;border-radius:0}.big .close{display:none}" +
     ".panel iframe{display:block;width:100%;height:100%;border:0}" +
     ".close{position:absolute;z-index:1;top:10px;right:10px;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;" +
     "background:rgba(12,12,13,.06);color:#0c0c0d;cursor:pointer;font:inherit}" +
@@ -133,7 +133,7 @@
     }
     var f = document.createElement("iframe");
     f.title = "Call " + p.business;
-    f.allow = "microphone; camera; display-capture; autoplay";
+    f.allow = "microphone; camera; display-capture; autoplay; fullscreen";
     f.src = url;
     panel.append(f);
     opener = from || btn;

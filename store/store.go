@@ -275,6 +275,7 @@ var migrations = []string{
 	ALTER TABLE note ADD COLUMN caller TEXT NOT NULL DEFAULT '';
 	ALTER TABLE note ADD COLUMN decisions TEXT NOT NULL DEFAULT '';
 	ALTER TABLE note ADD COLUMN topics TEXT NOT NULL DEFAULT '';
+	ALTER TABLE note ADD COLUMN rewritten INTEGER NOT NULL DEFAULT 0;
 	`,
 	// 23: Undo after deleting a note or a message: deleted ones wait a little
 	// before they're gone for good (purgeDeleted).
@@ -303,7 +304,9 @@ func Open(path string) (*Store, error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return nil, err
 	}
-	dsn := "file:" + path + "?_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)"
+	// immediate: a transaction takes its turn to write from the start. One that reads
+	// first and writes later would fail at once if another wrote in between.
+	dsn := "file:" + path + "?_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)&_txlock=immediate"
 	db, err := sql.Open("sqlite", dsn)
 	if err != nil {
 		return nil, err

@@ -118,7 +118,7 @@ func (s *Store) Calls(accountID int64, withNotes, withWords bool) ([]HistoryEntr
 	}
 	for _, n := range notes {
 		i, ok := byMessage[n.VoicemailID]
-		if n.Kind != NoteVoicemail {
+		if !ok && n.CallID != "" { // an expired message's note has its call's (Cleanup)
 			i, ok = byCall[n.CallID]
 		}
 		if ok {

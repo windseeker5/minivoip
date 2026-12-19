@@ -18,6 +18,8 @@ type NoteView struct {
 	// Voicemail is the message the note is about, if it still exists.
 	Voicemail *store.Voicemail
 	Shares    []store.Share
+	// TakeNotes is the account's switch: off, nothing is written again.
+	TakeNotes bool
 	// Transcript opens the page on that tab.
 	Transcript bool
 }
@@ -66,12 +68,15 @@ templ NotePage(v NoteView) {
 			if noteBusy(n) {
 				<p class="dh-notice" role="status" data-note-state>{ noteBeingWritten }</p>
 			} else if p := noteProblem(n); p != "" {
-				<p class="dh-notice" role="status" data-note-state>{ p }</p>
+				if n.CanRewrite() {
+					@rewrite(v, p, "Try again")
+				} else {
+					<p class="dh-notice" role="status" data-note-state>{ p }</p>
+				}
 			} else if n.CanRewrite() {
-				<form method="post" action={ templ.SafeURL(noteURL(n) + "/rewrite") } class="dh-notice dh-between">
-					<p>This note is from before they had a title, decisions and topics.</p>
-					<button type="submit" class="dh-link" data-rewrite>Write it again</button>
-				</form>
+				@rewrite(v, "This note is from before they had a title, decisions and topics."+startsFresh(n), "Write it again")
+			} else if n.Rewritten && n.Title == "" {
+				<p class="dh-notice" role="status" data-note-state>It couldn't be written again. This is the note as it was.</p>
 			}
 			if m := noteMissed(n); m != "" {
 				<p class="dh-notice" role="status" data-note-missed>{ m }</p>
@@ -233,7 +238,7 @@ templ noteTodos(n store.Note) {
 					data-due={ paperDue(a.Action, n.Language) }
 				>
 					<label class="dh-tick">
-						<input type="checkbox" checked?={ a.Done }/>
+						<input type="checkbox" checked?={ a.Done } disabled?={ noteBusy(n) }/>
 						<span>
 							<span>{ together(a.Text) }</span>
 							if d := due(a.Action, time.Now()); d != "" {
@@ -410,4 +415,19 @@ templ LinkOver() {
 			<p class="dh-mut" style="margin-top:16px" lang="fr">Ce lien ne fonctionne plus. Demandez-en un nouveau à la personne qui vous l'a envoyé.</p>
 		</main>
 	}
+}
+
+// rewrite offers to write a note again, once. With "Take notes" off it says what to do first.
+templ rewrite(v NoteView, why, action string) {
+	<form method="post" action={ templ.SafeURL(noteURL(v.Note) + "/rewrite") } class="dh-notice dh-between">
+		<p data-note-state>
+			{ why }
+			if !v.TakeNotes {
+				{ " To write it again, turn notes on in Calls first." }
+			}
+		</p>
+		if v.TakeNotes {
+			<button type="submit" class="dh-link" data-rewrite>{ action }</button>
+		}
+	</form>
 }

@@ -2,7 +2,9 @@ package store
 
 import (
 	"errors"
+	"fmt"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -119,11 +121,8 @@ func TestRewriteNote(t *testing.T) {
 	if n, _ = s.NoteByID(u.AccountID, id); n.Status != NoteDone || n.Reason != "" || n.Summary != "Old" {
 		t.Fatalf("failed: %+v", n)
 	}
-	s.RewriteNote(u.AccountID, id)
-	s.ClaimNote()
-	s.FinishNote(id, Written{Title: "New", Summary: "New"})
 	if err := s.RewriteNote(u.AccountID, id); !errors.Is(err, ErrCantRewrite) {
-		t.Fatalf("again: %v", err)
+		t.Fatalf("again, after it failed: %v", err)
 	}
 	if used, _ := s.NoteSecondsThisMonth(u.AccountID); used != 600 {
 		t.Fatalf("hours: %d", used)
@@ -292,5 +291,99 @@ func TestCallsMerges(t *testing.T) {
 	}
 	if list, _ := s.Calls(u.AccountID, false, false); len(list) != 2 || list[0].Note != nil || list[1].Note != nil {
 		t.Fatalf("on Basic: %+v", list)
+	}
+}
+
+// Written again: its links stop, what still reads the same stays done, nothing is
+// ticked meanwhile, and the switch is obeyed.
+func TestRewriteNoteKeepsItsPromises(t *testing.T) {
+	s := open(t)
+	u := notesAccount(t, s, "joe@example.com", "joes")
+	id := written(t, s, "joes", Written{Summary: "Old", Actions: []Action{{Text: "Call"}, {Text: "Pay"}}})
+	s.TickAction(u.AccountID, id, 0, "Call", true)
+	link, _ := s.ShareNote(u.AccountID, id, Parts{Summary: true})
+	s.SetTakeNotes(u.AccountID, false)
+	if err := s.RewriteNote(u.AccountID, id); !errors.Is(err, ErrNotesOff) {
+		t.Fatalf("notes off: %v", err)
+	}
+	s.SetTakeNotes(u.AccountID, true)
+	if err := s.RewriteNote(u.AccountID, id); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := s.SharedNote(link.Token); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("an old link still works: %v", err)
+	}
+	if err := s.TickAction(u.AccountID, id, 1, "Pay", true); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("ticked while it's written: %v", err)
+	}
+	s.ClaimNote()
+	s.FinishNote(id, Written{Title: "New", Summary: "New", Actions: []Action{{Text: "Pay"}, {Text: "Call"}}})
+	if n, _ := s.NoteByID(u.AccountID, id); n.Actions[0].Done || !n.Actions[1].Done {
+		t.Fatalf("%+v", n.Actions)
+	}
+}
+
+// Deleted while it's being written again, a note comes back with its old words.
+func TestUndoWhileWrittenAgain(t *testing.T) {
+	s := open(t)
+	u := notesAccount(t, s, "joe@example.com", "joes")
+	id := written(t, s, "joes", Written{Summary: "Old"})
+	s.RewriteNote(u.AccountID, id)
+	s.ClaimNote()
+	if undo, err := s.DeleteNote(u.AccountID, id); err != nil || !undo {
+		t.Fatalf("no Undo: %v", err)
+	}
+	s.FinishNote(id, Written{Title: "New", Summary: "New"})
+	if err := s.RestoreNote(u.AccountID, id); err != nil {
+		t.Fatal(err)
+	}
+	if n, _ := s.NoteByID(u.AccountID, id); n.Summary != "Old" || n.Status != NoteDone {
+		t.Fatalf("%+v", n)
+	}
+}
+
+// Two ticks at the same moment both count.
+func TestTicksAtOnce(t *testing.T) {
+	s := open(t)
+	u := notesAccount(t, s, "joe@example.com", "joes")
+	var actions []Action
+	for i := range 20 {
+		actions = append(actions, Action{Text: fmt.Sprint(i)})
+	}
+	id := written(t, s, "joes", Written{Title: "T", Summary: "S", Actions: actions})
+	var wg sync.WaitGroup
+	for i := range actions {
+		wg.Go(func() {
+			if err := s.TickAction(u.AccountID, id, i, fmt.Sprint(i), true); err != nil {
+				t.Errorf("tick %d: %v", i, err)
+			}
+		})
+	}
+	wg.Wait()
+	if n, _ := s.NoteByID(u.AccountID, id); n.Open() != 0 {
+		t.Fatalf("%d lost", n.Open())
+	}
+}
+
+// A message that expired leaves its note on the call's own row.
+func TestExpiredMessageStaysOneRow(t *testing.T) {
+	s := open(t)
+	u := notesAccount(t, s, "joe@example.com", "joes")
+	if _, err := s.db.Exec(`INSERT INTO call_log (line_id, call_id, outcome, option, started_at, ended_at) SELECT id, 'c1', 'missed', '', datetime('now', '-100 days'), datetime('now', '-100 days') FROM line WHERE name = 'joes'`); err != nil {
+		t.Fatal(err)
+	}
+	id := written(t, s, "joes", Written{Title: "T", Summary: "S"})
+	if _, err := s.db.Exec(`INSERT INTO voicemail (line_id, option, call_id, duration_ms, file, content_type, created_at) SELECT id, '', 'c1', 5000, 'x.webm', 'audio/webm', datetime('now', '-100 days') FROM line WHERE name = 'joes'`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.db.Exec("UPDATE note SET kind = 'voicemail', voicemail_id = (SELECT id FROM voicemail) WHERE id = ?", id); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Cleanup(); err != nil {
+		t.Fatal(err)
+	}
+	list, err := s.Calls(u.AccountID, true, false)
+	if err != nil || len(list) != 1 || list[0].Voicemail != nil || list[0].Note == nil || list[0].Note.ID != id {
+		t.Fatalf("%v %+v", err, list)
 	}
 }

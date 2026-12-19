@@ -193,12 +193,13 @@ Premium's written record of a call, a meeting room or a voicemail (`store/notes.
 | `summary` | text | Two or three sentences (cut at 20,000 characters); up to a page on older notes |
 | `decisions` | text (JSON list of `{about, text}`) | What was decided |
 | `topics` | text (JSON list of `{start, title}`) | What was talked about, and from which second |
+| `rewritten` | integer 0/1 | 1 once "Write it again" was pressed: it works once, even if it failed |
 | `next_actions` | text (JSON list of `{text, due, done}`; a list of text on older notes) | What the owner has to do (at most 30). `due` is `YYYY-MM-DD` or `YYYY-MM-DDTHH:MM`, the owner's time, only when one was said; `done` is the owner's tick |
 | `tries` | integer | Tries so far, 4 at most; a stop in the middle counts, so it can't spend money without end |
 | `next_try` | text (UTC) | When its turn comes. A call being recorded keeps pushing it 2 minutes ahead, so it waits for the last piece |
 | `created_at` | text (UTC `YYYY-MM-DD HH:MM:SS`) | |
 | `done_at` | text (UTC), nullable | When it was finished or given up on |
-| `call_id` | text | The call it records (`call_log.call_id`), or a meeting's own `room-…` id; empty otherwise. A call has one note |
+| `call_id` | text | The call it records (`call_log.call_id`), or a meeting's own `room-…` id; empty otherwise. A call has one note. A message that expires gives its note its call's id, so both stay one row |
 | `people` | text (JSON list of text) | A meeting's guests, as they named themselves at the door (at most 30); plain text, untrusted |
 | `missed_seconds` | integer | How much of a call's or meeting's recording its browser reckons it didn't catch: a locked phone, a page in the background. The note says so from 5 seconds up |
 | `parts`, `audio_size` | integer | How many pieces of a call's recording arrived, and how many bytes |
@@ -250,6 +251,6 @@ How much audio each account's notes covered each day (UTC). Apart from `note`, s
 | 19 | 2026-11-04 | `note.people` (who came to a meeting) |
 | 20 | 2026-11-04 | `note.missed_seconds` (what a recording didn't catch) |
 | 21 | 2026-11-04 | `note_usage.billed`, `note_usage.voicemail` |
-| 22 | 2026-12-19 | `note.title`, `note.caller`, `note.decisions`, `note.topics`; `note.next_actions` holds `{text, due, done}` from now on (old lists of text still read) |
+| 22 | 2026-12-19 | `note.title`, `note.caller`, `note.decisions`, `note.topics`, `note.rewritten`; `note.next_actions` holds `{text, due, done}` from now on (old lists of text still read) |
 | 23 | 2026-12-19 | `note.deleted_at`, `voicemail.deleted_at` (Undo) |
 | 24 | 2026-12-19 | `note_share` (private links) |

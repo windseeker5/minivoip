@@ -94,10 +94,6 @@ func rowLine(e store.HistoryEntry) string {
 	switch {
 	case e.Note != nil && e.Note.Reason == store.NoteSilent && !missed:
 		return "Nothing was said."
-	case missed && e.Option != "":
-		return "They chose “" + e.Option + "” and left no message."
-	case missed && e.Outcome != "":
-		return "They left no message."
 	case e.Option != "":
 		return "They chose “" + e.Option + "”."
 	}
@@ -119,7 +115,7 @@ func rowLength(e store.HistoryEntry) string {
 
 // rowHref opens the note; a row without one has nothing more to show.
 func rowHref(r callRow) string {
-	if r.Note == nil || len(r.Note.Summary) == 0 && r.Note.Status != store.NoteDone && r.Note.Status != store.NoteFailed && !noteBusy(*r.Note) {
+	if r.Note == nil {
 		return ""
 	}
 	if r.Found != "" {
@@ -144,7 +140,7 @@ func shows(show string, e store.HistoryEntry) bool {
 	case ShowToDo:
 		return openActions(e) > 0
 	case ShowMissed:
-		return e.Voicemail == nil && e.Outcome != "" && e.Outcome != "answered"
+		return e.Voicemail == nil && (e.Note == nil || e.Note.Kind != store.NoteVoicemail) && e.Outcome != "" && e.Outcome != "answered"
 	}
 	return true
 }

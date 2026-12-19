@@ -62,7 +62,7 @@ func talkLength(seconds int64) string {
 func callWhen(utc string) string { return dayLabel(utc, time.Now()) + ", " + clock(utc) }
 
 func noteBusy(n store.Note) bool {
-	return n.Status == store.NoteWaiting || n.Status == store.NoteWorking
+	return n.Busy()
 }
 
 const noteBeingWritten = "The note is being written. This takes a minute or two."
@@ -452,4 +452,12 @@ func together(s string) string {
 		s = figures.ReplaceAllString(s, "$1\u00a0$2")
 	}
 	return s
+}
+
+// startsFresh warns, before a note is written again, about what would be lost.
+func startsFresh(n store.Note) string {
+	if n.Open() == len(n.Actions) {
+		return ""
+	}
+	return " The next actions start over, not ticked."
 }

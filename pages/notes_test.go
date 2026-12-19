@@ -227,6 +227,45 @@ func TestCallsShowsAHundredFirst(t *testing.T) {
 	}
 }
 
+// The note of a call always opens, so it can always be deleted; a missed call says
+// nothing about a message, which may have been there and gone.
+func TestRowsSayOnlyWhatsTrue(t *testing.T) {
+	skipped := store.Note{ID: 8, Kind: store.NoteCall, Status: store.NoteSkipped, Reason: store.NoteSwitchedOff}
+	if r := rowOf(store.HistoryEntry{Outcome: "answered", Note: &skipped}); rowHref(r) == "" {
+		t.Error("a skipped note can't be opened")
+	}
+	for _, option := range []string{"", "Opening hours"} {
+		if r := rowOf(store.HistoryEntry{Outcome: "missed", Option: option}); strings.Contains(r.Line, "message") {
+			t.Errorf("a missed call says %q", r.Line)
+		}
+	}
+	gone := store.Note{ID: 9, Kind: store.NoteVoicemail, Status: store.NoteDone}
+	if shows(ShowMissed, store.HistoryEntry{Outcome: "missed", Note: &gone}) {
+		t.Error("a call with a message counts as missed")
+	}
+}
+
+func TestWriteAgain(t *testing.T) {
+	n := sampleNote()
+	n.Title = ""
+	v := NoteView{Note: n, TakeNotes: true}
+	if page := render(t, NotePage(v)); !strings.Contains(page, "data-rewrite") || !strings.Contains(page, "start over, not ticked") {
+		t.Error("an old note can't be written again, or doesn't say what is lost")
+	}
+	v.TakeNotes = false
+	if page := render(t, NotePage(v)); strings.Contains(page, "data-rewrite") || !strings.Contains(page, "turn notes on") {
+		t.Error("with notes off, it doesn't say why")
+	}
+	v.TakeNotes, v.Note.Status, v.Note.Reason, v.Note.Summary = true, store.NoteFailed, store.NoteSummarize, ""
+	if page := render(t, NotePage(v)); !strings.Contains(page, "Try again") || !strings.Contains(page, "summarize") {
+		t.Error("a failed summary can't be tried again")
+	}
+	v.Note.Rewritten = true
+	if page := render(t, NotePage(v)); strings.Contains(page, "data-rewrite") {
+		t.Error("it can be tried twice")
+	}
+}
+
 // Home lists new messages, then what's due soonest, then the next setup step.
 func TestToday(t *testing.T) {
 	h := sampleHome()
@@ -358,7 +397,7 @@ func TestDashPreview(t *testing.T) {
 		change(&d)
 		return d
 	}
-	shown := NoteView{Email: home.Email, Line: l, Note: n}
+	shown := NoteView{Email: home.Email, Line: l, Note: n, TakeNotes: true}
 	words := shown
 	words.Transcript = true
 	empty := home
@@ -384,7 +423,7 @@ func TestDashPreview(t *testing.T) {
 		"calls-basic.html":      Calls(basic),
 		"note.html":             NotePage(shown),
 		"note-words.html":       NotePage(words),
-		"note-old.html":         NotePage(NoteView{Email: home.Email, Line: l, Note: old}),
+		"note-old.html":         NotePage(NoteView{Email: home.Email, Line: l, Note: old, TakeNotes: true}),
 		"note-busy.html":        NotePage(NoteView{Email: home.Email, Line: l, Note: busy}),
 		"note-message.html":     NotePage(NoteView{Email: home.Email, Line: l, Note: message, Voicemail: calls.All[2].Voicemail}),
 		"paper.html":            NotePaper(Paper{Line: l, Note: n, Parts: store.Parts{Summary: true, Actions: true}, Owner: true}),

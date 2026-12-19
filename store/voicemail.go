@@ -249,6 +249,11 @@ func (s *Store) Cleanup() error {
 		return err
 	}
 	for _, o := range list {
+		// Its note stays, and takes its place in the call's row (Calls).
+		if _, err := s.db.Exec(`UPDATE OR IGNORE note SET call_id = (SELECT call_id FROM voicemail WHERE id = voicemail_id)
+				WHERE voicemail_id = ? AND call_id = ''`, o.id); err != nil {
+			return err
+		}
 		if _, err := s.db.Exec("DELETE FROM voicemail WHERE id = ?", o.id); err != nil {
 			return err
 		}
@@ -271,9 +276,9 @@ func (s *Store) DeleteVoicemail(accountID, id int64) error {
 	// Its note goes with it: at once if it's still being written, so no more is
 	// paid for it. One deleted before stays deleted if the message comes back.
 	for _, q := range []string{
-		"DELETE FROM note WHERE voicemail_id = ? AND (status IN ('waiting', 'working') OR deleted_at IS NOT NULL)",
+		"DELETE FROM note WHERE voicemail_id = ? AND (status IN ('waiting', 'working') AND summary = '' OR deleted_at IS NOT NULL)",
 		"DELETE FROM note_share WHERE note_id IN (SELECT id FROM note WHERE voicemail_id = ?)",
-		"UPDATE note SET deleted_at = datetime('now') WHERE voicemail_id = ?",
+		"UPDATE note SET " + deletedNote + " WHERE voicemail_id = ?",
 		"UPDATE voicemail SET deleted_at = datetime('now') WHERE id = ?",
 	} {
 		if _, err := tx.Exec(q, id); err != nil {

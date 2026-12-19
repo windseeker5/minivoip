@@ -67,7 +67,9 @@ func (s *Server) callsPage(w http.ResponseWriter, r *http.Request, u store.User)
 
 // moved leads an address from before the Calls tab to where its page is now.
 func moved(to string) func(http.ResponseWriter, *http.Request, store.User) {
-	return func(w http.ResponseWriter, r *http.Request, u store.User) { http.Redirect(w, r, to, http.StatusSeeOther) }
+	return func(w http.ResponseWriter, r *http.Request, u store.User) {
+		http.Redirect(w, r, to, http.StatusSeeOther)
+	}
 }
 
 // deletedURL is the Calls tab with Undo for what was just deleted.
@@ -105,6 +107,10 @@ func (s *Server) notePage(w http.ResponseWriter, r *http.Request, u store.User) 
 	}
 	v := pages.NoteView{Email: u.Email, Note: n, Transcript: r.URL.Query().Get("view") == "transcript"}
 	if v.Line, err = s.Store.LineForAccount(u.AccountID); err != nil {
+		serverError(w, r, err)
+		return
+	}
+	if v.TakeNotes, err = s.Store.TakeNotes(u.AccountID); err != nil {
 		serverError(w, r, err)
 		return
 	}
@@ -157,7 +163,7 @@ func (s *Server) noteRestore(w http.ResponseWriter, r *http.Request, u store.Use
 func (s *Server) noteRewrite(w http.ResponseWriter, r *http.Request, u store.User) {
 	id := pathID(r)
 	err := s.Store.RewriteNote(u.AccountID, id)
-	if err != nil && !errors.Is(err, store.ErrCantRewrite) {
+	if err != nil && !errors.Is(err, store.ErrCantRewrite) && !errors.Is(err, store.ErrNotesOff) {
 		failed(w, r, err)
 		return
 	}

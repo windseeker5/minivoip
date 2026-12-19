@@ -148,12 +148,21 @@ func fromJSON[T any](raw string, list *[]T) error {
 // FinishNote keeps what the service wrote.
 func (s *Store) FinishNote(id int64, w Written) error {
 	var seconds int64
-	if err := s.db.QueryRow("SELECT seconds FROM note WHERE id = ?", id).Scan(&seconds); errors.Is(err, sql.ErrNoRows) {
+	var before string
+	if err := s.db.QueryRow("SELECT seconds, next_actions FROM note WHERE id = ?", id).Scan(&seconds, &before); errors.Is(err, sql.ErrNoRows) {
 		return nil // deleted in the meantime
 	} else if err != nil {
 		return err
 	}
 	w = w.tidy(seconds)
+	// Written again: what was done and still reads the same stays done.
+	var old []Action
+	if err := fromJSON(before, &old); err != nil {
+		return err
+	}
+	for i, a := range w.Actions {
+		w.Actions[i].Done = slices.ContainsFunc(old, func(o Action) bool { return o.Done && o.Text == a.Text })
+	}
 	decisions, err := toJSON(w.Decisions)
 	if err != nil {
 		return err
@@ -174,7 +183,8 @@ func (s *Store) FinishNote(id int64, w Written) error {
 
 // TickAction marks one of a note's actions done, or not. action is its place in
 // the note's list; text must be what the owner's page showed there, in case the
-// note was written again since.
+// note was written again since. While it's being written again nothing is ticked:
+// its actions are about to change.
 func (s *Store) TickAction(accountID, id int64, action int, text string, done bool) error {
 	tx, err := s.db.Begin()
 	if err != nil {
@@ -185,7 +195,7 @@ func (s *Store) TickAction(accountID, id int64, action int, text string, done bo
 	if err != nil {
 		return notFound(err)
 	}
-	if action < 0 || action >= len(n.Actions) || n.Actions[action].Text != text {
+	if n.Busy() || action < 0 || action >= len(n.Actions) || n.Actions[action].Text != text {
 		return ErrNotFound
 	}
 	n.Actions[action].Done = done
@@ -200,17 +210,19 @@ func (s *Store) TickAction(accountID, id int64, action int, text string, done bo
 }
 
 // CanRewrite says whether a note can be written again from its transcript: one
-// from before notes had titles, or one whose summary failed. A note gets it once,
-// so nobody can spend the service's money by pressing again and again.
+// from before notes had titles, or one whose summary never came. A note gets it once,
+// even if that fails too, so nobody can spend the service's money by pressing again
+// and again.
 func (n Note) CanRewrite() bool {
-	return len(n.Transcript) > 0 && n.Title == "" && (n.Status == NoteDone || n.Status == NoteFailed)
+	return len(n.Transcript) > 0 && n.Title == "" && !n.Rewritten && !n.Busy()
 }
 
 var ErrCantRewrite = errors.New("this note can't be written again")
 
 // RewriteNote puts a note back in the queue, in the account's language of now. Its
 // transcript is kept, so it costs a summary and none of the month's hours; its old
-// words stay until the new ones are in.
+// words stay until the new ones are in. Its private links stop: they were made for
+// the old words. With "Take notes" off nothing is written (ErrNotesOff).
 func (s *Store) RewriteNote(accountID, id int64) error {
 	n, err := s.NoteByID(accountID, id)
 	if err != nil {
@@ -219,14 +231,27 @@ func (s *Store) RewriteNote(accountID, id int64) error {
 	if !n.CanRewrite() {
 		return ErrCantRewrite
 	}
-	res, err := s.db.Exec(`UPDATE note SET status = 'waiting', reason = '', tries = 0, next_try = datetime('now'),
+	if on, err := s.TakeNotes(accountID); err != nil {
+		return err
+	} else if !on {
+		return ErrNotesOff
+	}
+	tx, err := s.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	res, err := tx.Exec(`UPDATE note SET status = 'waiting', reason = '', tries = 0, rewritten = 1, next_try = datetime('now'),
 			language = (SELECT language FROM account WHERE id = note.account_id)
-		WHERE id = ? AND status IN ('done', 'failed') AND title = '' AND audio = ''`, id)
+		WHERE id = ? AND status NOT IN ('waiting', 'working') AND title = '' AND rewritten = 0 AND audio = '' AND deleted_at IS NULL`, id)
 	if err != nil {
 		return err
 	}
 	if changed, _ := res.RowsAffected(); changed == 0 {
 		return ErrCantRewrite
 	}
-	return nil
+	if _, err := tx.Exec("DELETE FROM note_share WHERE note_id = ?", id); err != nil {
+		return err
+	}
+	return tx.Commit()
 }

@@ -104,6 +104,7 @@ type Note struct {
 	Transcript []NoteLine
 	Written
 	Tries       int
+	Rewritten   bool     // written again once already (RewriteNote)
 	People      []string // a meeting's guests, as they named themselves
 	CallID      string   // the call or meeting it records
 	VoicemailID int64    // a voicemail's message; 0 if none or gone
@@ -112,7 +113,7 @@ type Note struct {
 }
 
 const noteColumns = `id, account_id, line_id, kind, status, reason, language, audio, audio_type, seconds,
-	transcript, title, caller, summary, decisions, topics, next_actions, tries, people, call_id, COALESCE(voicemail_id, 0), missed_seconds, created_at, COALESCE(done_at, '')`
+	transcript, title, caller, summary, decisions, topics, next_actions, tries, people, call_id, COALESCE(voicemail_id, 0), missed_seconds, rewritten, created_at, COALESCE(done_at, '')`
 
 // noteListColumns leaves the transcripts out: a list doesn't show them, and a
 // year of meetings is a lot of words.
@@ -125,7 +126,7 @@ func scanNote(row interface{ Scan(...any) error }) (Note, error) {
 	var n Note
 	var transcript, decisions, topics, actions, people string
 	err := row.Scan(&n.ID, &n.AccountID, &n.LineID, &n.Kind, &n.Status, &n.Reason, &n.Language, &n.Audio, &n.AudioType, &n.Seconds,
-		&transcript, &n.Title, &n.Caller, &n.Summary, &decisions, &topics, &actions, &n.Tries, &people, &n.CallID, &n.VoicemailID, &n.Missed, &n.CreatedAt, &n.DoneAt)
+		&transcript, &n.Title, &n.Caller, &n.Summary, &decisions, &topics, &actions, &n.Tries, &people, &n.CallID, &n.VoicemailID, &n.Missed, &n.Rewritten, &n.CreatedAt, &n.DoneAt)
 	if err != nil {
 		return Note{}, err
 	}
@@ -626,14 +627,14 @@ func (s *Store) NoteByID(accountID, id int64) (Note, error) {
 
 // DeleteNote takes one of the account's notes away, and its private links with it.
 // For undoFor it can come back (RestoreNote); then it's gone for good (purgeDeleted).
-// A note still being made goes at once, with its recording: undo is false. Its
-// hours stay counted.
+// A note still being made goes at once, with its recording: undo is false. One being
+// written again stops there and keeps its old words. Its hours stay counted.
 func (s *Store) DeleteNote(accountID, id int64) (undo bool, err error) {
 	n, err := s.NoteByID(accountID, id)
 	if err != nil {
 		return false, err
 	}
-	if n.Status == NoteWaiting || n.Status == NoteWorking {
+	if n.Busy() && n.Summary == "" {
 		if _, err := s.db.Exec("DELETE FROM note WHERE id = ?", id); err != nil {
 			return false, err
 		}
@@ -643,9 +644,15 @@ func (s *Store) DeleteNote(accountID, id int64) (undo bool, err error) {
 	if err := s.StopShares(accountID, id); err != nil {
 		return false, err
 	}
-	_, err = s.db.Exec("UPDATE note SET deleted_at = datetime('now') WHERE id = ?", id)
+	_, err = s.db.Exec("UPDATE note SET "+deletedNote+" WHERE id = ?", id)
 	return err == nil, err
 }
+
+// deletedNote hides a note until PurgeDeleted; one being written again is simply done.
+const deletedNote = "deleted_at = datetime('now'), status = CASE WHEN status IN ('waiting', 'working') THEN 'done' ELSE status END"
+
+// Busy says a note is still being written.
+func (n Note) Busy() bool { return n.Status == NoteWaiting || n.Status == NoteWorking }
 
 // RestoreNote is Undo after DeleteNote.
 func (s *Store) RestoreNote(accountID, id int64) error {

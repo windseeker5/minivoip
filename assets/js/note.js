@@ -74,7 +74,11 @@
       post("/actions", { action: row.dataset.todo, text: row.dataset.text, done: box.checked ? "1" : "" }).catch(function () {
         box.checked = !box.checked;
         $("[data-done]", todo).textContent = "Not saved. Try again.";
-      }).finally(function () { box.disabled = false; box.focus({ preventScroll: true }); });
+      }).finally(function () {
+        box.disabled = false;
+        // Back to the box, unless the owner has gone on to something else.
+        if (document.activeElement === document.body) box.focus({ preventScroll: true });
+      });
     });
     var more = $("[data-more]", todo);
     if (more) more.addEventListener("click", function () {

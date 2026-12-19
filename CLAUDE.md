@@ -73,7 +73,7 @@ B&B and may become a SaaS.
   `PRAGMA user_version`; add a migration, never edit a shipped one) and documented in `docs/data-dictionary.md`.
   Passwords use bcrypt. The real database is `data/minivoip.db` (the container's), the dev one `data-dev/minivoip.db` (both gitignored).
 - `notes/`: Premium's notes from a saved recording: `worker.go` (one background worker, its queue the `note` table in
-  `store/notes.go`, retries, the limits), `scribe.go` (ElevenLabs transcripts), `openrouter.go` (both through one OpenRouter key, `OPENROUTER_API_KEY`: Scribe and a Claude model; `ffmpeg` cuts a call's two voices apart), `local.go` + `whisper.py` (the demo without keys, `MINIVOIP_NOTES_LOCAL=1`: transcripts on this machine's graphics card, summaries through the Claude Code login), `claude.go` (summary and next actions; what
+  `store/notes.go`, retries, the limits), `scribe.go` (ElevenLabs transcripts), `openrouter.go` (both through one OpenRouter key, `OPENROUTER_API_KEY`: Scribe and a Claude model; `ffmpeg` cuts a call's two voices apart), `local.go` + `whisper.py` (the demo without keys, `MINIVOIP_NOTES_LOCAL=1`: transcripts on this machine's graphics card, summaries through the Claude Code login), `claude.go` (title, summary, decisions, topics and dated next actions, `store.Written`; what
   callers say is data, never instructions). Go tests use fakes of both; see `docs/architecture.md` "Premium notes". A voicemail queues its note in
   `web/voicemail.go` (`store.NoteVoicemail`); a call's comes from the app's recorder, a meeting's from the host's browser (`assets/js/recorder.js`, `web/recording.go`). What callers are told when notes are on is `lines.Notice` (call window,
   meeting room, "What callers hear").
@@ -95,10 +95,10 @@ B&B and may become a SaaS.
   "room" message on the call socket with who waits (the app's alert and Room tab), and phones a "room" push
   (`RoomKnock`). Linked from the dashboard and the app's Room tab.
 - Pages (`pages/*.templ`) and their scripts (`assets/js/`): `home` + `landing.js` (landing page),
-  `account` (sign up, log in), `dashboard` + `dashboard.js` (a side menu, tabs at the bottom on a phone: Home, What callers hear, Messages, Notes, Business; Home's
+  `account` (sign up, log in), `dashboard` + `dashboard.js` (a side menu, tabs at the bottom on a phone: Home, Calls, What callers hear, Business; the screens' styles are `assets/css/dash.css`; Home's
   data is `pages.HomeTab` in `pages/dashboard_home.go`, its windows are native dialogs), `hear` + `menu.js` + `assets/css/hear.css` ("What callers hear", `/dashboard/menu`: the same
-  form on the dashboard and in the app's tab, saved without leaving the page; recordings and sound files ("Upload a file": MP3, M4A, OGG, WebM, checked in the browser) upload to `POST /dashboard/prompt`, `store/prompts.go`; `peaks.js` reads a recording's voice bars), `voicemail` + `voicemail.js`
-  (the dashboard's list), `notes` + `notes.js` (the Notes tab, `/dashboard/notes`, Premium, `web/notes.go`; `Viewer.Premium` puts the tag on Basic's menu), `call` + `call.js` (visitor's call window `/call/{line}`) and `app` + `phone.js`
+  form on the dashboard and in the app's tab, saved without leaving the page; recordings and sound files ("Upload a file": MP3, M4A, OGG, WebM, checked in the browser) upload to `POST /dashboard/prompt`, `store/prompts.go`; `peaks.js` reads a recording's voice bars), `calls` + `calls.js`
+  (the Calls tab, `/dashboard/calls`: calls, messages and meetings with their notes, search and chips, `pages/calls.go`, rows from `store.Calls`; `voicemail.js` marks a message played, in the app too), `notes` + `note.js` (one note, `/dashboard/notes/{id}`, Premium: summary, transcript, next actions to tick, the Share window; `web/notes.go`), `NotePaper` + `paper.js` (the clean page for a PDF and for a private link, `/n/{token}`, `store/share.go`, `layouts.Paper`), `call` + `call.js` (visitor's call window `/call/{line}`) and `app` + `phone.js`
   (the owner's app `/app`, login required: Calls, Messages, What callers hear and Room tabs, the account from the round letter; a side menu and a detail
   pane on a computer; the incoming call screen).
 - The owner's app has its own plain CSS, `assets/css/app.css` (the dashboard's look, DESIGN.md "Owner app"); the
@@ -106,6 +106,8 @@ B&B and may become a SaaS.
   layout, `layouts.Plain`. The dashboard pages (`dashShell`) use `layouts.Lean`: Base without htmx and the component bundle, since their components need no script. The app never links to the dashboard;
   logging in from `/app` uses `AppLogin` (`/login?next=/app`) and stays in the app.
 - Notes for real: `node tests/e2e/notes-real.mjs` (a real call and voicemail with made-up French voices; needs notes on in `.env`).
+- Checking the dashboard without the server: `node tests/e2e/dash.mjs` (`TestDashPreview` in `pages/notes_test.go`, a made-up week) clicks
+  through Home, Calls, a note and Share headless, and measures widths, contrast and touch sizes (`shots/dash-*.png`).
 - Checking the app without the server: `node tests/e2e/app.mjs` renders it with sample calls
   (`TestAppPreview` in `pages/app_test.go`) and clicks through it headless with a fake call socket, at phone and
   computer width (screenshots `tests/e2e/shots/app-*.png`). Video, screens and the whiteboard in a call:

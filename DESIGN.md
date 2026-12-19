@@ -105,44 +105,55 @@ draw them dark grey-blue on a dark computer with the site set to light. Sign up 
 two choices side by side (`languageChoice`, as tall as the fields, an ink outline on the one chosen), Français first
 and already chosen. The same choice is on "Language of your notes", from the account menu.
 
-## Dashboard (redesigned 2026-11-01: proposition 2, "menu on the side")
+## Dashboard (redesigned 2026-12-19: "menu on the side", calmer)
 
-For owners with no tech skills: is my line on, what's my link, where do I put it. Ken picked proposition 2 of three
-(https://claude.ai/artifact/9hfo7Bd3dq6488ZtSBcJrF), held to Stripe, but in the site's own type: `.dash` shares
-`.lp`'s tokens in `globals.css` (ink, Funnel Sans, headings in Funnel Display); the page is light grey #f6f6f7 (dark
-#0b0b0c) with white cards (`card`: 16px radius, a 1px ring, `bg-card`).
+For owners with no tech skills: is my line on, what waits for me, what was said. Ken approved it as pictures beside
+the old screens (https://claude.ai/artifact/AJKDaKSgbQMdnrQ8LetSuG). It keeps the side menu and the site's own type:
+`.dash` shares `.lp`'s tokens in `globals.css` (ink, Funnel Sans, headings in Funnel Display); its screens are in
+`assets/css/dash.css` (`dh-`). The page is white (dark #0b0b0c); grey (`--side`, #f6f6f7, dark #141416) is for the menu
+and the few boxes. Rows divided by hairlines, not cards. Orange (`--due`) only means new or due.
 
-- **Frame** (`dashShell`): on a computer a white menu on the left (248px): the logo, Home, What callers hear, Messages
-  (orange count of new voicemails), Notes (a "Premium" tag on Basic), Business, the open one shaded; at its foot a "Phone app" card (it opens the window with the app's QR code; a Download button on a phone) and the account
-  button (letter, "Your account", email). Its menu (a native popover) holds the email, Change password, Language of your notes, the phone app, Log out, and
-  "minivoip admin" for staff only: minivoip's own admin is never a tab. On a phone a top bar (logo, account) and
-  the five tabs fixed at the bottom, like an app. A "Questions?" line closes each page.
-- **Home** (`Dashboard`): the title, then a peach band (#fff4ec) with the next setup step and its button, ticked from
-  real data (a menu of its own, a phone that gets notifications, a logo; gone when all are done); a card with the
-  business's badge, name and status (green dot: calls ring you; amber: away, or messages until the phone is set up)
-  over the call link with Copy link (ink) and Try it; then "Share your line" (website, emails, video meetings, each
-  row opening a window) beside "Latest calls". Between them, always there, a "What callers hear" card: three grey
-  tiles (Welcome, the choices, Voicemail greeting) saying whose voice callers hear, and one Change button.
+- **Frame** (`dashShell`): a grey menu on the left (248px): the logo, **four tabs** (Home, Calls with the orange count
+  of new messages, What callers hear, Business), the open one a white row with a hairline; at its foot "Get the phone
+  app" (the window with the app's QR code; a Download button on a phone) and the account (letter, business, email).
+  Its menu (a native popover) holds Change password, Language of your notes, the phone app, Log out, and "minivoip
+  admin" for staff only: minivoip's own admin is never a tab. On a phone a top bar and the four tabs fixed at the
+  bottom. A "Questions?" line closes each page. Pages are 1060px wide at most.
+- **One black button a page**, for what most people came to do; the rest are white pills with a hairline. Buttons are
+  40px, 44px on a phone (`.dh-btn`, `pill`, `.hr-pill`). Everything to tap on a phone is 44px.
+- **Home** (`Dashboard`): the business and the line's status (green: calls ring you; amber: away, or no phone yet);
+  a grey strip with the call link, Copy link and Try it; **For you today** (new messages, notes with things to do, the
+  one due first on top, then the next setup step; `HomeTab.today`); the latest four calls. Beside them, Share your line
+  (website, emails, video meetings, each opening a window) and What callers hear.
+- **Calls** (`pages/calls.templ`, `calls.js`): every call, message and meeting in one list by day, with search (names,
+  words said, dates; accents don't matter) and four chips: All, Messages, To do, Missed. A row is its title, one line of
+  what it was about, when and how long, and what's left to do. The whole row opens the note; a message plays right in
+  its row. "Notes on · 1.5 of 10 h" opens the switch, the hours and the language; on Basic, what Premium adds.
 - **Windows** (`sheet`, a native dialog): centred on a computer, rising from the bottom on a phone; Esc, Close or a
-  click outside close them. The website code lives only there, with "1. Copy this code, 2. Paste it" and where to
-  paste it on Wix, Squarespace, WordPress and Shopify.
-- **Business** (`Business`): one card of label and value rows for the logo, the name (changed here), the call link and the plan.
-- Buttons on Home are pills; the messages list keeps its white cards.
+  click outside close them. The website code lives only there, with where to paste it on Wix, Squarespace, WordPress
+  and Shopify.
+- **Deleting** asks nothing and offers Undo (`undoToast`, 12 seconds on screen, 10 minutes on the server).
 - **Links and code to copy show whole** (`shownValue`), the code to paste highlights the line name on peach
   (`--now`). **Copy** (`copyButton`) shows a check and "Copied"; screen readers hear it (`copyStatus`).
-- **On a phone** every button, tab and menu item is 44px tall (`tap`). **Keyboard focus, every page:** a 2px outline
-  in the ink colour, 2px out (`:focus-visible` in `globals.css`), inside the menus (`.focus-inset`).
+- **Keyboard focus, every page:** a 2px outline in the ink colour, 2px out (`:focus-visible` in `globals.css`), inside
+  the menus (`.focus-inset`).
 
-## Notes (2026-11-04)
+## A note (2026-12-19)
 
-`pages/notes.templ`, `/dashboard/notes`, dashboard only and for owners who aren't technical. **The tab:** one card with the
-"Take notes" switch (ink when on; it saves itself, `notes.js`), the month's hours over a thin ink bar, and the language
-with a Change link. Below it, hairline rows, newest first: an icon for the kind, Call / Meeting room / Voicemail, the
-date, and two lines at most of the summary or of how the note is doing, always in plain words ("Being written", "Notes
-aren't set up yet"). **One note,** in the account's language, on one page, in two sections: Highlights with Next actions, then "Full transcript" (who and when on the left,
-the words on the right; on a phone one above the other), each its own white card, then Hear the message and Delete. The
-summary carries `lang`, so screen readers read French as French. A page with a note being written looks again every 15
-seconds. **On Basic** the tab is one card with the Premium tag. A voicemail in Messages has "Read the note".
+`pages/notes.templ`, `note.js`, `/dashboard/notes/{id}`. After an hour-long call the owner wants what was decided and
+what to do, not 993 lines. The title says who and what ("Nouveau site web avec Marc, Studio Boréal"), never "Call".
+
+- **Summary tab:** two sentences in 18px, What was decided (a label and a line each), What you talked about (each topic
+  jumps to where it was said). Beside it, in the page's one grey box, **Next actions** to tick, the dated ones first,
+  six and then "Show n more". A tick saves itself; one that couldn't be saved goes back and says so.
+- **Transcript tab:** a search, then the topics as parts that open, what one person said in a row kept together, real
+  names when the caller said theirs. An hour-long call is 2 phone screens of summary and 11 of transcript with its first part open, against 50 on one page before.
+- **Share** (the black button): first what to include (the transcript only if ticked), then by email, a private link
+  (30 days, can be turned off), a PDF, or the text to paste. Never a Markdown file.
+- **The clean page** (`NotePaper`, `layouts.Paper`, `.np`): what a PDF or a private link shows: the business's logo and
+  name, then the note, always light, whole in the note's language. Figures never break ("1 200 $", `together`).
+- The dashboard's own words stay in English; the note's words carry `lang`. A page with a note being written looks again
+  every 15 seconds. Older notes keep their summary, with "Write it again".
 
 ## What callers hear (2026-11-02)
 

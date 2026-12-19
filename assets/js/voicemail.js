@@ -8,8 +8,8 @@ document.addEventListener("play", function (e) {
   fetch("/voicemail/" + item.dataset.voicemail + "/listened", { method: "POST" }).then(function (r) {
     if (!r.ok) return;
     badge.remove();
-    // The dashboard's menu counts the new ones.
-    document.querySelectorAll("[data-tab-count]").forEach(function (c) {
+    // The dashboard's menu and the Messages chip count the new ones.
+    document.querySelectorAll('[data-tab-count], [data-chip="messages"] b').forEach(function (c) {
       var n = parseInt(c.textContent, 10) - 1;
       if (n > 0) c.firstChild.textContent = n; else c.remove();
     });

@@ -26,15 +26,18 @@
   });
   addEventListener("scroll", function () { if (menu.matches(":popover-open")) menu.hidePopover(); }, { passive: true });
 
+  // Back to the list as it was left, with its search.
+  if (document.referrer.indexOf(location.origin + "/dashboard/calls?") === 0 && !/[?&]deleted=/.test(document.referrer)) $("[data-back]").href = document.referrer;
+
   // Tabs
   var tabs = $$("[data-tab]");
-  function open(name, focus) {
+  function open(name, focus, how) {
     tabs.forEach(function (t) {
       var on = t.dataset.tab === name;
       t.setAttribute("aria-selected", String(on));
       t.tabIndex = on ? 0 : -1;
       if (on && focus) t.focus();
-      if (on) history.replaceState(null, "", t.getAttribute("href"));
+      if (on && how !== "back") history[how === "jump" ? "pushState" : "replaceState"](null, "", t.getAttribute("href"));
     });
     $$("[data-panel]").forEach(function (p) { p.hidden = p.dataset.panel !== name; });
   }
@@ -55,7 +58,11 @@
     $("summary", part).focus({ preventScroll: true });
   }
   $$("[data-topic]").forEach(function (a) {
-    a.addEventListener("click", function (e) { e.preventDefault(); open("transcript"); jump(a.dataset.topic); });
+    a.addEventListener("click", function (e) { e.preventDefault(); open("transcript", false, "jump"); jump(a.dataset.topic); });
+  });
+  // The browser's Back returns from a topic to the summary.
+  addEventListener("popstate", function () {
+    if (tabs.length) open(/[?&]view=transcript/.test(location.search) ? "transcript" : "summary", false, "back");
   });
   var asked = /^#talk-(\d+)$/.exec(location.hash);
   if (asked) jump(asked[1]);
@@ -70,10 +77,14 @@
     todo.addEventListener("change", function (e) {
       var row = e.target.closest("[data-todo]"), box = e.target;
       count();
+      $$(".dh-unsaved", row).forEach(function (s) { s.remove(); });
       box.disabled = true;
       post("/actions", { action: row.dataset.todo, text: row.dataset.text, done: box.checked ? "1" : "" }).catch(function () {
         box.checked = !box.checked;
-        $("[data-done]", todo).textContent = "Not saved. Try again.";
+        count();
+        var sorry = Object.assign(document.createElement("span"), { className: "dh-unsaved", lang: "en", textContent: "Not saved. Try again." });
+        sorry.setAttribute("role", "alert");
+        $("label > span", row).append(sorry);
       }).finally(function () {
         box.disabled = false;
         // Back to the box, unless the owner has gone on to something else.
@@ -91,7 +102,7 @@
 
   // Search in the transcript, in any case, with or without accents. Letters are
   // folded one by one, so a place in the folded text is the same place in the text.
-  var find = $("[data-find]"), found = $("[data-found]"), here = -1, startOpen = null;
+  var find = $("[data-find]"), found = $("[data-found]"), steps = $("[data-steps]"), here = -1, startOpen = null;
   function fold(s) {
     return Array.from(s).map(function (c) {
       var plain = c.normalize("NFD")[0].toLowerCase();
@@ -124,6 +135,17 @@
     parts.forEach(function (d, i) { d.open = q.length < 2 ? startOpen[i] : !!d.querySelector("mark"); });
     here = -1;
     found.textContent = q.length < 2 ? "" : n === 0 ? "Nothing found" : n + " found";
+    steps.hidden = q.length < 2 || n === 0;
+  }
+  function step(by) {
+    var list = marks();
+    if (!list.length) return;
+    if (here >= 0 && list[here]) list[here].classList.remove("is-here");
+    here = here < 0 ? (by > 0 ? 0 : list.length - 1) : (here + by + list.length) % list.length;
+    list[here].closest("details") && (list[here].closest("details").open = true);
+    list[here].classList.add("is-here");
+    list[here].scrollIntoView({ block: "center", behavior: "instant" });
+    found.textContent = here + 1 + " of " + list.length;
   }
   if (find) {
     var typing;
@@ -132,14 +154,10 @@
       if (e.key === "Escape") { find.value = ""; search(); return; }
       if (e.key !== "Enter") return;
       e.preventDefault();
-      var list = marks();
-      if (!list.length) return;
-      if (here >= 0 && list[here]) list[here].classList.remove("is-here");
-      here = (here + (e.shiftKey ? -1 : 1) + list.length) % list.length;
-      list[here].classList.add("is-here");
-      list[here].scrollIntoView({ block: "center", behavior: "instant" });
-      found.textContent = here + 1 + " of " + list.length;
+      step(e.shiftKey ? -1 : 1);
     });
+    $$("[data-step]").forEach(function (b) { b.addEventListener("click", function () { step(Number(b.dataset.step)); }); });
+    if (find.value) { search(); step(1); } // from a search in Calls
   }
 
   // Sharing

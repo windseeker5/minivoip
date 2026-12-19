@@ -205,10 +205,10 @@ func TestCallsSearchAndFilters(t *testing.T) {
 		}
 	}
 	d.Show, d.Query = "", "commission"
-	if rows, _ := d.Rows(); !strings.Contains(rows[0].Line, "sans commission") || !strings.HasSuffix(rowHref(rows[0]), "?view=transcript") {
+	if rows, _ := d.Rows(); !strings.Contains(rows[0].Line, "sans commission") || !strings.HasSuffix(rowHref(rows[0]), "?q=commission&view=transcript") {
 		t.Errorf("words from the transcript: %+v", rows[0])
 	}
-	if d.NewCount() != 1 || d.ToDoCount() != 13 {
+	if d.NewCount() != 1 || d.ToDoCount() != 2 {
 		t.Errorf("counts: %d new, %d to do", d.NewCount(), d.ToDoCount())
 	}
 }
@@ -400,6 +400,8 @@ func TestDashPreview(t *testing.T) {
 	shown := NoteView{Email: home.Email, Line: l, Note: n, TakeNotes: true}
 	words := shown
 	words.Transcript = true
+	found := words
+	found.Query = "commission"
 	empty := home
 	empty.Calls, empty.Phones = nil, 0
 	basic := with(func(d *CallsTab) { d.Premium = false })
@@ -423,6 +425,7 @@ func TestDashPreview(t *testing.T) {
 		"calls-basic.html":      Calls(basic),
 		"note.html":             NotePage(shown),
 		"note-words.html":       NotePage(words),
+		"note-find.html":        NotePage(found),
 		"note-old.html":         NotePage(NoteView{Email: home.Email, Line: l, Note: old, TakeNotes: true}),
 		"note-busy.html":        NotePage(NoteView{Email: home.Email, Line: l, Note: busy}),
 		"note-message.html":     NotePage(NoteView{Email: home.Email, Line: l, Note: message, Voicemail: calls.All[2].Voicemail}),

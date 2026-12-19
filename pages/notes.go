@@ -459,5 +459,5 @@ func startsFresh(n store.Note) string {
 	if n.Open() == len(n.Actions) {
 		return ""
 	}
-	return " The next actions start over, not ticked."
+	return " Written again, its next actions start over, not ticked."
 }

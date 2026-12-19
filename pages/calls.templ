@@ -39,6 +39,7 @@ templ Calls(d CallsTab) {
 					<input type="hidden" name="show" value={ d.Show }/>
 				}
 			</form>
+			<p class="sr-only" role="status" data-said></p>
 			<div data-results>
 				<nav class="dh-chips" aria-label="Which calls">
 					@chip(d, ShowAll, "All", 0)
@@ -187,6 +188,7 @@ templ rowIcon(e store.HistoryEntry) {
 		case e.Voicemail != nil:
 			<button type="button" class="dh-ic" aria-label={ "Play the message, " + length(*e.Voicemail) } aria-expanded="false" aria-controls={ "play-" + idStr(e.Voicemail.ID) } data-play>
 				@icon.Play()
+				@icon.X()
 			</button>
 		case e.Note != nil && e.Note.Kind == store.NoteRoom:
 			<span class="dh-ic">

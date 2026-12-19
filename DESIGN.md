@@ -118,7 +118,9 @@ and the few boxes. Rows divided by hairlines, not cards. Orange (`--due`) only m
   app" (the window with the app's QR code; a Download button on a phone) and the account (letter, business, email).
   Its menu (a native popover) holds Change password, Language of your notes, the phone app, Log out, and "minivoip
   admin" for staff only: minivoip's own admin is never a tab. On a phone a top bar and the four tabs fixed at the
-  bottom. A "Questions?" line closes each page. Pages are 1060px wide at most.
+  bottom. A "Questions?" line closes each page. Pages are 1060px wide at most; the two pages of fields
+  (What callers hear, Business) keep their cards, 768px wide, so a line of words stays short. A field's edge is darker
+  than a hairline (`--input`, 3 to 1).
 - **One black button a page**, for what most people came to do; the rest are white pills with a hairline. Buttons are
   40px, 44px on a phone (`.dh-btn`, `pill`, `.hr-pill`). Everything to tap on a phone is 44px.
 - **Home** (`Dashboard`): the business and the line's status (green: calls ring you; amber: away, or no phone yet);
@@ -144,10 +146,10 @@ and the few boxes. Rows divided by hairlines, not cards. Orange (`--due`) only m
 what to do, not 993 lines. The title says who and what ("Nouveau site web avec Marc, Studio Boréal"), never "Call".
 
 - **Summary tab:** two sentences in 18px, What was decided (a label and a line each), What you talked about (each topic
-  jumps to where it was said). Beside it, in the page's one grey box, **Next actions** to tick, the dated ones first,
+  jumps to where it was said). Beside it (on a phone right under the summary), in the page's one grey box, **Next actions** to tick, the dated ones first,
   six and then "Show n more". A tick saves itself; one that couldn't be saved goes back and says so.
-- **Transcript tab:** a search, then the topics as parts that open, what one person said in a row kept together, real
-  names when the caller said theirs. An hour-long call is 2 phone screens of summary and 11 of transcript with its first part open, against 50 on one page before.
+- **Transcript tab:** a search that stays in sight, with next and previous, then the topics as parts that open, what one person said in a row kept together, real
+  names when the caller said theirs. An hour-long call is 2 phone screens of summary and 11 of transcript with its first part open, against 96 on one page before.
 - **Share** (the black button): first what to include (the transcript only if ticked), then by email, a private link
   (30 days, can be turned off), a PDF, or the text to paste. Never a Markdown file.
 - **The clean page** (`NotePaper`, `layouts.Paper`, `.np`): what a PDF or a private link shows: the business's logo and

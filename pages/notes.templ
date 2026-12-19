@@ -22,6 +22,8 @@ type NoteView struct {
 	TakeNotes bool
 	// Transcript opens the page on that tab.
 	Transcript bool
+	// Query is the word to look for in it, from a search in Calls.
+	Query string
 }
 
 // NotePage is one note: the Summary with the next actions beside it, and the
@@ -39,7 +41,7 @@ templ NotePage(v NoteView) {
 				data-note-busy
 			}
 		>
-			<a href={ callsTab } class="dh-back">
+			<a href={ callsTab } class="dh-back" data-back>
 				@icon.ArrowLeft()
 				Calls
 			</a>
@@ -74,7 +76,7 @@ templ NotePage(v NoteView) {
 					<p class="dh-notice" role="status" data-note-state>{ p }</p>
 				}
 			} else if n.CanRewrite() {
-				@rewrite(v, "This note is from before they had a title, decisions and topics."+startsFresh(n), "Write it again")
+				@rewrite(v, "This is an older note, without a title, decisions or topics."+startsFresh(n), "Write it again")
 			} else if n.Rewritten && n.Title == "" {
 				<p class="dh-notice" role="status" data-note-state>It couldn't be written again. This is the note as it was.</p>
 			}
@@ -97,8 +99,11 @@ templ NotePage(v NoteView) {
 			}
 			if n.Summary != "" {
 				<div id="summary" role="tabpanel" aria-labelledby="tab-summary" class="dh-note" hidden?={ v.Transcript } data-panel="summary">
-					<div>
-						<p class={ "dh-lead", templ.KV("is-old", n.Title == "") } lang={ string(n.Language) } data-note-summary>{ together(n.Summary) }</p>
+					<p class={ "dh-lead", templ.KV("is-old", n.Title == "") } lang={ string(n.Language) } data-note-summary>{ together(n.Summary) }</p>
+					if len(n.Actions) > 0 {
+						@noteTodos(n)
+					}
+					<div class="dh-rest">
 						if len(n.Decisions) > 0 {
 							<section class="dh-part" data-note-decisions>
 								<h2>What was decided</h2>
@@ -122,9 +127,6 @@ templ NotePage(v NoteView) {
 							</section>
 						}
 					</div>
-					if len(n.Actions) > 0 {
-						@noteTodos(n)
-					}
 				</div>
 			}
 			if len(n.Transcript) > 0 {
@@ -133,9 +135,17 @@ templ NotePage(v NoteView) {
 						<label class="dh-search">
 							@icon.Search()
 							<span class="sr-only">Search in the transcript</span>
-							<input type="search" placeholder="Search in this transcript" autocomplete="off" data-find/>
+							<input type="search" placeholder="Search in this transcript" autocomplete="off" value={ v.Query } data-find/>
 						</label>
 						<p class="dh-mut dh-sm dh-num" role="status" data-found></p>
+						<div class="dh-steps" hidden data-steps>
+							<button type="button" class="dh-btn is-round" aria-label="Previous" data-step="-1">
+								@icon.ChevronUp()
+							</button>
+							<button type="button" class="dh-btn is-round" aria-label="Next" data-step="1">
+								@icon.ChevronDown()
+							</button>
+						</div>
 					</div>
 					<div class="dh-words" data-note-transcript>
 						for i, t := range talks(n) {

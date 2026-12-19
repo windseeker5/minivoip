@@ -49,7 +49,7 @@ const server = createServer((req, res) => {
       return send(200, "text/html", page$(name + ".html"));
     }
     if (u.pathname === "/dashboard/notes/4/paper") return send(200, "text/html", page$("paper.html"));
-    if (/^\/dashboard\/notes\/\d+$/.test(u.pathname)) return send(200, "text/html", page$(u.searchParams.get("view") ? "note-words.html" : "note.html"));
+    if (/^\/dashboard\/notes\/\d+$/.test(u.pathname)) return send(200, "text/html", page$(u.searchParams.get("q") ? "note-find.html" : u.searchParams.get("view") ? "note-words.html" : "note.html"));
     if (u.pathname.startsWith("/preview/")) return send(200, "text/html", page$(u.pathname.slice(9)));
     if (u.pathname.startsWith("/voicemail/")) return send(200, "audio/webm", Buffer.alloc(10));
     if (u.pathname.startsWith("/assets/")) {
@@ -155,7 +155,7 @@ for (const name of ["note", "note-words"]) {
   check(await p.isVisible("#play-7") && await p.getAttribute("#m-7 [data-play]", "aria-expanded") === "true", "a message plays in its row");
   await p.evaluate(() => document.querySelector("#play-7 audio").dispatchEvent(new Event("play")));
   await p.waitForFunction(() => !document.querySelector("#m-7 [data-new]"));
-  check(posts.some((x) => x.path === "/voicemail/7/listened") && !(await p.locator("[data-tab-count]").count()), "once played it isn't new any more, and the menu's count goes");
+  check(posts.some((x) => x.path === "/voicemail/7/listened") && !(await p.locator('[data-tab-count], [data-chip="messages"] b').count()), "once played it isn't new any more, and the counts go");
   await shot(p, "calls-playing");
   await p.click("#m-7 [data-play]");
   check(await p.isHidden("#play-7"), "and the player closes again");
@@ -164,6 +164,13 @@ for (const name of ["note", "note-words"]) {
   check(/sans commission/.test(await p.textContent("[data-row]")) && p.url().includes("q=commission"), "typing searches, down to the words said");
   check(await p.evaluate(() => document.activeElement.name) === "q", "and the cursor stays in the search");
   await shot(p, "calls-search", false);
+  check(await p.textContent("[data-said]") === "1 call", "a screen reader hears how many");
+  await p.click("[data-row] a");
+  await p.waitForSelector("mark.is-here");
+  check(/commission/.test(await p.inputValue("[data-find]")), "opening it goes straight to the word");
+  await p.click("[data-back]");
+  await p.waitForSelector("[data-calls]");
+  check(await p.inputValue('input[name="q"]') === "commission" && await p.locator("[data-row]").count() === 1, "and Calls comes back with the search");
   await p.fill('input[name="q"]', "zzz");
   await p.waitForSelector("[data-empty]");
   check(/Nothing found for “zzz”/.test(await p.textContent("[data-empty]")), "a search with no answer says so");
@@ -201,21 +208,25 @@ for (const name of ["note", "note-words"]) {
   check(tick?.form.action === "6" && tick.form.done === "1" && /Envoyer tous/.test(tick.form.text) && /2 of 13/.test(await p.textContent("[data-done]")), "a tick saves itself");
   status = 500;
   await p.click("[data-todo='12'] input");
-  await p.waitForFunction(() => /Not saved/.test(document.querySelector("[data-done]").textContent));
+  await p.waitForFunction(() => /Not saved/.test(document.querySelector("[data-todo='12']").textContent));
   check(!(await p.isChecked("[data-todo='12'] input")), "a tick that couldn't be saved goes back, and says so");
   status = 204;
   await p.click("[data-more]");
   check(await p.locator("[data-todo]:visible").count() === 13, "“Show 7 more” shows them all");
 
   await p.click('[data-topic="2"]');
-  check(await p.isVisible("#talk-2 .dh-said") && await p.isHidden("#summary") && await p.evaluate(() => Math.abs(document.querySelector("#talk-2").getBoundingClientRect().top) < 200), "a topic jumps to where it was said");
-  await p.evaluate(() => scrollTo(0, 0));
+  check(await p.isVisible("#talk-2 .dh-said") && await p.isHidden("#summary") && (await p.evaluate(() => { const t = document.querySelector("#talk-2").getBoundingClientRect().top; return t; })) < 130, "a topic jumps to where it was said");
+  await p.goBack();
+  check(await p.isVisible("#summary") && /\/dashboard\/notes\/4$/.test(p.url()), "Back returns to the summary");
+  await p.click("#tab-transcript");
   await p.fill("[data-find]", "RESERVATION");
   await p.waitForFunction(() => /found/.test(document.querySelector("[data-found]").textContent));
   check(await p.locator("[data-note-transcript] mark").first().textContent() === "réservation", "searching the transcript finds words without their accents");
   check(await p.locator("[data-note-transcript] mark").count() === parseInt(await p.textContent("[data-found]")), "and counts them");
   await p.press("[data-find]", "Enter");
   check(/^1 of /.test(await p.textContent("[data-found]")) && await p.locator("mark.is-here").count() === 1, "Enter goes to the first one");
+  await p.click('[data-step="1"]');
+  check(/^2 of /.test(await p.textContent("[data-found]")) && await p.evaluate(() => { const r = document.querySelector("mark.is-here").getBoundingClientRect(); return r.top > 60 && r.bottom < innerHeight; }) && await p.isVisible("[data-find]"), "the arrow goes to the next, in sight, with the search still there");
   await shot(p, "note-search", false);
   await p.press("[data-find]", "Escape");
   check(await p.locator("[data-note-transcript] mark").count() === 0, "Escape clears the search");

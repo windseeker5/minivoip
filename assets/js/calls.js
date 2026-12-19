@@ -6,6 +6,7 @@
   if (!page) return;
   var form = page.querySelector("[data-search]");
   var input = form.querySelector('input[name="q"]');
+  var said = page.querySelector("[data-said]"); // for screen readers
   var asked = 0;
 
   // show puts the list an address gives in place of this one; only the last one
@@ -20,7 +21,11 @@
       var next = new DOMParser().parseFromString(html, "text/html").querySelector("[data-results]");
       if (!next) throw new Error("calls: no list");
       page.querySelector("[data-results]").replaceWith(next);
-      if (!keep) history.replaceState(null, "", url);
+      if (!keep) {
+        history.replaceState(null, "", url);
+        var n = next.querySelectorAll("[data-row]").length;
+        said.textContent = n === 0 ? "Nothing found" : n === 1 ? "1 call" : n + " calls";
+      }
       watch();
     });
   }
@@ -72,7 +77,9 @@
     var player = document.getElementById(button.getAttribute("aria-controls"));
     var audio = player.querySelector("audio");
     player.hidden = !player.hidden;
+    if (!button.dataset.play) button.dataset.play = button.getAttribute("aria-label");
     button.setAttribute("aria-expanded", String(!player.hidden));
+    button.setAttribute("aria-label", player.hidden ? button.dataset.play : "Close the message");
     if (player.hidden) { audio.pause(); return; }
     page.querySelectorAll("audio").forEach(function (a) { if (a !== audio) a.pause(); });
     var started = audio.play();
@@ -91,6 +98,7 @@
   var toast = page.querySelector("[data-toast]");
   if (toast) {
     history.replaceState(null, "", location.pathname);
+    setTimeout(function () { said.textContent = toast.querySelector("span").textContent + ". The Undo button is at the end of the page."; }, 300);
     (function fade() {
       setTimeout(function () { if (toast.matches(":hover, :focus-within")) fade(); else toast.remove(); }, 12000);
     })();

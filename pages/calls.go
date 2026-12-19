@@ -48,7 +48,7 @@ const rowsShown = 100
 type callRow struct {
 	store.HistoryEntry
 	Title, Line string
-	Found       string // the words found in the transcript, for a search
+	Found, Word string // for a search: the line of the transcript found, and its word
 }
 
 func rowOf(e store.HistoryEntry) callRow {
@@ -119,7 +119,7 @@ func rowHref(r callRow) string {
 		return ""
 	}
 	if r.Found != "" {
-		return noteURL(*r.Note) + "?view=transcript"
+		return noteURL(*r.Note) + "?" + url.Values{"view": {"transcript"}, "q": {r.Word}}.Encode()
 	}
 	return noteURL(*r.Note)
 }
@@ -145,7 +145,8 @@ func shows(show string, e store.HistoryEntry) bool {
 	return true
 }
 
-// NewCount and ToDoCount are the numbers on the chips.
+// NewCount and ToDoCount are the numbers on the chips: how many rows each has that
+// wait for the owner.
 func (d CallsTab) NewCount() (n int) {
 	for _, e := range d.All {
 		if isNew(e) {
@@ -157,7 +158,9 @@ func (d CallsTab) NewCount() (n int) {
 
 func (d CallsTab) ToDoCount() (n int) {
 	for _, e := range d.All {
-		n += openActions(e)
+		if openActions(e) > 0 {
+			n++
+		}
 	}
 	return n
 }
@@ -171,11 +174,11 @@ func (d CallsTab) Rows() (rows []callRow, older int) {
 		}
 		r := rowOf(e)
 		if len(words) > 0 {
-			found, ok := search(r, words)
+			found, word, ok := search(r, words)
 			if !ok {
 				continue
 			}
-			if r.Found = found; found != "" {
+			if r.Found, r.Word = found, word; found != "" {
 				r.Line = found
 			}
 		}
@@ -190,8 +193,8 @@ func (d CallsTab) Rows() (rows []callRow, older int) {
 
 // search says whether a row has all the words, in any case and with or without
 // accents: in what it shows, its note, its date or its transcript. found is the line
-// of the transcript with a word that isn't anywhere else.
-func search(r callRow, words []string) (found string, ok bool) {
+// of the transcript with a word that isn't anywhere else, and word that word.
+func search(r callRow, words []string) (found, word string, ok bool) {
 	hay := []string{r.Title, r.Line, r.Option, callWhen(r.At)}
 	if t, ok := localTime(r.At); ok {
 		hay = append(hay, t.Format("Monday January 2 2006"), longDay(t, store.French))
@@ -223,13 +226,13 @@ func search(r callRow, words []string) (found string, ok bool) {
 			}
 		}
 		if at == "" {
-			return "", false
+			return "", "", false
 		}
 		if found == "" {
-			found = "“" + at + "”"
+			found, word = "“"+at+"”", w
 		}
 	}
-	return found, true
+	return found, word, true
 }
 
 // fold is text as people search it: small letters, without the accents.

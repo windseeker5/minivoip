@@ -106,6 +106,9 @@ func (s *Server) notePage(w http.ResponseWriter, r *http.Request, u store.User) 
 		return
 	}
 	v := pages.NoteView{Email: u.Email, Note: n, Transcript: r.URL.Query().Get("view") == "transcript"}
+	if words := []rune(r.URL.Query().Get("q")); len(words) <= maxSearch {
+		v.Query = string(words)
+	}
 	if v.Line, err = s.Store.LineForAccount(u.AccountID); err != nil {
 		serverError(w, r, err)
 		return

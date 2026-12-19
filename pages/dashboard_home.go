@@ -131,6 +131,8 @@ func (h HomeTab) status() (text string, on bool) {
 	switch {
 	case !store.IsAvailable(h.Line.AwayUntil):
 		return "You're away. Callers hear your menu and can leave a message.", false
+	case h.Here && h.Phones == 0:
+		return "Your line is on. Calls ring where the app is open, until your phone is set up.", true
 	case h.Here:
 		return "Your line is on. Calls ring your phone.", true
 	case !h.Line.Rings():

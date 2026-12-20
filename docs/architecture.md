@@ -442,7 +442,7 @@ is only for trying changes.
   script says how to restore.
 - **`task dev` beside it:** app on 8091 (still opened at http://localhost:7331), its own data in `data-dev/` (a copy
   made by `scripts/dev-data.sh`; the tests read it too), the Android download and Firebase files read from `data/`,
-  and its own relay on this machine only (`MINIVOIP_TURN_HOST=127.0.0.1`, `MINIVOIP_RELAY_PORT=3479`,
+  and its own relay on this machine only (`MINIVOIP_TURN_HOST=127.0.0.1`, a made-up `MINIVOIP_PUBLIC_IP` because the relay refuses 127.0.0.1, `MINIVOIP_RELAY_PORT=3479`,
   `MINIVOIP_RELAY_PORTS=49210-49250`), so it never takes the real one's ports. Real phones only reach the container.
 
 ## Firewall / ports (home server, once deployed)

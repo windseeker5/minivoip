@@ -40,4 +40,4 @@ every call named "Appel", nothing to share. Branch `full-window-screen`. Never p
   note, next and previous, field edges, files not downloaded again...) and it wasn't scored again.
 - Left open, not part of the proposal: the caller's phone number in the note, with a button to call back; and the
   "record your welcome again" warning, which is lost when the page is reloaded (older than this work).
-- Not yet: `site.mjs` and `notes-real.mjs` on the new pages (they need `task dev`), Safari, a real phone.
+- 2026-12-19: `site.mjs` and `notes-real.mjs` pass on the new pages (but for Google Play's 404). Not yet: Safari, a real phone.

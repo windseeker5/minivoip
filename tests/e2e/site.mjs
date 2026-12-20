@@ -812,7 +812,10 @@ try {
     check(v && v.videoIn > 20000 && await caller.isVisible('.mv-tile[data-tile="p:owner"].has-video'),
       `the owner's camera reaches the caller through the relay (${v && v.videoIn} video bytes)`);
     await caller.screenshot({ path: `${SHOTS}/call-video.png` });
-    await caller.click('[data-action="hangup"]:visible');
+    // The camera fills the window and the buttons fade out; moving the mouse brings them back.
+    await caller.mouse.move(300, 300);
+    await caller.mouse.move(340, 340);
+    await caller.click('[data-action="hangup"]:visible', { timeout: 5000 });
     await owner.waitForSelector("[data-call-screen]", { state: "hidden", timeout: 10000 });
   }
   // A Premium call: without keys it isn't recorded, and its note says why.

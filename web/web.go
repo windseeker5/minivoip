@@ -144,15 +144,24 @@ func (s *Server) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /prompt/{name}", s.prompt)
 	mux.HandleFunc("GET /logo/{name}", s.logo)
 
-	mux.Handle("GET /dashboard/voicemail", s.auth(s.voicemailPage))
-	mux.Handle("GET /dashboard/notes", s.auth(s.notesPage))
-	mux.Handle("POST /dashboard/notes/switch", s.auth(s.notesSwitch))
-	mux.Handle("GET /dashboard/notes/{id}", s.auth(s.notePage))
+	mux.Handle("GET /dashboard/calls", s.auth(s.callsPage))
+	mux.Handle("GET /dashboard/voicemail", s.auth(moved("/dashboard/calls?show=messages")))
+	mux.Handle("GET /dashboard/notes", s.auth(moved("/dashboard/calls")))
+	mux.Handle("POST /dashboard/notes/switch", s.premiumNote(s.notesSwitch))
+	mux.Handle("GET /dashboard/notes/{id}", s.premiumNote(s.notePage))
+	mux.Handle("GET /dashboard/notes/{id}/paper", s.premiumNote(s.notePaper))
+	mux.Handle("POST /dashboard/notes/{id}/actions", s.premiumNote(s.noteTick))
+	mux.Handle("POST /dashboard/notes/{id}/share", s.premiumNote(s.noteShare))
+	mux.Handle("POST /dashboard/notes/{id}/share/stop", s.premiumNote(s.noteUnshare))
+	mux.Handle("POST /dashboard/notes/{id}/rewrite", s.premiumNote(s.noteRewrite))
 	mux.Handle("POST /dashboard/notes/{id}/delete", s.auth(s.noteDelete))
+	mux.Handle("POST /dashboard/notes/{id}/restore", s.auth(s.noteRestore))
+	mux.HandleFunc("GET /n/{token}", s.sharedNote)
 
 	mux.Handle("GET /voicemail/{id}/audio", s.auth(s.voicemailAudio))
 	mux.Handle("POST /voicemail/{id}/listened", s.auth(s.voicemailListened))
 	mux.Handle("POST /voicemail/{id}/delete", s.auth(s.voicemailDelete))
+	mux.Handle("POST /voicemail/{id}/restore", s.auth(s.voicemailRestore))
 	mux.HandleFunc("POST /api/voicemail", s.uploadVoicemail)
 
 	mux.HandleFunc("GET /call/{line}", s.callPage)
@@ -194,8 +203,12 @@ func (s *Server) auth(next func(http.ResponseWriter, *http.Request, store.User))
 			Admin:       u.IsAdmin,
 			NewMessages: func() int { return s.Store.NewVoicemails(u.AccountID) },
 			Premium:     func() bool { return s.onPremium(u) },
-			Host:        baseURL(r),
-			AppVersion:  androidLatest,
+			Business: func() string {
+				l, _ := s.Store.LineForAccount(u.AccountID)
+				return l.Business
+			},
+			Host:       baseURL(r),
+			AppVersion: androidLatest,
 		})
 		next(w, r.WithContext(ctx), u)
 	})

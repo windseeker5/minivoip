@@ -120,7 +120,7 @@ templ hearForm(l lines.Line, inApp bool) {
 				if inApp {
 					<button type="button" class="hr-link" data-tab="messages">Messages</button>.
 				} else {
-					<a class="hr-link" href="/dashboard/voicemail">Messages</a>.
+					<a class="hr-link" href="/dashboard/calls?show=messages">Calls</a>.
 				}
 			</p>
 		}
@@ -151,7 +151,7 @@ templ voiceCard(id, step, title, hint, field, audio string) {
 				</h2>
 				<p>{ hint }</p>
 			</div>
-			@recButtons(audio, true)
+			@recButtons(audio, id == "welcome")
 		</div>
 		@recPlayer(audio)
 		<p class="hr-note" data-rec-status role="status"></p>
@@ -261,27 +261,26 @@ templ choiceRow(o lines.Option) {
 	</details>
 }
 
-// hearCard is Home's way to "What callers hear", always there: whose voice
-// callers hear in each part, and one button to change it.
-templ hearCard(l lines.Line) {
-	<section class={ card + " lg:col-span-2" } aria-labelledby="hear-title" data-hear-card>
-		<div class="flex items-center justify-between gap-4">
-			<h2 id="hear-title" class="text-[17px] font-semibold tracking-[-0.015em]">What callers hear</h2>
-			<a href="/dashboard/menu" class={ "inline-flex h-9 flex-none items-center justify-center bg-primary text-sm font-medium text-primary-foreground hover:bg-primary/90", pill }>Change</a>
-		</div>
-		<ul class="mt-4 grid gap-2.5 sm:grid-cols-3">
-			@hearTile("/dashboard/menu#welcome", "Welcome", voiceWord(l.GreetingAudio))
-			@hearTile("/dashboard/menu#choices", choicesWord(len(l.Options)), choiceNames(l))
-			@hearTile("/dashboard/menu#voicemail", "Voicemail greeting", voiceWord(l.VoicemailAudio))
+// hearRows is Home's "What callers hear": what's set now, each leading to its place.
+templ hearRows(l lines.Line) {
+	<section aria-labelledby="hear-title" data-hear-card>
+		<h2 id="hear-title">What callers hear</h2>
+		<ul class="dh-list">
+			@hearRow("/dashboard/menu#welcome", "Welcome", voiceWord(l.GreetingAudio))
+			@hearRow("/dashboard/menu#choices", choicesWord(len(l.Options)), choiceNames(l))
+			@hearRow("/dashboard/menu#voicemail", "Voicemail greeting", voiceWord(l.VoicemailAudio))
 		</ul>
 	</section>
 }
 
-templ hearTile(href, title, hint string) {
+templ hearRow(href, title, hint string) {
 	<li>
-		<a href={ templ.SafeURL(href) } class="focus-inset flex h-full flex-col gap-0.5 rounded-xl bg-muted p-3.5 hover:bg-muted/70">
-			<span class="font-semibold">{ title }</span>
-			<span class="text-[13px] text-muted-foreground">{ hint }</span>
+		<a href={ templ.SafeURL(href) } class="dh-go focus-inset">
+			<span class="min-w-0">
+				<b>{ title }</b>
+				<span class="dh-mut dh-sm block truncate">{ hint }</span>
+			</span>
+			@icon.ChevronRight()
 		</a>
 	</li>
 }

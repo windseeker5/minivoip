@@ -62,7 +62,7 @@ async function finished(kind) {
 function show(n) {
   console.log(`\n--- ${n.kind}: ${n.status} ${n.reason || ""} (${n.seconds} s)`);
   for (const l of JSON.parse(n.transcript || "[]")) console.log(`  ${l.speaker}: ${l.text}`);
-  console.log(`  summary: ${n.summary}\n  next: ${n.next_actions}\n`);
+  console.log(`  title: ${n.title}\n  caller: ${n.caller}\n  summary: ${n.summary}\n  decided: ${n.decisions}\n  topics: ${n.topics}\n  next: ${n.next_actions}\n`);
 }
 
 const ownerBrowser = await open(ownerVoice), callerBrowser = await open(callerVoice);
@@ -123,13 +123,13 @@ try {
   check(message?.status === "done" && /Tremblay/.test(message?.summary), `the voicemail has its note (${message?.status} ${message?.reason})`);
 
   // What the owner sees.
-  await owner.goto(BASE + "/dashboard/notes");
-  await owner.waitForSelector("[data-notes]");
+  await owner.goto(BASE + "/dashboard/calls");
+  await owner.waitForSelector("[data-calls]");
   await owner.screenshot({ path: `${SHOTS}/real-notes.png`, fullPage: true });
   await owner.goto(BASE + `/dashboard/notes/${call?.id}`);
-  check(/Tremblay/.test(await owner.textContent("[data-note-summary]")), "the Notes tab shows the summary");
+  check(/Tremblay/.test(await owner.textContent("[data-note-summary]")), "the note shows the summary");
   check(await owner.locator("[data-note-actions] li").count() > 0, "and the next actions");
-  check((await owner.textContent("[data-note]")).includes("Faits saillants") && (await owner.textContent("[data-note]")).includes("Transcription complète"), "in French, in two sections");
+  check(call?.title && (await owner.textContent("[data-title]")).includes(call.title), "under a title of its own");
   check(/Tremblay/.test(await owner.textContent("[data-note-transcript]")), "and the transcript");
   await owner.screenshot({ path: `${SHOTS}/real-note.png`, fullPage: true });
   await owner.setViewportSize({ width: 390, height: 844 });

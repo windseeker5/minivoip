@@ -6,7 +6,7 @@
 //    them), then visits every link again.
 // 3. A real call: phone app online, a visitor calls, the phone answers, hang up;
 //    then voicemail (unanswered call and a voicemail choice), its note, listen, delete.
-//    The Notes tab: Basic's Premium tag, the list, one note, the switch, delete.
+//    The Calls tab: Basic's Premium tag, search, one note, ticks, a private link, the switch, delete and Undo.
 //    A new account is Basic (voice only, no meeting room); then Premium:
 //    video through the relay. The meeting room: a guest waits, the app says so,
 //    the owner opens it, a third person, the whiteboard, leaving.
@@ -538,22 +538,22 @@ try {
   await vmWords.context().close();
 
   const pagesIn = await crawl(owner, "/", "logged in");
-  for (const p of ["/dashboard", "/dashboard/menu", "/dashboard/voicemail", "/dashboard/notes", "/dashboard/business", "/app", `/call/${LINE}`]) check(pagesIn.has(p), `logged in: ${p} is reachable by links`);
+  for (const p of ["/dashboard", "/dashboard/calls", "/dashboard/menu", "/dashboard/business", "/app", `/call/${LINE}`]) check(pagesIn.has(p), `logged in: ${p} is reachable by links`);
   step = "dashboard";
   await owner.goto(BASE + "/dashboard");
   await owner.screenshot({ path: `${SHOTS}/dashboard.png`, fullPage: true });
   const loaded = (p, sel) => p.evaluate((s) => [...document.querySelectorAll(s)].filter((i) => i.complete && i.naturalWidth > 0).length, sel);
   check(await loaded(owner, "[data-logo-badge] img") === 1, "the dashboard shows the logo given at sign up");
   check(/Welcome[\s\S]*Computer voice[\s\S]*4 choices[\s\S]*Voicemail greeting[\s\S]*Computer voice/.test(await owner.textContent("[data-hear-card]")), "Home says what callers hear, and whose voice");
-  await owner.click('[data-hear-card] a:has-text("Change")');
+  await owner.click('[data-hear-card] a:has-text("Welcome")');
   await owner.waitForSelector("[data-menu-form]");
-  check(new URL(owner.url()).pathname === "/dashboard/menu" && await owner.isVisible('aside a[aria-current="page"]:has-text("What callers hear")'), "Home's Change opens What callers hear");
+  check(new URL(owner.url()).pathname === "/dashboard/menu" && await owner.isVisible('aside a[aria-current="page"]:has-text("What callers hear")'), "Home's Welcome row opens What callers hear");
   await owner.goto(BASE + "/dashboard");
-  // Get set up ticks what the line really has: a menu of its own and a logo, but no phone yet.
-  const band = (await owner.textContent("[data-setup-band]")).trim();
-  check(band.startsWith("One step left: make your phone ring."), `the setup band shows the one step left: a menu of its own and a logo are done, the phone isn't (${band.slice(0, 60)})`);
+  // The next setup step follows what the line really has: a menu of its own and a logo, but no phone yet.
+  const next = (await owner.locator('[data-today-row="setup"]').allTextContents()).map((t) => t.replace(/\s+/g, " ").trim());
+  check(next.length === 1 && /phone ring/.test(next[0]), `For you today asks for the one step left: a menu of its own and a logo are done, the phone isn't (${next.join(" | ").slice(0, 80)})`);
   check((await owner.getAttribute("[data-line-status]", "data-on")) === null && (await owner.textContent("[data-line-status]")).includes("until your phone is set up"), "the line's status says calls go to messages until the phone is set up");
-  await owner.click('[data-setup-band] [data-open="dlg-phone"]');
+  await owner.click('[data-today-row="setup"] [data-open="dlg-phone"]');
   check(await owner.isVisible("#dlg-phone") && await owner.isVisible("[data-phone-qr] img") && (await owner.getAttribute("[data-phone-web]", "href")) === "/app", "Set up my phone opens the window with the app's QR code and the web app");
   check(/latest app, version \d+\.\d+\.$/.test(await owner.textContent("[data-phone-words]")), "the window says which version you get");
   check(await owner.evaluate(() => document.querySelector("[data-phone-qr] img").naturalWidth > 0), "the QR code shows");
@@ -599,16 +599,16 @@ try {
   check((await owner.request.get(BASE + `/room/${LINE}`)).status() === 404, "a Basic line has no meeting room page");
   const phoneSize = await newPage(390, 844);
   await phoneSize.context().addCookies(await owner.context().cookies());
-  for (const p of ["/", "/dashboard", "/dashboard/menu", "/dashboard/voicemail", "/dashboard/notes", "/dashboard/business", "/app", `/call/${LINE}`]) {
+  for (const p of ["/", "/dashboard", "/dashboard/calls", "/dashboard/menu", "/dashboard/business", "/app", `/call/${LINE}`]) {
     step = `phone width ${p}`;
     await phoneSize.goto(BASE + p);
     const wide = await phoneSize.evaluate(() => document.documentElement.scrollWidth);
     check(wide <= 390, `phone width: ${p} doesn't scroll sideways (${wide}px)`);
   }
   await phoneSize.goto(BASE + "/dashboard");
-  check(await phoneSize.isVisible("[data-setup-band] >> text=One step left: make your phone ring."), "on a phone the next setup step sits at the top");
+  check(await phoneSize.isVisible('[data-today-row="setup"]'), "on a phone the next setup step shows too");
   const tabs = await phoneSize.$$eval('nav[aria-label="Dashboard"]', (ns) => ns.filter((n) => n.offsetWidth).map((n) => { const r = n.getBoundingClientRect(); return [n.children.length, Math.round(r.bottom), getComputedStyle(n).position]; }));
-  check(JSON.stringify(tabs) === '[[5,844,"fixed"]]', `on a phone the five tabs sit at the bottom of the screen (${JSON.stringify(tabs)})`);
+  check(JSON.stringify(tabs) === '[[4,844,"fixed"]]', `on a phone the four tabs sit at the bottom of the screen (${JSON.stringify(tabs)})`);
   await phoneSize.click('[data-open="dlg-website"]');
   const sheet = await phoneSize.locator("#dlg-website").boundingBox();
   check(sheet && sheet.width === 390 && Math.round(sheet.y + sheet.height) === 844, `on a phone the windows rise from the bottom (${JSON.stringify(sheet)})`);
@@ -767,14 +767,16 @@ try {
   check(await owner.isVisible("[data-room-locked]") && (await owner.locator("[data-room-open]").count()) === 0, "a Basic app's Room tab says what Premium adds");
   await owner.click('[data-tab="calls"]');
 
-  // Basic sees the Notes tab with its Premium tag; the server refuses the rest.
-  step = "basic notes tab";
+  // Basic has its calls and messages; notes say what Premium adds, and the server refuses the rest.
+  step = "basic calls tab";
   await owner.goto(BASE + "/dashboard");
-  check(await owner.isVisible('aside a[href="/dashboard/notes"] [data-premium-tag]'), "Basic's menu tags Notes as Premium");
-  await owner.click('aside a[href="/dashboard/notes"]');
-  await owner.waitForSelector("[data-notes-locked]");
-  check((await owner.locator("[data-notes-switch], [data-note-row]").count()) === 0, "Basic's Notes tab says what Premium adds, with no switch and no notes");
-  await owner.screenshot({ path: `${SHOTS}/notes-basic.png`, fullPage: true });
+  await owner.click('aside a[href="/dashboard/calls"]');
+  await owner.waitForSelector("[data-calls]");
+  check((await owner.locator("[data-row]").count()) > 0, "Basic's Calls tab lists the calls");
+  check(await owner.isVisible("[data-notes-button] [data-premium-tag]"), "Basic's Notes button is tagged Premium");
+  await owner.click("[data-notes-button]");
+  check(await owner.isVisible("[data-notes-locked]") && (await owner.locator('[data-notes-switch], [data-row] a[href^="/dashboard/notes/"]').count()) === 0, "it says what Premium adds, with no switch and no notes");
+  await owner.screenshot({ path: `${SHOTS}/notes-basic.png` });
   check((await owner.request.post(BASE + "/dashboard/notes/switch", { form: { on: "1" } })).status() === 404, "Basic can't work the switch");
 
   // From here the account is Premium (what the admin's "Move to Premium"
@@ -810,7 +812,10 @@ try {
     check(v && v.videoIn > 20000 && await caller.isVisible('.mv-tile[data-tile="p:owner"].has-video'),
       `the owner's camera reaches the caller through the relay (${v && v.videoIn} video bytes)`);
     await caller.screenshot({ path: `${SHOTS}/call-video.png` });
-    await caller.click('[data-action="hangup"]:visible');
+    // The camera fills the window and the buttons fade out; moving the mouse brings them back.
+    await caller.mouse.move(300, 300);
+    await caller.mouse.move(340, 340);
+    await caller.click('[data-action="hangup"]:visible', { timeout: 5000 });
     await owner.waitForSelector("[data-call-screen]", { state: "hidden", timeout: 10000 });
   }
   // A Premium call: without keys it isn't recorded, and its note says why.
@@ -873,7 +878,7 @@ try {
   step = "voicemail notes";
   const voicemailNotes = () => {
     const db = new DatabaseSync(DB, { readOnly: true });
-    const rows = db.prepare(`SELECT n.status, n.reason, n.kind, n.language, n.voicemail_id AS message FROM note n JOIN line l ON l.id = n.line_id WHERE l.name = ? AND n.kind = 'voicemail' ORDER BY n.id`).all(LINE);
+    const rows = db.prepare(`SELECT n.status, n.reason, n.kind, n.language, n.voicemail_id AS message FROM note n JOIN line l ON l.id = n.line_id WHERE l.name = ? AND n.kind = 'voicemail' AND n.deleted_at IS NULL ORDER BY n.id`).all(LINE);
     db.close();
     return rows;
   };
@@ -889,12 +894,12 @@ try {
 
   step = "voicemail page";
   await owner.goto(BASE + "/dashboard");
-  check((await owner.textContent("[data-tab-count]")).startsWith("2"), "the Messages tab counts 2 new messages");
-  check((await owner.textContent("[data-latest]")).includes("Message"), "Latest calls lists the messages");
-  await owner.click('a[href="/dashboard/voicemail"] >> nth=0');
+  check((await owner.textContent("[data-tab-count]")).startsWith("2"), "the Calls tab counts 2 new messages");
+  check((await owner.textContent("[data-latest]")).includes("Voice message"), "Latest calls lists the messages");
+  await owner.goto(BASE + "/dashboard/voicemail"); // the address from before the Calls tab
   await owner.waitForSelector("[data-voicemail]");
   const items = owner.locator("[data-voicemail]");
-  check(await items.count() === 2, `the voicemail page lists 2 messages (${await items.count()})`);
+  check(await items.count() === 2, `the Calls tab lists 2 messages (${await items.count()})`);
   const src = await items.first().locator("audio").getAttribute("src");
   const audioRes = await owner.request.get(BASE + src);
   const audioBytes = (await audioRes.body()).length;
@@ -905,19 +910,27 @@ try {
   await owner.waitForFunction(() => document.querySelectorAll("[data-voicemail] [data-new]").length === 1, null, { timeout: 5000 });
   check(true, "playing a message clears its New badge");
   await owner.screenshot({ path: `${SHOTS}/voicemail.png`, fullPage: true });
-  await items.first().locator('button[aria-label="Delete this message"]').click();
+  await items.first().locator("[data-play]").click();
+  await items.first().locator("[data-player] button[type=submit]").click();
+  await owner.waitForSelector("[data-undo]");
   await owner.waitForFunction(() => document.querySelectorAll("[data-voicemail]").length === 1, null, { timeout: 5000 });
   check(true, "deleting a message removes it");
   check(voicemailNotes().length === 1, "deleting a message deletes its note");
+  await owner.click("[data-undo]");
+  await owner.waitForFunction(() => document.querySelectorAll("[data-voicemail]").length === 2, null, { timeout: 5000 });
+  check(voicemailNotes().length === 2, "Undo brings back the message and its note");
+  await owner.locator("[data-voicemail]").first().locator("[data-play]").click();
+  await owner.locator("[data-voicemail]").first().locator("[data-player] button[type=submit]").click();
+  await owner.waitForSelector("[data-undo]");
 
-  // The Notes tab, with notes written straight into the database: with no keys
+  // The Calls tab's notes, written straight into the database: with no keys
   // nothing else writes them. A real one goes through in step 10 of the plan.
-  step = "notes tab";
+  step = "notes";
   {
     const db = new DatabaseSync(DB);
     const { account, line } = db.prepare("SELECT account_id AS account, id AS line FROM line WHERE name = ?").get(LINE);
-    const add = (kind, status, reason, extra = {}) => db.prepare(`INSERT INTO note (account_id, line_id, kind, status, reason, language, seconds, transcript, summary, next_actions, done_at)
-      VALUES (?, ?, ?, ?, ?, 'fr', ?, ?, ?, ?, datetime('now'))`).run(account, line, kind, status, reason, extra.seconds ?? 0, extra.transcript ?? "", extra.summary ?? "", extra.actions ?? "").lastInsertRowid;
+    const add = (kind, status, reason, extra = {}) => db.prepare(`INSERT INTO note (account_id, line_id, kind, status, reason, language, seconds, transcript, title, caller, summary, next_actions, done_at)
+      VALUES (?, ?, ?, ?, ?, 'fr', ?, ?, ?, ?, ?, ?, datetime('now'))`).run(account, line, kind, status, reason, extra.seconds ?? 0, extra.transcript ?? "", extra.title ?? "", extra.caller ?? "", extra.summary ?? "", extra.actions ?? "").lastInsertRowid;
     add("voicemail", "skipped", "month_limit");
     add("call", "skipped", "not_set_up");
     add("voicemail", "skipped", "silent");
@@ -931,36 +944,39 @@ try {
         { speaker: "speaker_0", start: 16, text: `Deux adultes et un chien. <img src=x onerror="document.title='hacked'"> Est-ce que le chien est accepté?` },
         { speaker: "speaker_1", start: 24, text: "Oui, sans problème. Je vous envoie la confirmation par courriel." },
       ]),
+      title: "Marie Tremblay veut une chambre en décembre",
+      caller: "Marie Tremblay",
       summary: "Marie Tremblay veut réserver une chambre pour trois nuits à partir du 14 décembre, pour deux adultes et un chien.\n\nLa chambre bleue est libre à 145 $ la nuit, et le chien est accepté. Marie attend une confirmation par courriel.",
-      actions: JSON.stringify(["Réserver la chambre bleue du 14 au 17 décembre", "Envoyer la confirmation à Marie par courriel"]),
+      actions: JSON.stringify([{ text: "Réserver la chambre bleue du 14 au 17 décembre" }, { text: "Envoyer la confirmation à Marie par courriel", due: "2099-01-05" }]),
     });
     db.prepare("INSERT INTO note_usage (account_id, day, seconds) VALUES (?, date('now'), 9000) ON CONFLICT (account_id, day) DO UPDATE SET seconds = 9000").run(account);
     db.close();
     await owner.goto(BASE + "/dashboard");
-    check(!(await owner.isVisible('aside a[href="/dashboard/notes"] [data-premium-tag]')), "Premium's menu has no Premium tag on Notes");
-    await owner.click('aside a[href="/dashboard/notes"]');
-    await owner.waitForSelector("[data-notes]");
+    await owner.click('aside a[href="/dashboard/calls"]');
+    await owner.waitForSelector("[data-calls]");
+    check((await owner.locator("[data-notes-button] [data-premium-tag]").count()) === 0, "no Premium tag on Premium");
+    await owner.click("[data-notes-button]");
     check(await owner.isChecked("#take-notes"), "Take notes is on by default");
-    check((await owner.textContent("[data-notes]")).includes("Prendre des notes"), "a French account's Notes tab is in French");
-    check(/2,5 heures sur 10 heures/.test(await owner.textContent("[data-notes-used]")), "the tab shows the hours used this month");
-    const lines = await owner.locator("[data-note-line]").allTextContents();
-    const clamp = await owner.locator("[data-note-line]").first().evaluate((e) => e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight));
-    check(clamp <= 2.1, `a long summary stops at two lines in the list (${clamp})`);
-    check(/^Marie Tremblay/.test(lines[0]), "the list is newest first, and shows the summary");
-    for (const words of ["En cours de rédaction", "Nous avons transcrit", "Rien n'a été dit", "pas encore configurées", "vos 10 heures"]) {
-      check(lines.some((l) => l.includes(words)), `a note says: ${words}`);
-    }
+    check(/2\.5 hours of 10 hours/.test(await owner.textContent("[data-notes-used]")), "the window shows the hours used this month");
+    await owner.keyboard.press("Escape");
+    check((await owner.textContent("[data-row] >> nth=0")).includes("Marie Tremblay veut une chambre"), "the list is newest first, and shows the title");
+    const lines = await owner.locator("[data-row]").allTextContents();
+    for (const words of ["being written", "couldn't summarize", "used this month's 10 hours", "Nothing was said"]) check(lines.some((l) => l.includes(words)), `a note says: ${words}`);
+    await owner.fill('input[name="q"]', "chien accepte");
+    await owner.waitForFunction(() => document.querySelectorAll("[data-row]").length === 1);
+    check((await owner.textContent("[data-row]")).includes("Marie Tremblay"), "a search finds the call, without the accents");
+    await owner.goto(BASE + "/dashboard/calls");
     await owner.screenshot({ path: `${SHOTS}/notes.png`, fullPage: true });
     const notesPhone = await newPage(390, 844);
     await notesPhone.context().addCookies(await owner.context().cookies());
     await notesPhone.goto(BASE + "/dashboard");
-    await notesPhone.click('nav[aria-label="Dashboard"]:visible a[href="/dashboard/notes"]');
-    await notesPhone.waitForSelector("[data-notes]");
-    check((await notesPhone.evaluate(() => document.documentElement.scrollWidth)) <= 390, "phone width: the Notes tab doesn't scroll sideways");
+    await notesPhone.click('nav[aria-label="Dashboard"]:visible a[href="/dashboard/calls"]');
+    await notesPhone.waitForSelector("[data-calls]");
+    check((await notesPhone.evaluate(() => document.documentElement.scrollWidth)) <= 390, "phone width: the Calls tab doesn't scroll sideways");
     await notesPhone.screenshot({ path: `${SHOTS}/notes-phone.png`, fullPage: true });
     await notesPhone.setViewportSize({ width: 320, height: 640 });
     const tabHeights = await notesPhone.$$eval('nav[aria-label="Dashboard"] a', (a) => a.filter((x) => x.offsetWidth).map((x) => x.offsetHeight));
-    check((await notesPhone.evaluate(() => document.documentElement.scrollWidth)) <= 320 && new Set(tabHeights).size === 1, `a small phone: five tabs still fit, each on one line (${tabHeights.join(",")})`);
+    check((await notesPhone.evaluate(() => document.documentElement.scrollWidth)) <= 320 && new Set(tabHeights).size === 1, `a small phone: four tabs still fit, each on one line (${tabHeights.join(",")})`);
     await notesPhone.screenshot({ path: `${SHOTS}/notes-phone-small.png` });
     await notesPhone.setViewportSize({ width: 390, height: 844 });
     await notesPhone.goto(`${BASE}/dashboard/notes/${writtenNote}`);
@@ -973,52 +989,60 @@ try {
     await owner.click(`a[href="/dashboard/notes/${writtenNote}"]`);
     await owner.waitForSelector("[data-note-summary]");
     check((await owner.textContent("[data-note-summary]")).includes("Marie Tremblay veut"), "the page starts with the summary");
-    const sections = await owner.locator("[data-note] section").count();
-    const heads = await owner.locator("[data-note] section h2, [data-note] section h3").allTextContents();
-    check(sections === 2 && heads.join("|") === "Faits saillants|Prochaines actions|Transcription complète", `two sections: highlights with next actions, then the transcript (${heads.join(", ")})`);
-    check((await owner.locator("[data-note-actions] li").count()) === 2, "then the next actions");
+    check((await owner.locator("[data-note-actions] li").count()) === 2 && /Jan 5/.test(await owner.textContent("[data-note-actions] li >> nth=0")), "next to it the next actions, the dated one first");
+    await owner.click("[data-note-actions] li >> nth=0");
+    await owner.waitForFunction(() => !document.querySelector("[data-note-actions] input").disabled);
+    await owner.reload();
+    check(/1 of 2 done/.test(await owner.textContent("[data-done]")), "a tick stays");
+    await owner.click('[data-tab="transcript"]');
     const said = await owner.locator("[data-note-said]").allTextContents();
     check(said.length === 4 && said[2].includes("<img src=x"), "then the full transcript, as plain text");
     check((await owner.locator("[data-note-transcript] img").count()) === 0 && (await owner.title()) !== "hacked", "a caller's words can't become part of the page");
-    check(await owner.isVisible("[data-note-transcript] >> text=Personne 2"), "speakers have plain names");
+    check(await owner.isVisible("[data-note-transcript] >> text=Person 2"), "speakers have plain names");
     await owner.screenshot({ path: `${SHOTS}/note.png`, fullPage: true });
     const noteStranger = await newPage();
     check((await noteStranger.request.get(`${BASE}/dashboard/notes/${writtenNote}`, { maxRedirects: 0 })).status() === 303, "a stranger is sent to log in");
+    // A private link opens for anyone, with only what was ticked, until it's turned off.
+    await owner.click('[data-open="dlg-share"]');
+    await owner.click('[data-way="link"]');
+    await owner.waitForSelector("[data-shared]:visible");
+    const shared = (await owner.textContent("[data-share-link]")).trim();
+    await noteStranger.goto(shared);
+    const sharedWords = await noteStranger.textContent("body");
+    check(sharedWords.includes("Marie Tremblay veut") && sharedWords.includes("Prochaines actions") && !sharedWords.includes("onerror"), "a private link shows the summary and next actions, not the transcript");
+    await noteStranger.screenshot({ path: `${SHOTS}/note-shared.png`, fullPage: true });
+    await owner.click("[data-share-stop]");
+    await owner.waitForSelector("[data-shared]", { state: "hidden" });
+    check((await noteStranger.request.get(shared)).status() === 404, "turned off, the link stops");
     await noteStranger.context().close();
-    await owner.goto(BASE + "/dashboard/notes");
+    await owner.goto(BASE + "/dashboard/calls");
+    await owner.click("[data-notes-button]");
     await owner.click("[data-notes-language]");
     await owner.waitForSelector("[data-language-choice]");
-    check(true, "the tab links to the language of the notes");
+    check(true, "the notes window links to their language");
 
     // The switch saves itself, and stays off until it's turned on.
-    await owner.goto(BASE + "/dashboard/notes");
+    await owner.goto(BASE + "/dashboard/notes"); // the address from before the Calls tab
+    await owner.click("[data-notes-button]");
     await Promise.all([owner.waitForNavigation(), owner.click("#take-notes")]);
     check(!(await owner.isChecked("#take-notes")), "turning off Take notes stays off");
     check(!(await (await owner.request.get(`${BASE}/call/${LINE}`)).text()).includes("data-notice"), "with Take notes off, callers aren't told about notes");
     const switchDB = new DatabaseSync(DB, { readOnly: true });
     check(switchDB.prepare("SELECT take_notes FROM account WHERE id = ?").get(account).take_notes === 0, "and the server has it");
     switchDB.close();
+    await owner.click("[data-notes-button]");
     await Promise.all([owner.waitForNavigation(), owner.click("#take-notes")]);
     check(await owner.isChecked("#take-notes"), "turning it back on stays on");
     check((await (await owner.request.get(`${BASE}/call/${LINE}`)).text()).includes("data-notice"), "with it on, the call page tells them");
     await owner.goto(BASE + "/dashboard/menu");
     check(/callers read/.test(await owner.textContent("[data-notes-told]")), "What callers hear says callers read it on screen");
 
-    // The voicemail's own note, from Messages, and back.
-    await owner.goto(BASE + "/dashboard/voicemail");
-    await owner.click("[data-note-link]");
-    await owner.waitForSelector("[data-note]");
-    check(true, "a message links to its note");
-    await owner.click('a[href="/dashboard/voicemail"]:visible >> text=Écouter le message');
-    await owner.waitForSelector("[data-voicemail]");
-    check(true, "the note links back to the message");
-
-    // Delete: the note goes, the message stays.
+    // Delete: the note goes, the messages stay.
     await owner.goto(`${BASE}/dashboard/notes/${writtenNote}`);
-    await owner.click("main form[action$='/delete'] button[type=submit]");
-    await owner.waitForSelector("[data-notes]");
+    await owner.click("[data-menu-button]");
+    await owner.click("[data-note-delete]");
+    await owner.waitForSelector("[data-undo]");
     check((await owner.locator(`a[href="/dashboard/notes/${writtenNote}"]`).count()) === 0, "deleting a note removes it");
-    await owner.goto(BASE + "/dashboard/voicemail");
     check((await owner.locator("[data-voicemail]").count()) === 1, "deleting a note leaves the messages alone");
     check((await owner.request.get(`${BASE}/dashboard/notes/${writtenNote}`)).status() === 404, "a deleted note is gone");
   }

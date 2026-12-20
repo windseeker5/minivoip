@@ -146,6 +146,8 @@ func TestPlansMigration(t *testing.T) {
 	s.db.Exec("ALTER TABLE account DROP COLUMN language")
 	s.db.Exec("ALTER TABLE account DROP COLUMN take_notes")
 	s.db.Exec("DROP TABLE note_usage")
+	s.db.Exec("DROP TABLE note_share")
+	s.db.Exec("ALTER TABLE voicemail DROP COLUMN deleted_at")
 	s.db.Exec("DROP TABLE note")
 	s.Close()
 	if s, err = Open(path); err != nil {
@@ -202,6 +204,8 @@ func TestLanguageMigration(t *testing.T) {
 	s.db.Exec("ALTER TABLE account DROP COLUMN language")
 	s.db.Exec("ALTER TABLE account DROP COLUMN take_notes")
 	s.db.Exec("DROP TABLE note_usage")
+	s.db.Exec("DROP TABLE note_share")
+	s.db.Exec("ALTER TABLE voicemail DROP COLUMN deleted_at")
 	s.db.Exec("DROP TABLE note")
 	s.Close()
 	if s, err = Open(path); err != nil {
@@ -242,6 +246,8 @@ func TestVoicemailGreetingMigration(t *testing.T) {
 	s.db.Exec("ALTER TABLE account DROP COLUMN language")
 	s.db.Exec("ALTER TABLE account DROP COLUMN take_notes")
 	s.db.Exec("DROP TABLE note_usage")
+	s.db.Exec("DROP TABLE note_share")
+	s.db.Exec("ALTER TABLE voicemail DROP COLUMN deleted_at")
 	s.db.Exec("DROP TABLE note")
 	s.Close()
 	if s, err = Open(path); err != nil {
@@ -328,6 +334,17 @@ func TestVoicemail(t *testing.T) {
 		t.Fatalf("list: %+v", list)
 	}
 	if err := s.DeleteVoicemail(u.AccountID, v.ID); err != nil {
+		t.Fatal(err)
+	}
+	if list, _ := s.Voicemails(u.AccountID); len(list) != 0 {
+		t.Fatalf("after delete: %+v", list)
+	}
+	if _, _, err := s.VoicemailFile(u.AccountID, v.ID); !errors.Is(err, ErrNotFound) {
+		t.Fatal("a deleted message still plays")
+	}
+	// Once Undo is past, it's gone for good.
+	s.db.Exec("UPDATE voicemail SET deleted_at = datetime('now', '-11 minutes')")
+	if err := s.PurgeDeleted(); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(path); !os.IsNotExist(err) {

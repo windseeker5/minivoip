@@ -41,7 +41,7 @@ const (
 func (s *Store) MailboxFull(line string) bool {
 	var n int
 	var size, total int64
-	s.db.QueryRow("SELECT count(*), COALESCE(sum(v.size), 0) FROM voicemail v JOIN line l ON l.id = v.line_id WHERE l.name = ?", line).Scan(&n, &size)
+	s.db.QueryRow("SELECT count(*), COALESCE(sum(v.size), 0) FROM voicemail v JOIN line l ON l.id = v.line_id WHERE l.name = ? AND v.deleted_at IS NULL", line).Scan(&n, &size)
 	if n >= MaxMailbox || size >= MaxMailboxBytes {
 		return true
 	}
@@ -156,9 +156,9 @@ func (s *Store) AddVoicemail(lineName, option, callID, contentType string, durat
 func (s *Store) Voicemails(accountID int64) ([]Voicemail, error) {
 	rows, err := s.db.Query(`
 		SELECT v.id, v.call_id, v.option, v.duration_ms, v.content_type, v.listened,
-			COALESCE((SELECT max(n.id) FROM note n WHERE n.voicemail_id = v.id), 0), v.created_at
+			COALESCE((SELECT max(n.id) FROM note n WHERE n.voicemail_id = v.id AND n.deleted_at IS NULL), 0), v.created_at
 		FROM voicemail v JOIN line l ON l.id = v.line_id
-		WHERE l.account_id = ? ORDER BY v.created_at DESC, v.id DESC`, accountID)
+		WHERE l.account_id = ? AND v.deleted_at IS NULL ORDER BY v.created_at DESC, v.id DESC`, accountID)
 	if err != nil {
 		return nil, err
 	}
@@ -178,7 +178,7 @@ func (s *Store) Voicemails(accountID int64) ([]Voicemail, error) {
 func (s *Store) NewVoicemails(accountID int64) int {
 	var n int
 	s.db.QueryRow(`SELECT count(*) FROM voicemail v JOIN line l ON l.id = v.line_id
-		WHERE l.account_id = ? AND v.listened = 0`, accountID).Scan(&n)
+		WHERE l.account_id = ? AND v.listened = 0 AND v.deleted_at IS NULL`, accountID).Scan(&n)
 	return n
 }
 
@@ -187,7 +187,7 @@ func (s *Store) NewVoicemails(accountID int64) int {
 func (s *Store) VoicemailFile(accountID, id int64) (string, string, error) {
 	var file, ct string
 	err := s.db.QueryRow(`SELECT v.file, v.content_type FROM voicemail v JOIN line l ON l.id = v.line_id
-		WHERE v.id = ? AND l.account_id = ?`, id, accountID).Scan(&file, &ct)
+		WHERE v.id = ? AND l.account_id = ? AND v.deleted_at IS NULL`, id, accountID).Scan(&file, &ct)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", "", ErrNotFound
 	}
@@ -214,6 +214,9 @@ const (
 // history and old notes. main runs it once a day.
 func (s *Store) Cleanup() error {
 	if _, err := s.db.Exec("DELETE FROM session WHERE expires_at <= datetime('now')"); err != nil {
+		return err
+	}
+	if err := s.PurgeDeleted(); err != nil {
 		return err
 	}
 	if err := s.cleanupNotes(); err != nil {
@@ -246,6 +249,11 @@ func (s *Store) Cleanup() error {
 		return err
 	}
 	for _, o := range list {
+		// Its note stays, and takes its place in the call's row (Calls).
+		if _, err := s.db.Exec(`UPDATE OR IGNORE note SET call_id = (SELECT call_id FROM voicemail WHERE id = voicemail_id)
+				WHERE voicemail_id = ? AND call_id = ''`, o.id); err != nil {
+			return err
+		}
 		if _, err := s.db.Exec("DELETE FROM voicemail WHERE id = ?", o.id); err != nil {
 			return err
 		}
@@ -254,10 +262,10 @@ func (s *Store) Cleanup() error {
 	return nil
 }
 
-// DeleteVoicemail removes a message, its audio file and its note.
+// DeleteVoicemail takes a message away with its note. For undoFor both can come back
+// (RestoreVoicemail); then they're gone for good, with the sound (PurgeDeleted).
 func (s *Store) DeleteVoicemail(accountID, id int64) error {
-	path, _, err := s.VoicemailFile(accountID, id)
-	if err != nil {
+	if _, _, err := s.VoicemailFile(accountID, id); err != nil {
 		return err
 	}
 	tx, err := s.db.Begin()
@@ -265,15 +273,93 @@ func (s *Store) DeleteVoicemail(accountID, id int64) error {
 		return err
 	}
 	defer tx.Rollback()
-	if _, err := tx.Exec("DELETE FROM note WHERE voicemail_id = ?", id); err != nil {
+	// Its note goes with it: at once if it's still being written, so no more is
+	// paid for it. One deleted before stays deleted if the message comes back.
+	for _, q := range []string{
+		"DELETE FROM note WHERE voicemail_id = ? AND (status IN ('waiting', 'working') AND summary = '' OR deleted_at IS NOT NULL)",
+		"DELETE FROM note_share WHERE note_id IN (SELECT id FROM note WHERE voicemail_id = ?)",
+		"UPDATE note SET " + deletedNote + " WHERE voicemail_id = ?",
+		"UPDATE voicemail SET deleted_at = datetime('now') WHERE id = ?",
+	} {
+		if _, err := tx.Exec(q, id); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
+}
+
+// RestoreVoicemail is Undo after DeleteVoicemail.
+func (s *Store) RestoreVoicemail(accountID, id int64) error {
+	tx, err := s.db.Begin()
+	if err != nil {
 		return err
 	}
-	if _, err := tx.Exec("DELETE FROM voicemail WHERE id = ?", id); err != nil {
+	defer tx.Rollback()
+	res, err := tx.Exec(`UPDATE voicemail SET deleted_at = NULL WHERE id = ? AND deleted_at IS NOT NULL
+		AND line_id IN (SELECT id FROM line WHERE account_id = ?)`, id, accountID)
+	if err := oneRow(res, err); err != nil {
 		return err
 	}
-	if err := tx.Commit(); err != nil {
+	if _, err := tx.Exec("UPDATE note SET deleted_at = NULL WHERE voicemail_id = ?", id); err != nil {
 		return err
 	}
-	os.Remove(path)
+	return tx.Commit()
+}
+
+// undoFor is how long a deleted note or message can come back, in minutes. Undo
+// shows on the next page only, so this is plenty.
+const undoFor = 10
+
+// PurgeDeleted forgets for good what was deleted more than undoFor ago, with the
+// messages' sound. main runs it every few minutes.
+func (s *Store) PurgeDeleted() error {
+	ago := fmt.Sprintf("-%d minutes", undoFor)
+	rows, err := s.db.Query("SELECT id, file FROM voicemail WHERE deleted_at <= datetime('now', ?)", ago)
+	if err != nil {
+		return err
+	}
+	files := map[int64]string{}
+	for rows.Next() {
+		var id int64
+		var file string
+		if err := rows.Scan(&id, &file); err != nil {
+			rows.Close()
+			return err
+		}
+		files[id] = file
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	// Notes first: a message that goes would only leave its note without one.
+	if _, err := s.db.Exec("DELETE FROM note WHERE deleted_at <= datetime('now', ?)", ago); err != nil {
+		return err
+	}
+	for id, file := range files {
+		if _, err := s.db.Exec("DELETE FROM voicemail WHERE id = ?", id); err != nil {
+			return err
+		}
+		os.Remove(filepath.Join(s.voicemailDir(), file))
+	}
+	return nil
+}
+
+// notFound is ErrNotFound for a row that isn't there.
+func notFound(err error) error {
+	if errors.Is(err, sql.ErrNoRows) {
+		return ErrNotFound
+	}
+	return err
+}
+
+// oneRow is ErrNotFound when a change found nothing to change.
+func oneRow(res sql.Result, err error) error {
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrNotFound
+	}
 	return nil
 }

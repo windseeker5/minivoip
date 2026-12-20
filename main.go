@@ -3,13 +3,16 @@ package main
 import (
 	"context"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"io/fs"
 	"net"
 	"net/http"
 	"os"
 	"strconv"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 
@@ -106,6 +109,15 @@ func main() {
 			time.Sleep(24 * time.Hour)
 		}
 	}()
+	// What the owner deleted goes for good once Undo is past.
+	go func() {
+		for {
+			time.Sleep(5 * time.Minute)
+			if err := db.PurgeDeleted(); err != nil {
+				fmt.Fprintln(os.Stderr, "deleted notes and messages:", err)
+			}
+		}
+	}()
 
 	ln, err := listen()
 	if err != nil {
@@ -171,7 +183,11 @@ func setupAssetsRoutes(mux *http.ServeMux) {
 		} else if strings.HasPrefix(strings.TrimPrefix(r.URL.Path, "/"), "js/shadcn-templ-") {
 			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
 		} else {
+			// The browser asks each time, and gets the file only if it changed.
 			w.Header().Set("Cache-Control", "no-cache")
+			if tag := assetTag(r.URL.Path); tag != "" {
+				w.Header().Set("ETag", tag)
+			}
 		}
 		files.ServeHTTP(w, r)
 	})
@@ -283,4 +299,21 @@ func dbPath() string {
 func isDevelopment() bool {
 	// GO_ENV=development is a deprecated alias, removed after this minor version.
 	return os.Getenv("SHADCN_TEMPL_DEV") == "true" || os.Getenv("TEMPL_DEV_MODE") == "true" || os.Getenv("GO_ENV") == "development"
+}
+
+var assetTags sync.Map // path → ETag
+
+// assetTag names a built-in file's content. The files can't change while the
+// program runs, so each is read once.
+func assetTag(path string) string {
+	if tag, ok := assetTags.Load(path); ok {
+		return tag.(string)
+	}
+	b, err := fs.ReadFile(assets.Assets, strings.TrimPrefix(path, "/"))
+	if err != nil {
+		return "" // not a file: nothing is kept, so made-up addresses can't fill the map
+	}
+	tag := fmt.Sprintf(`"%x"`, sha256.Sum256(b))
+	assetTags.Store(path, tag)
+	return tag
 }

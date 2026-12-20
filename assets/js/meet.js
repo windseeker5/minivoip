@@ -216,7 +216,7 @@
   // shown, mine included.
   Session.prototype.shows = function () {
     var list = [];
-    if (this.scr) list.push({ key: "screen:me", label: "Your screen", track: this.scr, screen: true });
+    if (this.scr) list.push({ key: "screen:me", label: "Your screen", track: this.scr, screen: true, mine: true });
     this.each(function (l) {
       if (l.showScreen()) list.push({ key: "screen:" + l.id, label: l.name + "'s screen", track: l.tracks[SCREEN], screen: true });
     });
@@ -256,7 +256,7 @@
 
   Session.prototype.fill = function (t, p) {
     // A stranger's picture waits for the owner's tap (askVideo, phone.js).
-    var held = this.askVideo && !p.self && !p.board && !!p.track;
+    var held = this.askVideo && !p.self && !p.mine && !p.board && !!p.track;
     var track = held ? null : p.track;
     if (t.track !== track) {
       t.track = track;

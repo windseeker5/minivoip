@@ -89,51 +89,48 @@ type ClaudeCode struct {
 	Program string // claude unless a test sets it
 }
 
-func (c *ClaudeCode) Summarize(ctx context.Context, lines []store.NoteLine, language store.Language, people []string) (Summary, error) {
-	message, err := noteMessage(lines, people)
+func (c *ClaudeCode) Summarize(ctx context.Context, n store.Note) (store.Written, error) {
+	message, err := noteMessage(n)
 	if err != nil {
-		return Summary{}, err
+		return store.Written{}, err
 	}
 	schema, err := json.Marshal(noteSchema)
 	if err != nil {
-		return Summary{}, err
+		return store.Written{}, err
 	}
 	out, err := runLocal(ctx, claudeTimeout, message, orDefault(c.Program, "claude"),
 		"-p", "--model", claudeModel, "--effort", "medium", "--tools", "",
 		"--strict-mcp-config", "--setting-sources", "", "--disable-slash-commands", "--no-session-persistence",
-		"--system-prompt", notePrompt(language), "--json-schema", string(schema), "--output-format", "json")
+		"--system-prompt", notePrompt(n.Language), "--json-schema", string(schema), "--output-format", "json")
 	// A refused or used-up plan still answers with what went wrong.
 	if err != nil && len(out) == 0 {
-		return Summary{}, fmt.Errorf("claude code: %w", err)
+		return store.Written{}, fmt.Errorf("claude code: %w", err)
 	}
 	return readClaudeCodeAnswer(out)
 }
 
-func readClaudeCodeAnswer(out []byte) (Summary, error) {
+func readClaudeCodeAnswer(out []byte) (store.Written, error) {
 	var a struct {
-		Subtype    string `json:"subtype"`
-		IsError    bool   `json:"is_error"`
-		StopReason string `json:"stop_reason"`
-		Result     string `json:"result"`
-		Note       *struct {
-			Summary     string   `json:"summary"`
-			NextActions []string `json:"next_actions"`
-		} `json:"structured_output"`
+		Subtype    string       `json:"subtype"`
+		IsError    bool         `json:"is_error"`
+		StopReason string       `json:"stop_reason"`
+		Result     string       `json:"result"`
+		Note       *writtenNote `json:"structured_output"`
 	}
 	if err := json.Unmarshal(out, &a); err != nil {
-		return Summary{}, fmt.Errorf("claude code: answer: %w", err)
+		return store.Written{}, fmt.Errorf("claude code: answer: %w", err)
 	}
 	if a.StopReason == "refusal" {
-		return Summary{}, fmt.Errorf("%w: claude code: stopped by refusal", ErrPermanent)
+		return store.Written{}, fmt.Errorf("%w: claude code: stopped by refusal", ErrPermanent)
 	}
 	// Only an error's words reach the log, and kept short: a good answer holds the note.
 	if a.IsError {
-		return Summary{}, fmt.Errorf("claude code: %s: %s", a.Subtype, short(a.Result))
+		return store.Written{}, fmt.Errorf("claude code: %s: %s", a.Subtype, short(a.Result))
 	}
-	if a.Note == nil || strings.TrimSpace(a.Note.Summary) == "" {
-		return Summary{}, errors.New("claude code: an empty summary")
+	if a.Note == nil {
+		return store.Written{}, errors.New("claude code: an empty summary")
 	}
-	return Summary{Text: strings.TrimSpace(a.Note.Summary), NextActions: a.Note.NextActions}, nil
+	return a.Note.written("claude code")
 }
 
 // runLocal runs a command in an empty folder, with only what it needs from our

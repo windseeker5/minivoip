@@ -12,7 +12,7 @@ One customer (a business). Created at sign up.
 | `promo_code` | text, nullable → `promo_code.code` | The code used at sign up, which is required since 2026-11-02. Set = free forever (while the code isn't revoked) |
 | `plan` | text: `basic` or `premium` | What the account gets. Basic: calls, voice menu, voicemail. Premium adds video, screen sharing, the whiteboard and the meeting room (`store.Plan`). From the promo code at sign up, else `basic`; admins switch it on `/admin/promo` |
 | `language` | text: `fr` or `en` | What the account's call notes are written in (`store.Language`). Chosen at sign up, French unless English is picked; changed at `/dashboard/language`, from the account menu. The site itself stays in English |
-| `take_notes` | integer (0 or 1) | The "Take notes" switch on the Notes tab, on by default. Off: no new notes (`store.ErrNotesOff`), a recording on the go stops, and what's waiting isn't written down |
+| `take_notes` | integer (0 or 1) | The "Take notes" switch in the Calls tab's Notes window, on by default. Off: no new notes (`store.ErrNotesOff`), a recording on the go stops, and what's waiting isn't written down |
 | `created_at` | text (UTC `YYYY-MM-DD HH:MM:SS`) | |
 
 ## user
@@ -98,6 +98,7 @@ A message a caller left. The audio file is `<data dir>/voicemail/<file>` (delete
 | `content_type` | text | e.g. `audio/webm` |
 | `size` | integer | The file's size in bytes, for the mailbox limits (`Store.MailboxFull`) |
 | `listened` | integer 0/1 | 1 once the owner pressed play |
+| `deleted_at` | text (UTC), nullable | When the owner deleted it, as for `note.deleted_at`; its file goes with the row |
 | `created_at` | text (UTC) | |
 
 Note: deleting an account removes its voicemail rows but not the files; the e2e test deletes its own files.
@@ -172,7 +173,7 @@ Who owns each recorded message (files in `<data dir>/prompts/`): only that accou
 | `created_at` | text (UTC) | |
 
 ## note
-Premium's written record of a call, a meeting room or a voicemail (`store/notes.go`; written by the `notes` package, one at a time). Kept a year, or until the owner deletes it. Only the account's owner reads it. `transcript` holds what strangers said, so it's always shown as plain text and never given to the summary as instructions.
+Premium's written record of a call, a meeting room or a voicemail (`store/notes.go`; written by the `notes` package, one at a time). Kept a year, or until the owner deletes it. Only the account's owner reads it, and whoever has a private link they made (`note_share`). `transcript` holds what strangers said, so it's always shown as plain text and never given to the summary as instructions.
 
 | Column | Type | Meaning |
 |---|---|---|
@@ -187,17 +188,33 @@ Premium's written record of a call, a meeting room or a voicemail (`store/notes.
 | `audio_type` | text | Its content type |
 | `seconds` | integer | The recording's length: first as told, then as the service measured it |
 | `transcript` | text (JSON list of `{speaker, start, text}`) | Who said what, word for word |
-| `summary` | text | One page at most (cut at 20,000 characters) |
-| `next_actions` | text (JSON list of text) | What the owner has to do (at most 30) |
+| `title` | text | Who and what it was about, a few words; empty on notes from before 2026-12-19, which can be written again (`Note.CanRewrite`) |
+| `caller` | text | Who called, if they said so ("Marc, Studio Boréal"); plain text, untrusted |
+| `summary` | text | Two or three sentences (cut at 20,000 characters); up to a page on older notes |
+| `decisions` | text (JSON list of `{about, text}`) | What was decided |
+| `topics` | text (JSON list of `{start, title}`) | What was talked about, and from which second |
+| `rewritten` | integer 0/1 | 1 once "Write it again" was pressed: it works once, even if it failed |
+| `next_actions` | text (JSON list of `{text, due, done}`; a list of text on older notes) | What the owner has to do (at most 30). `due` is `YYYY-MM-DD` or `YYYY-MM-DDTHH:MM`, the owner's time, only when one was said; `done` is the owner's tick |
 | `tries` | integer | Tries so far, 4 at most; a stop in the middle counts, so it can't spend money without end |
 | `next_try` | text (UTC) | When its turn comes. A call being recorded keeps pushing it 2 minutes ahead, so it waits for the last piece |
 | `created_at` | text (UTC `YYYY-MM-DD HH:MM:SS`) | |
 | `done_at` | text (UTC), nullable | When it was finished or given up on |
-| `call_id` | text | The call it records (`call_log.call_id`), or a meeting's own `room-…` id; empty otherwise. A call has one note |
+| `call_id` | text | The call it records (`call_log.call_id`), or a meeting's own `room-…` id; empty otherwise. A call has one note. A message that expires gives its note its call's id, so both stay one row |
 | `people` | text (JSON list of text) | A meeting's guests, as they named themselves at the door (at most 30); plain text, untrusted |
 | `missed_seconds` | integer | How much of a call's or meeting's recording its browser reckons it didn't catch: a locked phone, a page in the background. The note says so from 5 seconds up |
 | `parts`, `audio_size` | integer | How many pieces of a call's recording arrived, and how many bytes |
 | `voicemail_id` | integer, nullable → `voicemail.id` (delete sets null) | A voicemail's message. Deleting the message deletes the note (`DeleteVoicemail`); a message that expires after 90 days leaves its note |
+| `deleted_at` | text (UTC), nullable | When the owner deleted it. It's hidden everywhere at once, and gone for good after 10 minutes (`PurgeDeleted`, every 5 minutes); until then Undo brings it back |
+
+## note_share
+A private link to a note, `/n/<token>`: read-only, no login, for whoever has it (`store/share.go`). It shows the parts below and nothing else. It works 30 days, until the owner turns it off, deletes the note or leaves Premium.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `token` | text, key | The random part of the link |
+| `note_id` | integer → `note.id` (delete cascades) | |
+| `summary`, `actions`, `transcript` | integer 0/1 | What it shows (`store.Parts`; `summary` includes the decisions). One link for each choice of parts; asking again for the same gives the same link, with a new 30 days |
+| `created_at`, `expires_at` | text (UTC) | |
 
 ## note_usage
 How much audio each account's notes covered each day (UTC). Apart from `note`, so deleting a note doesn't give its hours back. `seconds` sets the month's limit (`store.NoteMonthSeconds`, 10 hours per account), `billed` the day's ceiling across all accounts (`MINIVOIP_NOTES_DAY_HOURS`, default 20), `voicemail` the voicemails' own budgets (1 hour a day, 5 a month). Counted only once a transcript comes back. Kept 62 days.
@@ -234,3 +251,6 @@ How much audio each account's notes covered each day (UTC). Apart from `note`, s
 | 19 | 2026-11-04 | `note.people` (who came to a meeting) |
 | 20 | 2026-11-04 | `note.missed_seconds` (what a recording didn't catch) |
 | 21 | 2026-11-04 | `note_usage.billed`, `note_usage.voicemail` |
+| 22 | 2026-12-19 | `note.title`, `note.caller`, `note.decisions`, `note.topics`, `note.rewritten`; `note.next_actions` holds `{text, due, done}` from now on (old lists of text still read) |
+| 23 | 2026-12-19 | `note.deleted_at`, `voicemail.deleted_at` (Undo) |
+| 24 | 2026-12-19 | `note_share` (private links) |

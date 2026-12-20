@@ -9,21 +9,55 @@ Clean, lean and modern, at the craft level of top product sites (Quo, Aircall, L
 itself: the landing page is look "Voice" (2026-10-25), and its hero says in one line and five icon steps how a call goes (2026-11-01). No themed metaphors (answering machines,
 key tags, lanterns) and no objects drawn as decoration: Ken rejected both.
 
-## Tokens
+## Colors
 
-- **Type:** Onest (served from `assets/fonts/`, loaded in `layouts/base.templ`, set as `--font-sans` in `assets/css/globals.css`).
-  Headings semibold with tight tracking: hero `text-6xl`/`4rem`, `tracking-[-0.035em]`; section titles
-  `2.75rem`, `tracking-[-0.03em]` (the landing page uses Funnel, larger: 88px hero, 60px sections). Body 15 to 18px, `leading-relaxed`, muted colour for supporting text.
-- **Colour:** the shadcn neutral tokens in `globals.css` (light and dark). Ink buttons (`primary`), ink pills on the
-  landing page.
-  Colour is reserved for meaning:
-  - the logo's bar colours (orange #f3840f to blue #143495) for the live call path and played voice waves only;
-  - orange #f46422 for the caller's chosen option;
-  - green for Answer and check marks, red for Decline, recording and hang up.
-- **Focus:** a 2px ink outline, 2px out, on everything the keyboard reaches (the owner app already did this).
-- **Shape:** cards 14 to 20px radius with a 1px hairline ring (`shadow-[0_0_0_1px_var(--border)]`), a soft
-  offset shadow only on the hero picture; buttons 10 to 12px radius (pills on the landing page). One elevation per element (ring + shadow, never border + shadow).
-- **Layout:** `max-w-6xl` content, `px-4` gutter. Lists use hairline rows (`border-t`), not grids of icon cards.
+Two sets of tokens in `assets/css/globals.css`, light and dark: the shadcn neutrals on `:root`, and `.lp` / `.dash`
+(landing page and dashboard) on top: ink #0c0c0d, muted #66666c, hairline #e7e7ea, soft #f4f4f5, white. The app's are in
+`app.css`, the call window's in `callscreen.css`, the same values.
+
+Ink buttons (`primary`). Colour is reserved for meaning:
+- the logo's bar colours (orange #f3840f to blue #143495) for the live call path and played voice waves only;
+- orange #f46422 for the caller's chosen option;
+- deep orange #c2410c for what's new or due on the dashboard: new messages, an action's date;
+- peach #fff4ec and #ffe4d6 behind one thing to notice (the next setup step, a word found by search);
+- green #16a34a for Answer, check marks and "your line is on"; amber #d97706 when it isn't; red for Decline, recording,
+  missed calls and hang up.
+
+Every text reaches 4.5:1 on what's behind it.
+
+## Typography
+
+Served from `assets/fonts/`, never from Google (`assets/css/fonts.css`).
+- **Funnel Display** for headings and **Funnel Sans** for the rest, on the landing page, the dashboard, the app and the
+  call window. Landing: 88px hero, 60px sections. Dashboard: 28px page title, 17px sections, 16px text, 14px details,
+  never under 13px except the phone's tabs.
+- **Onest** (`--font-sans`) on sign up, log in and admin: headings semibold, `tracking-[-0.03em]`.
+- **JetBrains Mono** only for code and links to copy.
+- Headings have tight tracking (-0.015 to -0.035em) and `text-wrap: balance`; body text stays under 70 characters a line;
+  times and counts use tabular figures.
+
+## Layout
+
+`max-w-6xl` content and a 16px gutter on the landing page, 1060px on the dashboard. Lists use hairline rows (`border-t`),
+not grids of icon cards. On a phone, columns stack and everything to tap is 44px tall.
+
+## Shapes
+
+Cards have a 14 to 20px radius with a 1px hairline ring (`shadow-[0_0_0_1px_var(--border)]`); a soft offset shadow only on
+the hero picture and on windows. Buttons are pills on the landing page, the dashboard and the app, 10 to 12px elsewhere. One
+elevation per element (ring + shadow, never border + shadow).
+
+## Components
+
+Copied shadcn-templ components in `components/` (button, input, badge, icon: Lucide, one stroke weight), reused before
+writing one. The project's own:
+- **Buttons:** one ink button a page for its main action, the others white with a hairline ring, the least important a
+  text link. Words name the action ("Copy link", not "OK").
+- **Focus:** a 2px ink outline, 2px out (`:focus-visible` in `globals.css`), inside the edge in menus and rows
+  (`.focus-inset`).
+- **Windows** (`sheet` in `pages/dashboard.templ`): a native dialog, centred on a computer, rising from the bottom on a phone.
+- **Copy** (`copyButton`), **links shown whole** (`shownValue`), **the owner's badge** (`dashBadge`), the stage
+  (`assets/css/stage.css`): see their sections below.
 
 ## Landing page (chosen 2026-10-25: look "Voice")
 
@@ -71,44 +105,57 @@ draw them dark grey-blue on a dark computer with the site set to light. Sign up 
 two choices side by side (`languageChoice`, as tall as the fields, an ink outline on the one chosen), Français first
 and already chosen. The same choice is on "Language of your notes", from the account menu.
 
-## Dashboard (redesigned 2026-11-01: proposition 2, "menu on the side")
+## Dashboard (redesigned 2026-12-19: "menu on the side", calmer)
 
-For owners with no tech skills: is my line on, what's my link, where do I put it. Ken picked proposition 2 of three
-(https://claude.ai/artifact/9hfo7Bd3dq6488ZtSBcJrF), held to Stripe, but in the site's own type: `.dash` shares
-`.lp`'s tokens in `globals.css` (ink, Funnel Sans, headings in Funnel Display); the page is light grey #f6f6f7 (dark
-#0b0b0c) with white cards (`card`: 16px radius, a 1px ring, `bg-card`).
+For owners with no tech skills: is my line on, what waits for me, what was said. Ken approved it as pictures beside
+the old screens (https://claude.ai/artifact/AJKDaKSgbQMdnrQ8LetSuG). It keeps the side menu and the site's own type:
+`.dash` shares `.lp`'s tokens in `globals.css` (ink, Funnel Sans, headings in Funnel Display); its screens are in
+`assets/css/dash.css` (`dh-`). The page is white (dark #0b0b0c); grey (`--side`, #f6f6f7, dark #141416) is for the menu
+and the few boxes. Rows divided by hairlines, not cards. Orange (`--due`) only means new or due.
 
-- **Frame** (`dashShell`): on a computer a white menu on the left (248px): the logo, Home, What callers hear, Messages
-  (orange count of new voicemails), Notes (a "Premium" tag on Basic), Business, the open one shaded; at its foot a "Phone app" card (it opens the window with the app's QR code; a Download button on a phone) and the account
-  button (letter, "Your account", email). Its menu (a native popover) holds the email, Change password, Language of your notes, the phone app, Log out, and
-  "minivoip admin" for staff only: minivoip's own admin is never a tab. On a phone a top bar (logo, account) and
-  the five tabs fixed at the bottom, like an app. A "Questions?" line closes each page.
-- **Home** (`Dashboard`): the title, then a peach band (#fff4ec) with the next setup step and its button, ticked from
-  real data (a menu of its own, a phone that gets notifications, a logo; gone when all are done); a card with the
-  business's badge, name and status (green dot: calls ring you; amber: away, or messages until the phone is set up)
-  over the call link with Copy link (ink) and Try it; then "Share your line" (website, emails, video meetings, each
-  row opening a window) beside "Latest calls". Between them, always there, a "What callers hear" card: three grey
-  tiles (Welcome, the choices, Voicemail greeting) saying whose voice callers hear, and one Change button.
+- **Frame** (`dashShell`): a grey menu on the left (248px): the logo, **four tabs** (Home, Calls with the orange count
+  of new messages, What callers hear, Business), the open one a white row with a hairline; at its foot "Get the phone
+  app" (the window with the app's QR code; a Download button on a phone) and the account (letter, business, email).
+  Its menu (a native popover) holds Change password, Language of your notes, the phone app, Log out, and "minivoip
+  admin" for staff only: minivoip's own admin is never a tab. On a phone a top bar and the four tabs fixed at the
+  bottom. A "Questions?" line closes each page. Pages are 1060px wide at most; the two pages of fields
+  (What callers hear, Business) keep their cards, 768px wide, so a line of words stays short. A field's edge is darker
+  than a hairline (`--input`, 3 to 1).
+- **One black button a page**, for what most people came to do; the rest are white pills with a hairline. Buttons are
+  40px, 44px on a phone (`.dh-btn`, `pill`, `.hr-pill`). Everything to tap on a phone is 44px.
+- **Home** (`Dashboard`): the business and the line's status (green: calls ring you; amber: away, or no phone yet);
+  a grey strip with the call link, Copy link and Try it; **For you today** (new messages, notes with things to do, the
+  one due first on top, then the next setup step; `HomeTab.today`); the latest four calls. Beside them, Share your line
+  (website, emails, video meetings, each opening a window) and What callers hear.
+- **Calls** (`pages/calls.templ`, `calls.js`): every call, message and meeting in one list by day, with search (names,
+  words said, dates; accents don't matter) and four chips: All, Messages, To do, Missed. A row is its title, one line of
+  what it was about, when and how long, and what's left to do. The whole row opens the note; a message plays right in
+  its row. "Notes on · 1.5 of 10 h" opens the switch, the hours and the language; on Basic, what Premium adds.
 - **Windows** (`sheet`, a native dialog): centred on a computer, rising from the bottom on a phone; Esc, Close or a
-  click outside close them. The website code lives only there, with "1. Copy this code, 2. Paste it" and where to
-  paste it on Wix, Squarespace, WordPress and Shopify.
-- **Business** (`Business`): one card of label and value rows for the logo, the name (changed here), the call link and the plan.
-- Buttons on Home are pills; the messages list keeps its white cards.
+  click outside close them. The website code lives only there, with where to paste it on Wix, Squarespace, WordPress
+  and Shopify.
+- **Deleting** asks nothing and offers Undo (`undoToast`, 12 seconds on screen, 10 minutes on the server).
 - **Links and code to copy show whole** (`shownValue`), the code to paste highlights the line name on peach
   (`--now`). **Copy** (`copyButton`) shows a check and "Copied"; screen readers hear it (`copyStatus`).
-- **On a phone** every button, tab and menu item is 44px tall (`tap`). **Keyboard focus, every page:** a 2px outline
-  in the ink colour, 2px out (`:focus-visible` in `globals.css`), inside the menus (`.focus-inset`).
+- **Keyboard focus, every page:** a 2px outline in the ink colour, 2px out (`:focus-visible` in `globals.css`), inside
+  the menus (`.focus-inset`).
 
-## Notes (2026-11-04)
+## A note (2026-12-19)
 
-`pages/notes.templ`, `/dashboard/notes`, dashboard only and for owners who aren't technical. **The tab:** one card with the
-"Take notes" switch (ink when on; it saves itself, `notes.js`), the month's hours over a thin ink bar, and the language
-with a Change link. Below it, hairline rows, newest first: an icon for the kind, Call / Meeting room / Voicemail, the
-date, and two lines at most of the summary or of how the note is doing, always in plain words ("Being written", "Notes
-aren't set up yet"). **One note,** in the account's language, on one page, in two sections: Highlights with Next actions, then "Full transcript" (who and when on the left,
-the words on the right; on a phone one above the other), each its own white card, then Hear the message and Delete. The
-summary carries `lang`, so screen readers read French as French. A page with a note being written looks again every 15
-seconds. **On Basic** the tab is one card with the Premium tag. A voicemail in Messages has "Read the note".
+`pages/notes.templ`, `note.js`, `/dashboard/notes/{id}`. After an hour-long call the owner wants what was decided and
+what to do, not 993 lines. The title says who and what ("Nouveau site web avec Marc, Studio Boréal"), never "Call".
+
+- **Summary tab:** two sentences in 18px, What was decided (a label and a line each), What you talked about (each topic
+  jumps to where it was said). Beside it (on a phone right under the summary), in the page's one grey box, **Next actions** to tick, the dated ones first,
+  six and then "Show n more". A tick saves itself; one that couldn't be saved goes back and says so.
+- **Transcript tab:** a search that stays in sight, with next and previous, then the topics as parts that open, what one person said in a row kept together, real
+  names when the caller said theirs. An hour-long call is 2 phone screens of summary and 11 of transcript with its first part open, against 96 on one page before.
+- **Share** (the black button): first what to include (the transcript only if ticked), then by email, a private link
+  (30 days, can be turned off), a PDF, or the text to paste. Never a Markdown file.
+- **The clean page** (`NotePaper`, `layouts.Paper`, `.np`): what a PDF or a private link shows: the business's logo and
+  name, then the note, always light, whole in the note's language. Figures never break ("1 200 $", `together`).
+- The dashboard's own words stay in English; the note's words carry `lang`. A page with a note being written looks again
+  every 15 seconds. Older notes keep their summary, with "Write it again".
 
 ## What callers hear (2026-11-02)
 
@@ -159,12 +206,18 @@ voice in the middle, B answers first, C like a text conversation).
 - **Microphone blocked:** a red-tinted note under the choices says how to allow it, with Try again.
 - **Video, screen and whiteboard (2026-10-25):** on the line, five round buttons: Mute, Camera, Screen (computers
   only), Whiteboard, Hang up. While a camera, a screen or the whiteboard is on, the stage (below) takes the place of
-  the voice wave, the owner's name and the timer move to a small header, and on a computer the window grows to
-  almost the whole screen.
+  the voice wave, the owner's name and the timer move to a small header, and the call takes the whole window, on a
+  computer too.
+- **The picture has the whole window (2026-12-19, after the first one-hour call: "a screen inside a screen, too small"):**
+  a shared screen or a camera goes edge to edge on black (`data-fill`); the name, the buttons and the small pictures
+  float over it in dark glass and fade out after 3 seconds without the mouse (`.is-idle`); moving it, a tap or a key
+  brings them back, and that tap never presses a button. Only the recording's red dot never goes. The whiteboard keeps
+  its room and its buttons. A sixth button, Full screen, hides the browser's own bars too (not on an iPhone, which can't).
 - **Notes on (2026-11-04):** a quiet line with the recording's red dot (`noticeLine`, `.cw-notice`) on every step from
   the start to the call and the message, in the account's language; the words are in `lines.Notice`. Never said out loud (Ken's choice, 2026-11-05).
   Before the tone the shorter message version is said. A menu that only plays messages records nothing and says nothing.
-- **Keys:** the number keys pick a choice (not with Ctrl, Alt or Cmd); Escape hangs up.
+- **Keys:** the number keys pick a choice (not with Ctrl, Alt or Cmd); Escape hangs up, except while a picture or the whiteboard is on
+  (it leaves full screen then, never the call).
 
 ## Call button on a business's website (chosen 2026-10-27)
 
@@ -249,7 +302,7 @@ whiteboard fills the stage (the newest one), with the others small and, under it
 (Ken, 2026-10-27: empty tiles were noise); a click on a
 small screen or the whiteboard makes it fill the stage. My own screen shows small as "Your screen" with a red
 "Stop sharing" on it, never big unless I click it (a full-size copy of my screen repeats itself); Ken asked for this
-after his first test, 2026-10-26. The whiteboard is white paper with a faint dot grid (16:10, it
+after his first test, 2026-10-26. It never waits for "Show their video", which is for the caller's pictures. The whiteboard is white paper with a faint dot grid (16:10, it
 fits the space like a slide) on a light grey board, five pens (ink, orange, blue, green, red), Undo, Clear and a
 close button. Opening or closing it does so for everyone. The whiteboard stays open on my side while I show my screen.
 

@@ -81,15 +81,6 @@ func (s *Server) uploadVoicemail(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-func (s *Server) voicemailPage(w http.ResponseWriter, r *http.Request, u store.User) {
-	list, err := s.Store.Voicemails(u.AccountID)
-	if err != nil {
-		serverError(w, r, err)
-		return
-	}
-	render(w, r, pages.VoicemailPage(u.Email, list, s.onPremium(u)))
-}
-
 // voicemailFragment is the phone app's voicemail list alone, to refresh it.
 func (s *Server) voicemailFragment(w http.ResponseWriter, r *http.Request, u store.User) {
 	list, err := s.Store.Voicemails(u.AccountID)
@@ -140,5 +131,19 @@ func (s *Server) voicemailDelete(w http.ResponseWriter, r *http.Request, u store
 		serverError(w, r, err)
 		return
 	}
-	http.Redirect(w, r, safeNext(r.FormValue("back")), http.StatusSeeOther)
+	back := safeNext(r.FormValue("back"))
+	if err == nil && back == "/dashboard/calls" {
+		back = deletedURL("message", pathID(r)) // with Undo
+	}
+	http.Redirect(w, r, back, http.StatusSeeOther)
+}
+
+// voicemailRestore is Undo. Too late, or pressed twice, it just shows the calls.
+func (s *Server) voicemailRestore(w http.ResponseWriter, r *http.Request, u store.User) {
+	err := s.Store.RestoreVoicemail(u.AccountID, pathID(r))
+	if err != nil && !errors.Is(err, store.ErrNotFound) {
+		serverError(w, r, err)
+		return
+	}
+	http.Redirect(w, r, "/dashboard/calls", http.StatusSeeOther)
 }

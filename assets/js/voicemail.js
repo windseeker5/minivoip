@@ -6,6 +6,12 @@ document.addEventListener("play", function (e) {
   var badge = item.querySelector("[data-new]");
   if (!badge) return;
   fetch("/voicemail/" + item.dataset.voicemail + "/listened", { method: "POST" }).then(function (r) {
-    if (r.ok) badge.remove();
+    if (!r.ok) return;
+    badge.remove();
+    // The dashboard's menu and the Messages chip count the new ones.
+    document.querySelectorAll('[data-tab-count], [data-chip="messages"] b').forEach(function (c) {
+      var n = parseInt(c.textContent, 10) - 1;
+      if (n > 0) c.firstChild.textContent = n; else c.remove();
+    });
   });
 }, true);

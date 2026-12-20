@@ -237,9 +237,17 @@ for the summary, and hours are counted only then.
   this honest too: a page that loaded before notes were on says it told nobody, and then nothing is recorded or written down.
   There's no way to refuse but hanging up, or turning off "Take notes" as the owner. Not legal advice: the rules where
   the business operates apply.
-- **The Notes tab** (`web/notes.go`, `pages/notes.templ`) speaks the account's language (`say`), and a note has two sections: the highlights with the next actions, then the full transcript, as spoken. It is for the account's logged-in owner on Premium, checked on the
-  server: someone else's note answers 404, and so does any note on Basic, whose tab shows only the Premium tag and how
-  many notes are saved. Delete works on any plan. The "Take notes" switch is per account.
+- **What Claude writes** (`store.Written`, 2026-12-19): a title, the caller's name if they said it, two or three sentences,
+  what was decided, the topics with their times, the next actions with their dates ("next Friday at 10" becomes a date,
+  from the call's own). Older notes keep their summary; "Write it again" pays for a new one from the saved transcript.
+- **Where the owner reads them:** the Calls tab (`/dashboard/calls`, `web/notes.go`, `pages/calls.go`) has every call,
+  message and meeting with its note, searched on the server. A note's page (`/dashboard/notes/{id}`) is for the
+  account's logged-in owner on Premium, checked on the server: someone else's note answers 404, and so does any note on
+  Basic. Delete and Undo work on any plan. The "Take notes" switch is per account.
+- **Sharing a note** (`store/share.go`): the owner ticks the parts, then sends an email from their own mail program, a PDF
+  from their own browser's print window, or a private link `/n/<token>`. The server sends nothing itself. A link is
+  22 random characters, read-only, shows only the ticked parts, stops after 30 days, when turned off, when the note is
+  deleted or when the account leaves Premium. Its page isn't cached or indexed, and doesn't pass its address on.
 - **What people say is untrusted.** Claude gets no tools and only the one transcript, as JSON between tags (JSON writes
   `<` as `\u003c`, so a caller's words can't close the tag); its instructions say it's data, and its answer must fit a
   schema. The worst a caller can do is spoil the note of their own call. Transcripts never go in the logs, and the
@@ -370,7 +378,8 @@ Exact columns: [data-dictionary.md](data-dictionary.md). Built so far: `account`
 | `call_log` | Time, line, answered/missed/voicemail, length |
 | `promo_code` | Code, plan it gives (Basic or Premium), valid from/to, max uses, times used, revoked yes/no. A valid code makes a line free forever. Created and revoked by Ken on an admin page, where he also switches any account between Basic and Premium (`account.plan`). |
 | `session` | A login (cookie token, expiry) |
-| `note` | Premium's record of a call, room or voicemail: transcript, summary, next actions, how far along it is |
+| `note` | Premium's record of a call, room or voicemail: transcript, title, summary, decisions, topics, next actions, how far along it is |
+| `note_share` | A private link to a note: which parts it shows, until when |
 | `note_usage` | How much audio each account's notes covered each day, for the limits |
 | *later:* `sip_login` | Username and password for a desk phone or SIP app (step 2) |
 | *later:* `phone_number` | A real number from the SIP provider, pointing to a line (step 3) |
@@ -433,7 +442,7 @@ is only for trying changes.
   script says how to restore.
 - **`task dev` beside it:** app on 8091 (still opened at http://localhost:7331), its own data in `data-dev/` (a copy
   made by `scripts/dev-data.sh`; the tests read it too), the Android download and Firebase files read from `data/`,
-  and its own relay on this machine only (`MINIVOIP_TURN_HOST=127.0.0.1`, `MINIVOIP_RELAY_PORT=3479`,
+  and its own relay on this machine only (`MINIVOIP_TURN_HOST=127.0.0.1`, a made-up `MINIVOIP_PUBLIC_IP` because the relay refuses 127.0.0.1, `MINIVOIP_RELAY_PORT=3479`,
   `MINIVOIP_RELAY_PORTS=49210-49250`), so it never takes the real one's ports. Real phones only reach the container.
 
 ## Firewall / ports (home server, once deployed)

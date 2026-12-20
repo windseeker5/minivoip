@@ -69,13 +69,7 @@ const (
 	noteUsageDays = 62
 )
 
-// What a summary can hold, whatever the service sends back.
-const (
-	maxNoteSummary = 20000
-	maxNoteActions = 30
-	maxNoteAction  = 1000
-	maxNotePeople  = 30
-)
+const maxNotePeople = 30
 
 var (
 	ErrNotPremium = errors.New("notes are for Premium accounts")
@@ -96,21 +90,21 @@ type NoteLine struct {
 }
 
 type Note struct {
-	ID          int64
-	AccountID   int64
-	LineID      int64
-	Kind        NoteKind
-	Status      NoteStatus
-	Reason      string
-	Language    Language // what the summary is written in
-	Audio       string   // file under the data folder; "" once transcribed
-	AudioType   string
-	Seconds     int64 // the recording's length: first as told, then as measured
-	Missed      int64 // seconds its browser reckons it didn't catch
-	Transcript  []NoteLine
-	Summary     string
-	NextActions []string
+	ID         int64
+	AccountID  int64
+	LineID     int64
+	Kind       NoteKind
+	Status     NoteStatus
+	Reason     string
+	Language   Language // what the summary is written in
+	Audio      string   // file under the data folder; "" once transcribed
+	AudioType  string
+	Seconds    int64 // the recording's length: first as told, then as measured
+	Missed     int64 // seconds its browser reckons it didn't catch
+	Transcript []NoteLine
+	Written
 	Tries       int
+	Rewritten   bool     // written again once already (RewriteNote)
 	People      []string // a meeting's guests, as they named themselves
 	CallID      string   // the call or meeting it records
 	VoicemailID int64    // a voicemail's message; 0 if none or gone
@@ -119,37 +113,26 @@ type Note struct {
 }
 
 const noteColumns = `id, account_id, line_id, kind, status, reason, language, audio, audio_type, seconds,
-	transcript, summary, next_actions, tries, people, call_id, COALESCE(voicemail_id, 0), missed_seconds, created_at, COALESCE(done_at, '')`
+	transcript, title, caller, summary, decisions, topics, next_actions, tries, people, call_id, COALESCE(voicemail_id, 0), missed_seconds, rewritten, created_at, COALESCE(done_at, '')`
 
 // noteListColumns leaves the transcripts out: a list doesn't show them, and a
 // year of meetings is a lot of words.
 var noteListColumns = strings.Replace(noteColumns, "transcript,", "'',", 1)
 
-// MaxNotesListed is how many notes the Notes tab lists.
+// MaxNotesListed is how many calls and notes the Calls tab lists.
 const MaxNotesListed = 500
 
 func scanNote(row interface{ Scan(...any) error }) (Note, error) {
 	var n Note
-	var transcript, actions, people string
+	var transcript, decisions, topics, actions, people string
 	err := row.Scan(&n.ID, &n.AccountID, &n.LineID, &n.Kind, &n.Status, &n.Reason, &n.Language, &n.Audio, &n.AudioType, &n.Seconds,
-		&transcript, &n.Summary, &actions, &n.Tries, &people, &n.CallID, &n.VoicemailID, &n.Missed, &n.CreatedAt, &n.DoneAt)
+		&transcript, &n.Title, &n.Caller, &n.Summary, &decisions, &topics, &actions, &n.Tries, &people, &n.CallID, &n.VoicemailID, &n.Missed, &n.Rewritten, &n.CreatedAt, &n.DoneAt)
 	if err != nil {
 		return Note{}, err
 	}
-	if transcript != "" {
-		if err := json.Unmarshal([]byte(transcript), &n.Transcript); err != nil {
-			return Note{}, err
-		}
-	}
-	if actions != "" {
-		if err := json.Unmarshal([]byte(actions), &n.NextActions); err != nil {
-			return Note{}, err
-		}
-	}
-	if people != "" {
-		if err := json.Unmarshal([]byte(people), &n.People); err != nil {
-			return Note{}, err
-		}
+	if err := errors.Join(fromJSON(transcript, &n.Transcript), fromJSON(decisions, &n.Decisions), fromJSON(topics, &n.Topics),
+		fromJSON(actions, &n.Actions), fromJSON(people, &n.People)); err != nil {
+		return Note{}, err
 	}
 	return n, nil
 }
@@ -570,28 +553,6 @@ func (s *Store) SaveTranscript(n Note, lines []NoteLine, seconds, billed int64) 
 	return nil
 }
 
-// FinishNote keeps the summary and next actions, cut to what a page can hold.
-func (s *Store) FinishNote(id int64, summary string, actions []string) error {
-	if r := []rune(summary); len(r) > maxNoteSummary {
-		summary = string(r[:maxNoteSummary])
-	}
-	if len(actions) > maxNoteActions {
-		actions = actions[:maxNoteActions]
-	}
-	for i, a := range actions {
-		if r := []rune(a); len(r) > maxNoteAction {
-			actions[i] = string(r[:maxNoteAction])
-		}
-	}
-	b, err := json.Marshal(actions)
-	if err != nil {
-		return err
-	}
-	_, err = s.db.Exec("UPDATE note SET status = 'done', reason = '', summary = ?, next_actions = ?, done_at = datetime('now') WHERE id = ? AND status = 'working'",
-		summary, string(b), id)
-	return err
-}
-
 // RetryNote puts a note back to wait for its next try.
 func (s *Store) RetryNote(id int64, afterSeconds int) error {
 	_, err := s.db.Exec("UPDATE note SET status = 'waiting', next_try = datetime('now', ?) WHERE id = ? AND status = 'working'",
@@ -601,9 +562,11 @@ func (s *Store) RetryNote(id int64, afterSeconds int) error {
 
 // EndNote closes a note that won't be finished (status skipped or failed), says
 // why, and deletes the recording of a call or a room. A transcript it already
-// has stays.
+// has stays. A note being written again (RewriteNote) keeps its old words, and is
+// simply done.
 func (s *Store) EndNote(n Note, status NoteStatus, reason string) error {
-	if _, err := s.db.Exec("UPDATE note SET status = ?, reason = ?, audio = '', done_at = datetime('now') WHERE id = ? AND status = 'working'",
+	if _, err := s.db.Exec(`UPDATE note SET status = CASE WHEN summary <> '' THEN 'done' ELSE ? END, reason = CASE WHEN summary <> '' THEN '' ELSE ? END,
+			audio = '', done_at = datetime('now') WHERE id = ? AND status = 'working'`,
 		status, reason, n.ID); err != nil {
 		return err
 	}
@@ -633,8 +596,14 @@ func (s *Store) SetTakeNotes(accountID int64, on bool) error {
 }
 
 // Notes lists an account's notes, newest first, without their transcripts.
-func (s *Store) Notes(accountID int64) ([]Note, error) {
-	rows, err := s.db.Query("SELECT "+noteListColumns+" FROM note WHERE account_id = ? ORDER BY created_at DESC, id DESC LIMIT ?", accountID, MaxNotesListed)
+func (s *Store) Notes(accountID int64) ([]Note, error) { return s.notes(accountID, false) }
+
+func (s *Store) notes(accountID int64, withWords bool) ([]Note, error) {
+	columns := noteListColumns
+	if withWords {
+		columns = noteColumns
+	}
+	rows, err := s.db.Query("SELECT "+columns+" FROM note WHERE account_id = ? AND deleted_at IS NULL ORDER BY created_at DESC, id DESC LIMIT ?", accountID, MaxNotesListed)
 	if err != nil {
 		return nil, err
 	}
@@ -652,24 +621,44 @@ func (s *Store) Notes(accountID int64) ([]Note, error) {
 
 // NoteByID returns one of the account's notes, or ErrNotFound.
 func (s *Store) NoteByID(accountID, id int64) (Note, error) {
-	n, err := scanNote(s.db.QueryRow("SELECT "+noteColumns+" FROM note WHERE id = ? AND account_id = ?", id, accountID))
-	if errors.Is(err, sql.ErrNoRows) {
-		return Note{}, ErrNotFound
-	}
-	return n, err
+	n, err := scanNote(s.db.QueryRow("SELECT "+noteColumns+" FROM note WHERE id = ? AND account_id = ? AND deleted_at IS NULL", id, accountID))
+	return n, notFound(err)
 }
 
-// DeleteNote removes one of the account's notes. Its hours stay counted.
-func (s *Store) DeleteNote(accountID, id int64) error {
+// DeleteNote takes one of the account's notes away, and its private links with it.
+// For undoFor it can come back (RestoreNote); then it's gone for good (purgeDeleted).
+// A note still being made goes at once, with its recording: undo is false. One being
+// written again stops there and keeps its old words. Its hours stay counted.
+func (s *Store) DeleteNote(accountID, id int64) (undo bool, err error) {
 	n, err := s.NoteByID(accountID, id)
 	if err != nil {
-		return err
+		return false, err
 	}
-	if _, err := s.db.Exec("DELETE FROM note WHERE id = ?", id); err != nil {
-		return err
+	if n.Busy() && n.Summary == "" {
+		if _, err := s.db.Exec("DELETE FROM note WHERE id = ?", id); err != nil {
+			return false, err
+		}
+		s.dropNoteAudio(n.Kind, n.Audio)
+		return false, nil
 	}
-	s.dropNoteAudio(n.Kind, n.Audio)
-	return nil
+	if err := s.StopShares(accountID, id); err != nil {
+		return false, err
+	}
+	_, err = s.db.Exec("UPDATE note SET "+deletedNote+" WHERE id = ?", id)
+	return err == nil, err
+}
+
+// deletedNote hides a note until PurgeDeleted; one being written again is simply done.
+const deletedNote = "deleted_at = datetime('now'), status = CASE WHEN status IN ('waiting', 'working') THEN 'done' ELSE status END"
+
+// Busy says a note is still being written.
+func (n Note) Busy() bool { return n.Status == NoteWaiting || n.Status == NoteWorking }
+
+// RestoreNote is Undo after DeleteNote.
+func (s *Store) RestoreNote(accountID, id int64) error {
+	res, err := s.db.Exec(`UPDATE note SET deleted_at = NULL WHERE id = ? AND account_id = ? AND deleted_at IS NOT NULL
+		AND (voicemail_id IS NULL OR EXISTS (SELECT 1 FROM voicemail v WHERE v.id = voicemail_id AND v.deleted_at IS NULL))`, id, accountID)
+	return oneRow(res, err)
 }
 
 const chargeNotesSQL = `INSERT INTO note_usage (account_id, day, seconds, billed, voicemail) VALUES (?, date('now'), ?, ?, ?)

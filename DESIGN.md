@@ -85,20 +85,21 @@ Stripe), used once, and **Swiss**'s line of code to paste (held to Vercel). Buil
   loud); no wave before Call us (there is no sound before the visitor taps) or after the screen and the notes; Call us is the orange
   #f46422 circle, Premium an orange outline tag with darker orange words (#c2410c, 5:1 on white). On a phone the steps stack down the wave, right under the
   headline.
-- **Answer on your computer or your phone (`callLoop`, 2026-12-23):** a 32px-radius band with the gradient field.
-  Left, ink words on the orange end: the heading, one line, then the call's five steps (2 to 5 tagged Premium, white
-  on ink so they read anywhere on the field); the step being played is a white circle, the ones before it filled ink.
-  Right, the owner's computer (a browser window on `/app`, then `/dashboard/calls`, `/dashboard/notes`) and an Android
-  phone (one punch-hole camera: only Android rings full screen), playing one call in six shots, about 20 s: both ring
-  and the cursor and a finger go to Answer; video; the computer shares a screen (the phone steps back, grey: phones
-  can't share); both draw on the whiteboard (the lines draw themselves); hang up, "Writing your notes…"; the note, the
-  phone slides away, the camera moves to Next actions, three boxes tick and it holds about 2.5 s. From 1280 px the
-  window stands out of the band's top; below that the devices come after the words and only the step being played
-  shows, under a bar of the loop (the others stay for screen readers). It is set on shot 1 just before it is seen,
-  plays only on screen, picks up where it was within 30 s, and has a Pause button (44px ink outline pill); with less
-  motion it rests on the note, every step shown. The screens are real app pages with a made-up caller (Marc, Joe's
-  B&B), pictures in `assets/landing/` made by `node scripts/landing-loop/render.mjs`; checked by
-  `node tests/e2e/landing.mjs`.
+- **Answer on your computer or your phone (`callLoop`, 2026-12-23):** a 32px-radius band with the gradient field, about
+  610px tall on a computer (Ken: the first one was too tall). Left, ink words on the orange end: the heading (44px), one
+  line, then the call's five steps, always all shown (2 to 5 tagged Premium, white on ink); the step being played is a
+  white circle, the ones before it filled ink, lit at the same pace as the screens. Right, the owner's computer (a
+  browser window on `/app`, then `/dashboard/calls`, `/dashboard/notes`) and an Android phone drawn as phones are made
+  today (corners about 13% of its width, a thin black bezel, a punch-hole camera, a side button; only Android rings full
+  screen). A fast slideshow of one call, about 12 s: both ring and the cursor and a finger go to Answer; video, with
+  real (made-up) faces; the computer shares a screen (the phone steps back, grey: phones can't share); both draw on the
+  whiteboard (the lines draw themselves); hang up, "Writing your notes…"; the note, the phone slides away, the camera
+  moves to Next actions and three boxes tick. The call screens are in the app's current look (a big stage, "You" small,
+  square buttons with their words). Below 1280 px the devices come between the words and the steps. It is set on shot 1
+  just before it is seen, plays only on screen, picks up where it was within 30 s, and has a Pause button; with less
+  motion it rests on the note. Pictures in `assets/landing/` made by `node scripts/landing-loop/render.mjs` from
+  `scripts/landing-loop/screens.html` (faces: `src/marc.jpg`, `src/joe.jpg`, made-up people made with fal.ai); checked
+  by `node tests/e2e/landing.mjs`.
 - **Sections:** centred heads (`sectionHead`) for the call grows, plans and questions; plans as one white card
   and one grey card (prices "planned"); the maker's quote large; three steps beside the code to paste
   (`.lp-code`, `your-business` highlighted) and a picture of the orange Call us button it makes.

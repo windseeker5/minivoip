@@ -106,7 +106,7 @@ for (const phone of [false, true]) {
     const s = await state(page);
     seen.push(s.shot);
     check(s.shot === String(n) && s.now === lights[n] && s.lit.slice(0, lights[n] - 1).every((x) => x === "done"), `${where}: shot ${n} plays and lights step ${lights[n]} (${s.lit.join(" ")})`);
-    await page.waitForTimeout(n === 6 ? 4300 : n === 5 ? 700 : 1500);
+    await page.waitForTimeout(n === 6 ? 2400 : n === 5 ? 500 : 1100);
     if (n === 3) {
       const dim = await page.evaluate(() => getComputedStyle(document.querySelector(".lp-ph")).filter);
       check(dim === "grayscale(0.85) brightness(0.8)", `${where}: during the screen share the phone steps back (${dim})`);
@@ -123,6 +123,10 @@ for (const phone of [false, true]) {
   }
   await page.waitForFunction(() => document.querySelector("[data-call-loop]").dataset.shot === "1", null, { timeout: 4000 }).catch(() => {});
   check((await state(page)).shot === "1", `${where}: then the loop starts again from shot 1`);
+  const all = await page.evaluate(() => [...document.querySelectorAll("[data-loop-steps] li")].filter((li) => li.getBoundingClientRect().width > 50).length);
+  check(all === 5, `${where}: all five steps show while it plays (${all})`);
+  const band$ = await page.evaluate(() => Math.round(document.querySelector(".lp-spectrum").getBoundingClientRect().height));
+  check(phone || band$ <= 620, `${where}: the band is ${band$}px tall${phone ? "" : " (620 at most)"}`);
 
   // Pause stops it where it is; Play goes on.
   await band(page).scrollIntoViewIfNeeded();

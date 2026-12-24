@@ -592,31 +592,32 @@ body:has(> .dash),
     }
   }
 
-  /* The call loop (callLoop): the band's steps, then the owner's computer and
-     phone. landing.js sets data-shot (1 to 6, 0 between two loops) and
-     data-play; without data-play everything rests on shot 6, the notes. */
+  /* The call loop (callLoop): the band's five steps, lit one by one with the
+     owner's computer and phone, a fast slideshow of one call (landing.js sets
+     data-shot 1 to 6, 0 between two loops, and data-play). Without data-play it
+     rests on shot 6, the notes, every step lit. */
   .lp-loop-steps {
     display: grid;
     gap: 2px;
-    margin-top: 28px;
+    margin-top: 22px;
   }
   .lp-loop-steps li {
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 7px 0;
+    gap: 12px;
+    padding: 5px 0;
     color: rgb(12 12 13 / 0.8);
-    font-size: 19px;
+    font-size: 17px;
     font-weight: 600;
     line-height: 1.25;
-    transition: color 0.4s ease;
+    transition: color 0.25s ease;
   }
   /* Premium: white on ink, readable wherever the colour field is behind it. */
   .lp-loop-steps em {
     display: inline-block;
-    margin-left: 10px;
-    vertical-align: 0.15em;
-    padding: 3px 9px;
+    margin-left: 8px;
+    vertical-align: 0.12em;
+    padding: 2px 8px;
     border-radius: 999px;
     background: #0c0c0d;
     color: #ffffff;
@@ -629,12 +630,12 @@ body:has(> .dash),
     display: grid;
     flex: none;
     place-items: center;
-    width: 32px;
-    height: 32px;
+    width: 28px;
+    height: 28px;
     border-radius: 999px;
     box-shadow: inset 0 0 0 2px rgb(12 12 13 / 0.45);
-    font-size: 14px;
-    transition: background-color 0.4s ease, box-shadow 0.4s ease, color 0.4s ease;
+    font-size: 13px;
+    transition: background-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
   }
   .lp-loop-steps li.is-done {
     color: rgb(12 12 13 / 0.88);
@@ -649,63 +650,20 @@ body:has(> .dash),
   }
   .lp-loop-steps li.is-now .lp-loop-n {
     background: #ffffff;
-    box-shadow: 0 0 0 6px rgb(255 255 255 / 0.35);
+    box-shadow: 0 0 0 5px rgb(255 255 255 / 0.35);
     color: #0c0c0d;
-  }
-  /* Below 1280 the devices come after the words, and only the step being
-     played shows, under a bar of the loop; the other steps stay readable to
-     screen readers. With less motion nothing plays: every step shows. */
-  .lp-loop-bar {
-    display: none;
-  }
-  @media (max-width: 1279px) {
-    .lp-loop-bar {
-      display: block;
-      height: 4px;
-      overflow: hidden;
-      border-radius: 2px;
-      background: rgb(12 12 13 / 0.18);
-    }
-    .lp-loop-bar > i {
-      display: block;
-      width: 100%;
-      height: 100%;
-      background: #0c0c0d;
-    }
-    .lp-loop-steps {
-      margin-top: 14px;
-    }
-    .lp-loop-steps li {
-      font-size: 19px;
-      font-weight: 700;
-    }
-  }
-  @media (max-width: 1279px) and (prefers-reduced-motion: no-preference) {
-    .lp-loop-steps li:not(.is-now) {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-  }
-  @media (max-width: 1279px) and (prefers-reduced-motion: reduce) {
-    .lp-loop-bar {
-      display: none;
-    }
   }
   .lp-loop-pause {
     display: inline-flex;
     align-items: center;
     gap: 8px;
     min-height: 44px;
-    margin-top: 18px;
+    margin-top: 16px;
     padding: 0 16px 0 12px;
     border-radius: 999px;
     box-shadow: inset 0 0 0 1.5px rgb(12 12 13 / 0.55);
     color: #0c0c0d;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
     transition: background-color 0.2s ease;
   }
@@ -720,8 +678,8 @@ body:has(> .dash),
     outline-offset: 3px;
   }
   .lp-loop-pause svg {
-    width: 18px;
-    height: 18px;
+    width: 16px;
+    height: 16px;
     fill: none;
     stroke: currentColor;
     stroke-width: 2.4;
@@ -741,29 +699,18 @@ body:has(> .dash),
     position: relative;
     container-type: inline-size;
     width: 100%;
-    max-width: 760px;
+    max-width: 720px;
     margin-inline: auto;
-    aspect-ratio: 100 / 74;
-  }
-  /* On a wide screen it takes the band's right padding too, and the window
-     stands out of the band's top. */
-  @media (min-width: 1280px) {
-    .lp-loop {
-      align-self: start;
-      width: calc(100% + 40px);
-      max-width: none;
-      margin: -72px -40px -80px 0;
-      aspect-ratio: 100 / 99;
-    }
+    aspect-ratio: 100 / 64;
   }
   /* The computer: a browser window on the owner's app. */
   .lp-pc {
     position: absolute;
     top: 0;
     left: 0;
-    width: 86%;
+    width: 84%;
     overflow: hidden;
-    border-radius: 1.6cqw;
+    border-radius: 1.4cqw;
     background: #ffffff;
     box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 30px 60px -28px rgb(96 16 40 / 0.45);
   }
@@ -771,14 +718,14 @@ body:has(> .dash),
     display: flex;
     align-items: center;
     gap: 0.75cqw;
-    height: 4.4cqw;
-    padding: 0 1.6cqw;
+    height: 4cqw;
+    padding: 0 1.5cqw;
     border-bottom: 1px solid #e7e7ea;
     background: #f4f4f5;
   }
   .lp-pc-bar > i {
-    width: 1cqw;
-    height: 1cqw;
+    width: 0.95cqw;
+    height: 0.95cqw;
     border-radius: 999px;
     background: #d4d4d8;
   }
@@ -786,14 +733,14 @@ body:has(> .dash),
     display: grid;
     place-items: center;
     width: 46%;
-    height: 2.8cqw;
+    height: 2.6cqw;
     margin: 0 auto;
     translate: -2cqw 0;
     border-radius: 2cqw;
     background: #ffffff;
     box-shadow: 0 0 0 1px #e7e7ea;
     color: #66666c;
-    font-size: 1.35cqw;
+    font-size: 1.3cqw;
     font-weight: 500;
   }
   .lp-url > b {
@@ -811,37 +758,49 @@ body:has(> .dash),
     aspect-ratio: 1280 / 800;
     overflow: hidden;
   }
-  /* The phone: an Android phone (thin dark bezel, one punch-hole camera),
-     since only Android rings full screen. */
+  /* The phone: an Android phone as it is made today (corners about 13% of its
+     width, a thin black bezel, one punch-hole camera, a side button), since
+     only Android rings full screen. */
   .lp-ph {
     position: absolute;
     right: 0;
     bottom: 0;
-    width: 25.5%;
-    aspect-ratio: 414 / 868;
-    padding: 1.2cqw;
-    border-radius: 7.4cqw;
-    background: linear-gradient(145deg, #3a3b3f, #121214 40%, #2a2b2f);
-    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4), 0 40px 80px -30px rgb(0 0 0 / 0.55);
-    transition: filter 0.5s ease;
+    width: 24%;
+    aspect-ratio: 9 / 19.5;
+    padding: 0.55cqw;
+    border-radius: 3.2cqw;
+    background: #0d0d0f;
+    box-shadow: inset 0 0 0 0.16cqw #3b3b40, 0 30px 60px -26px rgb(40 8 24 / 0.6);
+    transition: filter 0.3s ease;
   }
   .lp-ph::before {
     content: "";
     position: absolute;
-    top: 2.5cqw;
+    top: 1.5cqw;
     left: 50%;
     z-index: 2;
-    width: 1.9cqw;
-    height: 1.9cqw;
-    margin-left: -0.95cqw;
+    width: 1.25cqw;
+    height: 1.25cqw;
+    margin-left: -0.625cqw;
     border-radius: 999px;
     background: #000000;
+    box-shadow: 0 0 0 0.15cqw #1a1a1d;
+  }
+  .lp-ph::after {
+    content: "";
+    position: absolute;
+    top: 22%;
+    right: -0.32cqw;
+    width: 0.32cqw;
+    height: 7%;
+    border-radius: 0 0.3cqw 0.3cqw 0;
+    background: #2a2a2e;
   }
   .lp-ph-screen {
     position: relative;
     height: 100%;
     overflow: hidden;
-    border-radius: 6.2cqw;
+    border-radius: 2.7cqw;
     background: #ffffff;
   }
   /* One layer per shot; the one being played shows. */
@@ -850,7 +809,7 @@ body:has(> .dash),
     position: absolute;
     inset: 0;
     opacity: 0;
-    transition: opacity 0.45s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition: opacity 0.28s ease, transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
   .lp-s > img,
   .lp-p > img {
@@ -887,17 +846,17 @@ body:has(> .dash),
     stroke: #1d4ed8;
   }
   .lp-board-pc {
-    top: 16%;
-    left: 15%;
-    width: 70%;
-    height: 54%;
+    top: 12.5%;
+    left: 16.09%;
+    width: 67.81%;
+    height: 55%;
     stroke-width: 4.5;
   }
   .lp-board-ph {
-    top: 21.09%;
-    left: 5.64%;
-    width: 88.72%;
-    height: 42.18%;
+    top: 16.11%;
+    left: 5.13%;
+    width: 89.74%;
+    height: 45.02%;
     stroke-width: 9;
   }
   .lp-tick {
@@ -946,49 +905,49 @@ body:has(> .dash),
     aspect-ratio: 1;
     margin-left: -11%;
   }
-  /* The moves, only while it plays (and never with less motion). */
+  /* The moves, only while it plays (and never with less motion): a quick
+     slideshow, each screen settling in as the step lights. */
   @media (prefers-reduced-motion: no-preference) {
-    .lp-loop[data-play] .lp-s2 {
-      transform: scale(0.96);
+    .lp-loop[data-play] :is(.lp-s, .lp-p) {
+      transform: scale(0.97);
     }
-    .lp-loop[data-play] .lp-s3 {
-      transform: translateY(8%);
-    }
-    .lp-loop[data-play] .lp-s5 {
-      transform: translateX(5%);
-    }
-    .lp-loop[data-play]:is([data-shot="2"], [data-shot="3"], [data-shot="5"]) :is(.lp-s2, .lp-s3, .lp-s5) {
+    .lp-loop[data-play][data-shot="1"] :is(.lp-s1, .lp-p1),
+    .lp-loop[data-play][data-shot="2"] :is(.lp-s2, .lp-p2),
+    .lp-loop[data-play][data-shot="3"] :is(.lp-s3, .lp-p2),
+    .lp-loop[data-play][data-shot="4"] :is(.lp-s4, .lp-p4),
+    .lp-loop[data-play][data-shot="5"] :is(.lp-s5, .lp-p5),
+    .lp-loop[data-play][data-shot="6"] .lp-p6 {
       transform: none;
     }
     .lp-loop[data-play][data-shot="1"] .lp-cursor {
-      animation: lp-cursor 2.6s cubic-bezier(0.3, 0.6, 0.2, 1) both;
+      animation: lp-cursor 1.6s cubic-bezier(0.3, 0.6, 0.2, 1) both;
     }
     .lp-loop[data-play][data-shot="1"] .lp-cursor::after {
-      animation: lp-ring-out 0.7s 1.95s ease-out both;
+      animation: lp-ring-out 0.5s 1.2s ease-out both;
     }
     .lp-loop[data-play][data-shot="1"] .lp-tap {
-      animation: lp-ring-out 1.1s 0.4s ease-out 2;
+      animation: lp-ring-out 0.6s 0.25s ease-out 2;
     }
     .lp-loop[data-play][data-shot="1"] .lp-ph {
-      animation: lp-ph-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      animation: lp-ph-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
     }
     .lp-loop[data-play][data-shot="2"] .lp-pc {
-      animation: lp-push 3s ease-out both;
+      animation: lp-push 1.7s ease-out both;
     }
     .lp-loop[data-play][data-shot="4"] .lp-board path {
-      animation: lp-ink 0.6s var(--d) ease-in-out both;
+      animation: lp-ink 0.32s var(--d) ease-in-out both;
     }
     /* The notes: the phone slides away, the camera goes to Next actions and
        the boxes tick. Kept through shot 0 so it fades out as it is. */
     .lp-loop[data-play]:is([data-shot="6"], [data-shot="0"]) .lp-s6 {
       transform-origin: 92% 80%;
-      animation: lp-zoom 1.4s 1.2s cubic-bezier(0.65, 0, 0.35, 1) both;
+      animation: lp-zoom 0.8s 0.45s cubic-bezier(0.65, 0, 0.35, 1) both;
     }
     .lp-loop[data-play]:is([data-shot="6"], [data-shot="0"]) .lp-tick {
-      animation: lp-tick 0.3s var(--d) cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation: lp-tick 0.22s var(--d) cubic-bezier(0.16, 1, 0.3, 1) both;
     }
     .lp-loop[data-play]:is([data-shot="6"], [data-shot="0"]) .lp-ph {
-      animation: lp-ph-out 0.8s 0.7s cubic-bezier(0.65, 0, 0.35, 1) both;
+      animation: lp-ph-out 0.5s 0.25s cubic-bezier(0.65, 0, 0.35, 1) both;
     }
   }
 

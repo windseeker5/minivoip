@@ -206,16 +206,17 @@ document.querySelectorAll("[data-copy-code]").forEach(function (btn) {
   var pause = document.querySelector("[data-loop-pause]");
   var label = document.querySelector("[data-loop-pause-label]");
   var still = matchMedia("(prefers-reduced-motion: reduce)");
-  // Shot, how long it plays (ms), and the step it lights. Shot 6 holds on the
-  // notes after the last tick; shot 0 is a short blank between two loops.
+  // Shot, how long it plays (ms), and the step it lights: a fast slideshow,
+  // about 12 s. Shot 6 holds on the notes after the last tick; shot 0 is a
+  // short blank between two loops.
   var shots = [
-    [1, 2600, 1],
-    [2, 2600, 2],
-    [3, 2800, 3],
-    [4, 3200, 4],
-    [5, 1600, 5],
-    [6, 6800, 5],
-    [0, 500, 5],
+    [1, 1800, 1],
+    [2, 1700, 2],
+    [3, 1900, 3],
+    [4, 2300, 4],
+    [5, 900, 5],
+    [6, 3200, 5],
+    [0, 300, 5],
   ];
   var total = shots.reduce(function (n, s) { return n + s[1]; }, 0);
   var at = -1, timer = 0, began = 0, left = 0, shown = false, held = false, gone = 0;

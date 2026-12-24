@@ -35,7 +35,7 @@ Ken, 2026-12-23: the page didn't show what amazed his first beta tester in a one
 - Heading: Answer on your computer or your phone.
 - Text: Same app on both. Talk, show your screen, draw together. Hang up, and your notes are written for you.
 - Steps, lighting up with the loop: 1. Your computer and phone ring · 2. You see each other · Premium · 3. You show your screen · Premium · 4. You draw together · Premium · 5. Your notes are ready · Premium
-- Picture: a 20-second loop of one call (with a Pause button under the steps), the computer's browser window and the phone app side by side: both ring ("They chose Talk to Joe") → video with Marc → your screen, on the computer (the phone dims: phones can't share their screen) → the same whiteboard on both → hang up, "Writing your notes…" → the note; the phone slides away and the computer zooms in on Next actions. The sample business is Joe's B&B and the caller is Marc (made-up, like the dashboard preview). With less motion, the last moment shows still.
+- Picture: a fast 12-second slideshow of one call, all five steps shown and lit with it (a Pause button under them), the computer's browser window and the phone app side by side: both ring ("They chose Talk to Joe") → video with Marc (real-looking made-up faces) → your screen, on the computer (the phone dims: phones can't share their screen) → the same whiteboard on both → hang up, "Writing your notes…" → the note; the phone slides away and the computer zooms in on Next actions. The sample business is Joe's B&B and the caller is Marc (made-up, like the dashboard preview). With less motion, the last moment shows still.
 
 ## How it works (`stages`)
 - Heading: It filters. You answer. You show them.

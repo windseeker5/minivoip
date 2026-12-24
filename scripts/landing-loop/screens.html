@@ -46,6 +46,24 @@ img.full{display:block;width:100%}
 .pbtn i{width:50px;height:50px;border-radius:50%;background:#f4f4f5;display:flex;align-items:center;justify-content:center}
 .pbtn.on i{background:#0c0c0d}.pbtn.on svg{stroke:#fff}.pbtn.end i{background:#d33a2c}.pbtn.end svg{stroke:#fff}
 .pbtn svg{width:20px;height:20px}
+/* the call screens in the app's current look (2026-12): a big stage, "You" small, square buttons with their words */
+.ln{position:absolute;display:flex;align-items:center;gap:8px;color:#66666c;font-size:15px;font-weight:500}
+.ln i{width:10px;height:10px;border-radius:50%;background:#1f9d55;box-shadow:0 0 0 4px #dcf3e5}
+.st{position:absolute;border-radius:18px;background:#1b1b1d;overflow:hidden}
+.st>img.v,.tl>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lb{position:absolute;left:12px;bottom:12px;background:rgba(12,12,13,.72);color:#fff;font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px}
+.tl{position:absolute;border-radius:12px;overflow:hidden;background:#2c2c31}
+.pip{box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.bs{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:8px}
+.b{width:105px;height:64px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1px #e4e4e7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:500}
+.b svg{width:21px;height:21px;stroke:#0c0c0d;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.b.on{background:#0c0c0d;color:#fff;box-shadow:none}.b.on svg{stroke:#fff}
+.b.end{background:#d33a2c;color:#fff;box-shadow:none}.b.end svg{stroke:#fff}
+.ph .b{width:70px;font-size:12px}
+.stop{position:absolute;right:8px;top:8px;background:#d33a2c;color:#fff;font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px}
+.dots{position:absolute;display:flex;gap:8px}.dots i{border-radius:50%;display:block}
+.wpill{background:#fff;border-radius:999px;font-weight:600;box-shadow:inset 0 0 0 1px #e4e4e7}
+.grid{position:absolute;background:#fff;border-radius:10px;background-image:radial-gradient(#d4d4d8 1px,transparent 1.2px);background-size:22px 22px}
 /* covers on the ringing screens: the caller is Marc, who wants to talk to Joe */
 .cover-ini{position:absolute;border-radius:50%;background:#0c0c0d;color:#fff;font-family:'Funnel Display';font-weight:600;display:flex;align-items:center;justify-content:center}
 .cover-chip{position:absolute;background:#fff;display:flex;align-items:center;justify-content:center;gap:5px;color:#66666c;white-space:nowrap}
@@ -76,82 +94,52 @@ img.full{display:block;width:100%}
  <div style="position:absolute;left:0;top:830px;width:390px;height:14px;background:#fff"></div>
 </div>
 
-<!-- 2: face to face -->
+<!-- 2: face to face (the faces are made up, made with fal.ai: src/marc.jpg, src/joe.jpg) -->
 <div class="pc" id="pc-2">
- <div class="top"><div class="av">M</div><div><b>On the line with Marc</b><span>0:12</span></div></div>
- <div class="stage"><div class="face"><div class="ini" style="width:150px;height:150px;font-size:56px">M</div></div><div class="tag">Marc</div>
-  <div class="tile" style="right:16px;bottom:16px;width:220px;height:140px"><div class="t" style="font-size:30px">J</div><div class="tag" style="left:10px;bottom:10px">You</div></div></div>
- <div class="btns">
-  <div class="btn"><i><svg><use href="#mic"/></svg></i>Mute</div><div class="btn on"><i><svg><use href="#cam"/></svg></i>Camera</div>
-  <div class="btn"><i><svg><use href="#scr"/></svg></i>Screen</div><div class="btn"><i><svg><use href="#pen"/></svg></i>Whiteboard</div>
-  <div class="btn"><i><svg><use href="#full"/></svg></i>Full screen</div><div class="btn end"><i><svg><use href="#end"/></svg></i>Hang up</div>
- </div>
+ <div class="ln" style="left:22px;top:16px"><i></i>On the line · 0:12</div>
+ <div class="st" style="left:18px;right:18px;top:50px;bottom:110px"><img class="v" src="src/marc.jpg" alt=""><span class="lb">Marc</span>
+  <div class="tl pip" style="right:14px;bottom:14px;width:240px;height:150px"><img src="src/joe.jpg" alt=""><span class="lb" style="left:8px;bottom:8px">You</span></div></div>
+ <div class="bs" style="bottom:22px"><div class="b"><svg><use href="#mic"/></svg>Mute</div><div class="b on"><svg><use href="#cam"/></svg>Camera</div><div class="b"><svg><use href="#scr"/></svg>Screen</div><div class="b"><svg><use href="#pen"/></svg>Whiteboard</div><div class="b end"><svg><use href="#end"/></svg>Hang up</div></div>
 </div>
 <div class="ph" id="phone-2">
- <div class="ptop"><div class="av">M</div><div><b>Marc</b><span>0:12</span></div></div>
- <div class="pstage"><div class="face"><div class="ini" style="width:110px;height:110px;font-size:40px">M</div></div>
-  <div class="tile" style="right:12px;bottom:12px;width:110px;height:150px"><div class="t" style="font-size:22px">J</div><div class="tag" style="left:8px;bottom:8px">You</div></div></div>
- <div class="pbtns">
-  <div class="pbtn"><i><svg><use href="#mic"/></svg></i>Mute</div><div class="pbtn on"><i><svg><use href="#cam"/></svg></i>Camera</div>
-  <div class="pbtn"><i><svg><use href="#pen"/></svg></i>Board</div><div class="pbtn"><i><svg><use href="#full"/></svg></i>Full</div>
-  <div class="pbtn end"><i><svg><use href="#end"/></svg></i>Hang up</div>
- </div>
+ <div class="ln" style="left:18px;top:52px"><i></i>On the line · 0:12</div>
+ <div class="st" style="left:10px;right:10px;top:84px;bottom:112px"><img class="v" src="src/marc.jpg" alt="" style="object-position:58% 50%"><span class="lb">Marc</span>
+  <div class="tl pip" style="right:10px;bottom:10px;width:112px;height:150px"><img src="src/joe.jpg" alt="" style="object-position:45% 40%"><span class="lb" style="left:6px;bottom:6px">You</span></div></div>
+ <div class="bs" style="bottom:28px"><div class="b"><svg><use href="#mic"/></svg>Mute</div><div class="b on"><svg><use href="#cam"/></svg>Camera</div><div class="b"><svg><use href="#pen"/></svg>Board</div><div class="b end"><svg><use href="#end"/></svg>Hang up</div></div>
 </div>
 
-<!-- 3: your screen (computer only) -->
+<!-- 3: your screen (computer only: phones can't share theirs) -->
 <div class="pc" id="pc-3">
- <div class="top"><div class="av">M</div><div><b>On the line with Marc</b><span>12:40</span></div></div>
- <div class="stage" style="background:#e9e9ec;bottom:226px">
-  <img src="src/site.png" alt="" style="position:absolute;left:50%;top:14px;transform:translateX(-50%);height:calc(100% - 28px);border-radius:8px;box-shadow:0 2px 12px rgba(0,0,0,.12)">
-  <div class="tag" style="background:#d33a2c">You're sharing your screen</div>
- </div>
- <div class="tiles" style="left:22px;bottom:122px">
-  <div class="tile" style="width:150px;height:94px;background:#e9e9ec"><img src="src/site.png" alt="" style="width:100%;height:100%;object-fit:cover"><div class="tag" style="left:8px;bottom:8px">Your screen</div></div>
-  <div class="tile" style="width:150px;height:94px"><div class="t" style="font-size:30px">J</div><div class="tag" style="left:8px;bottom:8px">You</div></div>
-  <div class="tile" style="width:150px;height:94px"><div class="t" style="font-size:30px">M</div><div class="tag" style="left:8px;bottom:8px">Marc</div></div>
- </div>
- <div class="btns">
-  <div class="btn"><i><svg><use href="#mic"/></svg></i>Mute</div><div class="btn on"><i><svg><use href="#cam"/></svg></i>Camera</div>
-  <div class="btn on"><i><svg><use href="#scr"/></svg></i>Screen</div><div class="btn"><i><svg><use href="#pen"/></svg></i>Whiteboard</div>
-  <div class="btn"><i><svg><use href="#full"/></svg></i>Full screen</div><div class="btn end"><i><svg><use href="#end"/></svg></i>Hang up</div>
- </div>
+ <div class="ln" style="left:22px;top:16px"><i></i>On the line · 12:40</div>
+ <div class="st" style="left:18px;right:18px;top:50px;bottom:220px;background:#e9e9ec">
+  <img src="src/site.png" alt="" style="position:absolute;left:50%;top:14px;transform:translateX(-50%);height:calc(100% - 28px);border-radius:8px;box-shadow:0 2px 12px rgba(0,0,0,.12)"></div>
+ <div class="tl" style="left:18px;top:590px;width:160px;height:96px"><img src="src/site.png" alt=""><span class="stop">Stop sharing</span><span class="lb" style="left:8px;bottom:8px">Your screen</span></div>
+ <div class="tl" style="left:186px;top:590px;width:160px;height:96px"><img src="src/joe.jpg" alt=""><span class="lb" style="left:8px;bottom:8px">You</span></div>
+ <div class="tl" style="left:354px;top:590px;width:160px;height:96px"><img src="src/marc.jpg" alt=""><span class="lb" style="left:8px;bottom:8px">Marc</span></div>
+ <div class="bs" style="bottom:22px"><div class="b"><svg><use href="#mic"/></svg>Mute</div><div class="b on"><svg><use href="#cam"/></svg>Camera</div><div class="b on"><svg><use href="#scr"/></svg>Screen</div><div class="b"><svg><use href="#pen"/></svg>Whiteboard</div><div class="b end"><svg><use href="#end"/></svg>Hang up</div></div>
 </div>
 
-<!-- 4: the whiteboard, blank (board: left 192 top 128, 896 x 432) -->
+<!-- 4: the whiteboard, blank: its lines are drawn on the page (board: left 206 top 100, 868 x 440) -->
 <div class="pc" id="pc-4">
- <div class="top"><div class="av">M</div><div><b>On the line with Marc</b><span>31:05</span></div></div>
- <div class="stage" style="background:#e9e9ec;bottom:226px">
-  <div class="colors" style="left:14px;top:12px"><i style="width:30px;height:30px;background:#0c0c0d"></i><i style="width:30px;height:30px;background:#f46422;box-shadow:0 0 0 2px #e9e9ec,0 0 0 4px #f46422"></i><i style="width:30px;height:30px;background:#1d4ed8"></i><i style="width:30px;height:30px;background:#16a34a"></i><i style="width:30px;height:30px;background:#d33a2c"></i></div>
-  <div style="position:absolute;right:14px;top:12px;display:flex;gap:6px;font-size:13px"><span class="pill" style="padding:6px 14px">Undo</span><span class="pill" style="padding:6px 14px">Clear</span></div>
-  <div class="board" style="left:170px;right:170px;top:56px;bottom:14px"></div>
- </div>
- <div class="tiles" style="left:22px;bottom:122px">
-  <div class="tile" style="width:150px;height:94px"><div class="t" style="font-size:30px">J</div><div class="tag" style="left:8px;bottom:8px">You</div></div>
-  <div class="tile" style="width:150px;height:94px"><div class="t" style="font-size:30px">M</div><div class="tag" style="left:8px;bottom:8px">Marc</div></div>
- </div>
- <div class="btns">
-  <div class="btn"><i><svg><use href="#mic"/></svg></i>Mute</div><div class="btn on"><i><svg><use href="#cam"/></svg></i>Camera</div>
-  <div class="btn"><i><svg><use href="#scr"/></svg></i>Screen</div><div class="btn on"><i><svg><use href="#pen"/></svg></i>Whiteboard</div>
-  <div class="btn"><i><svg><use href="#full"/></svg></i>Full screen</div><div class="btn end"><i><svg><use href="#end"/></svg></i>Hang up</div>
- </div>
+ <div class="ln" style="left:22px;top:16px"><i></i>On the line · 31:05</div>
+ <div class="st" style="left:18px;right:18px;top:50px;bottom:220px;background:#e9e9ec">
+  <div class="dots" style="left:12px;top:10px"><i style="width:30px;height:30px;background:#0c0c0d"></i><i style="width:30px;height:30px;background:#f46422;box-shadow:0 0 0 2px #e9e9ec,0 0 0 4px #f46422"></i><i style="width:30px;height:30px;background:#1d4ed8"></i><i style="width:30px;height:30px;background:#16a34a"></i><i style="width:30px;height:30px;background:#d33a2c"></i></div>
+  <div style="position:absolute;right:12px;top:8px;display:flex;gap:6px;font-size:13px"><span class="wpill" style="padding:8px 14px">Undo</span><span class="wpill" style="padding:8px 14px">Clear</span></div>
+  <div class="grid" style="left:188px;top:50px;width:868px;height:440px"></div></div>
+ <div class="tl" style="left:18px;top:590px;width:160px;height:96px"><img src="src/joe.jpg" alt=""><span class="lb" style="left:8px;bottom:8px">You</span></div>
+ <div class="tl" style="left:186px;top:590px;width:160px;height:96px"><img src="src/marc.jpg" alt=""><span class="lb" style="left:8px;bottom:8px">Marc</span></div>
+ <div class="bs" style="bottom:22px"><div class="b"><svg><use href="#mic"/></svg>Mute</div><div class="b on"><svg><use href="#cam"/></svg>Camera</div><div class="b"><svg><use href="#scr"/></svg>Screen</div><div class="b on"><svg><use href="#pen"/></svg>Whiteboard</div><div class="b end"><svg><use href="#end"/></svg>Hang up</div></div>
 </div>
-<!-- phone board: left 22 top 178, 346 x 356 -->
+<!-- phone board: left 20 top 136, 350 x 380 -->
 <div class="ph" id="phone-4">
- <div class="ptop"><div class="av">M</div><div><b>Marc</b><span>31:05</span></div></div>
- <div class="pstage" style="background:#e9e9ec;bottom:250px">
-  <div class="colors" style="left:10px;top:12px;gap:6px"><i style="width:24px;height:24px;background:#0c0c0d"></i><i style="width:24px;height:24px;background:#f46422"></i><i style="width:24px;height:24px;background:#1d4ed8;box-shadow:0 0 0 2px #e9e9ec,0 0 0 4px #1d4ed8"></i><i style="width:24px;height:24px;background:#16a34a"></i><i style="width:24px;height:24px;background:#d33a2c"></i></div>
-  <div style="position:absolute;right:10px;top:10px;display:flex;gap:5px;font-size:12px"><span class="pill" style="padding:5px 11px">Undo</span><span class="pill" style="padding:5px 11px">Clear</span></div>
-  <div class="board" style="left:10px;right:10px;top:60px;bottom:60px;background-size:16px 16px"></div>
- </div>
- <div class="tiles" style="left:12px;bottom:150px">
-  <div class="tile" style="width:90px;height:80px"><div class="t" style="font-size:18px">J</div></div>
-  <div class="tile" style="width:90px;height:80px"><div class="t" style="font-size:18px">M</div></div>
- </div>
- <div class="pbtns">
-  <div class="pbtn"><i><svg><use href="#mic"/></svg></i>Mute</div><div class="pbtn on"><i><svg><use href="#cam"/></svg></i>Camera</div>
-  <div class="pbtn on"><i><svg><use href="#pen"/></svg></i>Board</div><div class="pbtn"><i><svg><use href="#full"/></svg></i>Full</div>
-  <div class="pbtn end"><i><svg><use href="#end"/></svg></i>Hang up</div>
- </div>
+ <div class="ln" style="left:18px;top:52px"><i></i>On the line · 31:05</div>
+ <div class="st" style="left:10px;right:10px;top:84px;bottom:220px;background:#e9e9ec">
+  <div class="dots" style="left:10px;top:12px;gap:6px"><i style="width:24px;height:24px;background:#0c0c0d"></i><i style="width:24px;height:24px;background:#f46422"></i><i style="width:24px;height:24px;background:#1d4ed8;box-shadow:0 0 0 2px #e9e9ec,0 0 0 4px #1d4ed8"></i><i style="width:24px;height:24px;background:#16a34a"></i><i style="width:24px;height:24px;background:#d33a2c"></i></div>
+  <div style="position:absolute;right:10px;top:10px;display:flex;gap:5px;font-size:12px"><span class="wpill" style="padding:6px 11px">Undo</span><span class="wpill" style="padding:6px 11px">Clear</span></div>
+  <div class="grid" style="left:10px;top:52px;width:350px;height:380px;background-size:16px 16px"></div></div>
+ <div class="tl" style="left:10px;top:634px;width:100px;height:76px"><img src="src/joe.jpg" alt=""></div>
+ <div class="tl" style="left:118px;top:634px;width:100px;height:76px"><img src="src/marc.jpg" alt=""></div>
+ <div class="bs" style="bottom:28px"><div class="b"><svg><use href="#mic"/></svg>Mute</div><div class="b on"><svg><use href="#cam"/></svg>Camera</div><div class="b on"><svg><use href="#pen"/></svg>Board</div><div class="b end"><svg><use href="#end"/></svg>Hang up</div></div>
 </div>
 
 <!-- 5: hung up, the notes are being written -->

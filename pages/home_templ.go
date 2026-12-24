@@ -602,7 +602,7 @@ func heroSteps() templ.Component {
 			templ_7745c5c3_Var19 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<div class=\"lp-steps order-2 w-full md:order-5\" data-hero-steps><canvas class=\"lp-steps-wave\" aria-hidden=\"true\" data-hero-wave></canvas><span class=\"lp-steps-line\" aria-hidden=\"true\"><i></i></span><ol><li class=\"lp-step\"><span class=\"lp-step-ic\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9.5\"></circle><path d=\"M2.5 12h19\"></path><path d=\"M12 2.5a14.5 14.5 0 0 1 3.8 9.5 14.5 14.5 0 0 1-3.8 9.5 14.5 14.5 0 0 1-3.8-9.5A14.5 14.5 0 0 1 12 2.5z\"></path></svg></span><div><b>A visitor is on your website</b></div></li><li class=\"lp-step\"><span class=\"lp-step-ic lp-step-call\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><path d=\"M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z\"></path></svg></span><div><b>They tap Call us</b></div></li><li class=\"lp-step\"><span class=\"lp-step-ic\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><rect x=\"6.5\" y=\"2.5\" width=\"11\" height=\"19\" rx=\"2.5\"></rect><path d=\"M10.5 18.5h3\"></path><path d=\"M2.5 8.5a6 6 0 0 0 0 7\"></path><path d=\"M21.5 8.5a6 6 0 0 1 0 7\"></path></svg></span><div><b>Your phone rings</b></div></li><li class=\"lp-step\"><span class=\"lp-step-ic\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><path d=\"M20.5 12a8.5 8.5 0 0 1-12.4 7.55L3.5 20.5l1-4.4A8.5 8.5 0 1 1 20.5 12z\"></path></svg></span><div><b>You talk, live</b><q>Hi, it's Marie!</q></div></li><li class=\"lp-step\"><span class=\"lp-step-ic\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><rect x=\"2.5\" y=\"3.5\" width=\"19\" height=\"13\" rx=\"2\"></rect><path d=\"M8.5 20.5h7\"></path><path d=\"M12 16.5v4\"></path><path class=\"lp-step-draw\" d=\"M6.5 12c1.5-3.5 3-3.5 4-.5s2.6 3 4 0 2.2-2.2 3-1\"></path></svg></span><div><b>Show them your screen</b><em>Premium</em></div></li><li class=\"lp-step\"><span class=\"lp-step-ic\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><path d=\"M14.5 2.5h-8a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-12z\"></path><path d=\"M14.5 2.5v5h5\"></path><path d=\"M8.5 13h7\"></path><path class=\"lp-step-tick\" d=\"M8.5 17.2l1.8 1.8 3.6-3.6\"></path></svg></span><div><b>Notes done for you</b><em>Premium</em></div></li></ol></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<div class=\"lp-steps order-2 w-full md:order-5\" data-hero-steps><canvas class=\"lp-steps-wave\" aria-hidden=\"true\" data-hero-wave></canvas><span class=\"lp-steps-line\" aria-hidden=\"true\"><i></i></span><ol><li class=\"lp-step\"><span class=\"lp-step-ic\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9.5\"></circle><path d=\"M2.5 12h19\"></path><path d=\"M12 2.5a14.5 14.5 0 0 1 3.8 9.5 14.5 14.5 0 0 1-3.8 9.5 14.5 14.5 0 0 1-3.8-9.5A14.5 14.5 0 0 1 12 2.5z\"></path></svg></span><div><b>A visitor is on your website</b></div></li><li class=\"lp-step\"><span class=\"lp-step-ic lp-step-call\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><path d=\"M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z\"></path></svg></span><div><b>They tap Call us</b></div></li><li class=\"lp-step\"><span class=\"lp-step-ic\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><rect x=\"6.5\" y=\"2.5\" width=\"11\" height=\"19\" rx=\"2.5\"></rect><path d=\"M10.5 18.5h3\"></path><path d=\"M2.5 8.5a6 6 0 0 0 0 7\"></path><path d=\"M21.5 8.5a6 6 0 0 1 0 7\"></path></svg></span><div><b>Your phone rings</b></div></li><li class=\"lp-step\"><span class=\"lp-step-ic\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><path d=\"M20.5 12a8.5 8.5 0 0 1-12.4 7.55L3.5 20.5l1-4.4A8.5 8.5 0 1 1 20.5 12z\"></path></svg></span><div><b>You talk, live</b><q>Hi, it's Marie!</q></div></li><li class=\"lp-step\"><span class=\"lp-step-ic\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><rect x=\"2.5\" y=\"3.5\" width=\"19\" height=\"13\" rx=\"2\"></rect><path d=\"M8.5 20.5h7\"></path><path d=\"M12 16.5v4\"></path><path class=\"lp-step-draw\" d=\"M6.5 12c1.5-3.5 3-3.5 4-.5s2.6 3 4 0 2.2-2.2 3-1\"></path></svg></span><div><b>Show them your screen</b><em>Premium</em></div></li><li class=\"lp-step\"><span class=\"lp-step-ic\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><path d=\"M14.5 2.5h-8a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-12z\"></path><path d=\"M14.5 2.5v5h5\"></path><path d=\"M8.5 13h7\"></path><path class=\"lp-step-tick\" d=\"M8.5 17.2l1.8 1.8 3.6-3.6\"></path></svg></span><div><b>Notes written for you</b><em>Premium</em></div></li></ol></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -655,7 +655,7 @@ func callLoop(site string) templ.Component {
 			templ_7745c5c3_Var20 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "<section class=\"px-3 pt-24 pb-24 sm:px-6 sm:pt-32 lg:pt-40 lg:pb-36\"><div class=\"lp-spectrum mx-auto max-w-[1280px]\"><div class=\"relative z-[1] grid gap-10 px-6 pt-14 pb-10 sm:px-12 sm:pt-20 sm:pb-14 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:grid-rows-[auto_auto] lg:gap-x-12 lg:gap-y-0 lg:px-16 lg:py-0\"><div class=\"text-[#0c0c0d] lg:col-start-1 lg:row-start-1 lg:self-end lg:pt-16\"><h2 class=\"lp-display text-[2.5rem] leading-[1] font-semibold tracking-[-0.04em] text-balance sm:text-6xl lg:text-[3.5rem]\">Answer on your computer or your phone.</h2><p class=\"mt-5 text-lg/relaxed font-medium\">Same app on both. Talk, show your screen, draw together. Hang up, and your notes are written for you.</p></div><div class=\"lp-loop lg:col-start-2 lg:row-span-2 lg:row-start-1\" data-call-loop data-shot=\"6\" aria-hidden=\"true\"><div class=\"lp-pc\"><div class=\"lp-pc-bar\"><i></i><i></i><i></i> <span class=\"lp-url\"><b class=\"lp-url-app\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "<section class=\"px-3 pt-24 pb-24 sm:px-6 sm:pt-32 lg:pt-40 lg:pb-36\"><div class=\"lp-spectrum mx-auto max-w-[1280px]\"><div class=\"relative z-[1] grid gap-10 px-6 pt-14 pb-10 sm:px-12 sm:pt-20 sm:pb-14 xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] xl:grid-rows-[auto_auto] xl:gap-x-12 xl:gap-y-0 xl:px-16 xl:py-0\"><div class=\"text-[#0c0c0d] xl:col-start-1 xl:row-start-1 xl:self-end xl:pt-16\"><h2 class=\"lp-display text-[2.5rem] leading-[1] font-semibold tracking-[-0.04em] text-balance sm:text-6xl xl:text-[3.5rem]\">Answer on your computer or your phone.</h2><p class=\"mt-5 text-lg/relaxed font-medium\">Same app on both. Talk, show your screen, draw together. Hang up, and your notes are written for you.</p></div><div class=\"lp-loop xl:col-start-2 xl:row-span-2 xl:row-start-1\" data-call-loop data-shot=\"6\" aria-hidden=\"true\"><div class=\"lp-pc\"><div class=\"lp-pc-bar\"><i></i><i></i><i></i> <span class=\"lp-url\"><b class=\"lp-url-app\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -710,7 +710,7 @@ func callLoop(site string) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "</div><div class=\"lp-p lp-p5\"><img src=\"/assets/landing/phone-5.webp\" alt=\"\" width=\"390\" height=\"844\" loading=\"lazy\" decoding=\"async\"></div><div class=\"lp-p lp-p6\"><img src=\"/assets/landing/phone-6.webp\" alt=\"\" width=\"390\" height=\"844\" loading=\"lazy\" decoding=\"async\"></div></div></div></div><div class=\"text-[#0c0c0d] lg:col-start-1 lg:row-start-2 lg:self-start lg:pb-16\"><span class=\"lp-loop-bar\" aria-hidden=\"true\"><i data-loop-bar></i></span><ol class=\"lp-loop-steps\" data-loop-steps>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "</div><div class=\"lp-p lp-p5\"><img src=\"/assets/landing/phone-5.webp\" alt=\"\" width=\"390\" height=\"844\" loading=\"lazy\" decoding=\"async\"></div><div class=\"lp-p lp-p6\"><img src=\"/assets/landing/phone-6.webp\" alt=\"\" width=\"390\" height=\"844\" loading=\"lazy\" decoding=\"async\"></div></div></div></div><div class=\"text-[#0c0c0d] xl:col-start-1 xl:row-start-2 xl:self-start xl:pb-16\"><span class=\"lp-loop-bar\" aria-hidden=\"true\"><i data-loop-bar></i></span><ol class=\"lp-loop-steps\" data-loop-steps>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -753,13 +753,13 @@ func callLoop(site string) templ.Component {
 			var templ_7745c5c3_Var27 string
 			templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(st.Text)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 313, Col: 23}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 314, Col: 18}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "</span> ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, " ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -769,12 +769,12 @@ func callLoop(site string) templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "</span></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "</ol></div></div></div></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "</ol><button type=\"button\" class=\"lp-loop-pause\" data-loop-pause hidden aria-pressed=\"false\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path class=\"lp-ico-pause\" d=\"M9 5v14M15 5v14\"></path><path class=\"lp-ico-play\" d=\"M8 5.5v13l10.5-6.5z\"></path></svg> <span data-loop-pause-label>Pause</span></button></div></div></div></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -860,7 +860,7 @@ func sectionHead(title, lead string) templ.Component {
 		var templ_7745c5c3_Var32 string
 		templ_7745c5c3_Var32, templ_7745c5c3_Err = templ.JoinStringErrs(title)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 342, Col: 116}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 348, Col: 116}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var32))
 		if templ_7745c5c3_Err != nil {
@@ -878,7 +878,7 @@ func sectionHead(title, lead string) templ.Component {
 			var templ_7745c5c3_Var33 string
 			templ_7745c5c3_Var33, templ_7745c5c3_Err = templ.JoinStringErrs(lead)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 344, Col: 116}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 350, Col: 116}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var33))
 			if templ_7745c5c3_Err != nil {
@@ -940,7 +940,7 @@ func callGrows() templ.Component {
 			var templ_7745c5c3_Var35 string
 			templ_7745c5c3_Var35, templ_7745c5c3_Err = templ.JoinStringErrs(s.Title)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 358, Col: 83}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 364, Col: 83}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var35))
 			if templ_7745c5c3_Err != nil {
@@ -953,7 +953,7 @@ func callGrows() templ.Component {
 			var templ_7745c5c3_Var36 string
 			templ_7745c5c3_Var36, templ_7745c5c3_Err = templ.JoinStringErrs(s.Text)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 359, Col: 71}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 365, Col: 71}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var36))
 			if templ_7745c5c3_Err != nil {
@@ -966,7 +966,7 @@ func callGrows() templ.Component {
 			var templ_7745c5c3_Var37 string
 			templ_7745c5c3_Var37, templ_7745c5c3_Err = templ.JoinStringErrs(s.Plan)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 360, Col: 64}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 366, Col: 64}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var37))
 			if templ_7745c5c3_Err != nil {
@@ -1078,7 +1078,7 @@ func planCard(p plan) templ.Component {
 		var templ_7745c5c3_Var42 string
 		templ_7745c5c3_Var42, templ_7745c5c3_Err = templ.JoinStringErrs(p.Name)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 385, Col: 76}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 391, Col: 76}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var42))
 		if templ_7745c5c3_Err != nil {
@@ -1091,7 +1091,7 @@ func planCard(p plan) templ.Component {
 		var templ_7745c5c3_Var43 string
 		templ_7745c5c3_Var43, templ_7745c5c3_Err = templ.JoinStringErrs(p.Price)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 388, Col: 98}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 394, Col: 98}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var43))
 		if templ_7745c5c3_Err != nil {
@@ -1104,7 +1104,7 @@ func planCard(p plan) templ.Component {
 		var templ_7745c5c3_Var44 string
 		templ_7745c5c3_Var44, templ_7745c5c3_Err = templ.JoinStringErrs(p.Line)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 391, Col: 50}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 397, Col: 50}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var44))
 		if templ_7745c5c3_Err != nil {
@@ -1130,7 +1130,7 @@ func planCard(p plan) templ.Component {
 			var templ_7745c5c3_Var45 string
 			templ_7745c5c3_Var45, templ_7745c5c3_Err = templ.JoinStringErrs(item)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 396, Col: 11}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 402, Col: 11}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var45))
 			if templ_7745c5c3_Err != nil {
@@ -1309,7 +1309,7 @@ func howItWorks(site string) templ.Component {
 			var templ_7745c5c3_Var51 string
 			templ_7745c5c3_Var51, templ_7745c5c3_Err = templ.JoinStringErrs(stepNumber(i))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 446, Col: 124}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 452, Col: 124}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var51))
 			if templ_7745c5c3_Err != nil {
@@ -1322,7 +1322,7 @@ func howItWorks(site string) templ.Component {
 			var templ_7745c5c3_Var52 string
 			templ_7745c5c3_Var52, templ_7745c5c3_Err = templ.JoinStringErrs(s.Title)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 449, Col: 104}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 455, Col: 104}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var52))
 			if templ_7745c5c3_Err != nil {
@@ -1335,7 +1335,7 @@ func howItWorks(site string) templ.Component {
 			var templ_7745c5c3_Var53 string
 			templ_7745c5c3_Var53, templ_7745c5c3_Err = templ.JoinStringErrs(s.Text)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 450, Col: 76}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 456, Col: 76}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var53))
 			if templ_7745c5c3_Err != nil {
@@ -1373,7 +1373,7 @@ func howItWorks(site string) templ.Component {
 		var templ_7745c5c3_Var54 string
 		templ_7745c5c3_Var54, templ_7745c5c3_Err = templ.JoinStringErrs(site)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 470, Col: 116}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 476, Col: 116}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var54))
 		if templ_7745c5c3_Err != nil {
@@ -1445,7 +1445,7 @@ func faqList(line *lines.Line) templ.Component {
 			var templ_7745c5c3_Var56 string
 			templ_7745c5c3_Var56, templ_7745c5c3_Err = templ.JoinStringErrs(f.Q)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 501, Col: 12}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 507, Col: 12}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var56))
 			if templ_7745c5c3_Err != nil {
@@ -1462,7 +1462,7 @@ func faqList(line *lines.Line) templ.Component {
 			var templ_7745c5c3_Var57 string
 			templ_7745c5c3_Var57, templ_7745c5c3_Err = templ.JoinStringErrs(f.A)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 504, Col: 82}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 510, Col: 82}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var57))
 			if templ_7745c5c3_Err != nil {
@@ -1485,7 +1485,7 @@ func faqList(line *lines.Line) templ.Component {
 			var templ_7745c5c3_Var58 templ.SafeURL
 			templ_7745c5c3_Var58, templ_7745c5c3_Err = templ.JoinURLErrs(templ.SafeURL("/call/" + line.Name))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 511, Col: 50}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 517, Col: 50}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var58))
 			if templ_7745c5c3_Err != nil {
@@ -1552,7 +1552,7 @@ func finalCall(line *lines.Line) templ.Component {
 			var templ_7745c5c3_Var60 templ.SafeURL
 			templ_7745c5c3_Var60, templ_7745c5c3_Err = templ.JoinURLErrs(templ.SafeURL("/call/" + line.Name))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 534, Col: 50}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/home.templ`, Line: 540, Col: 50}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var60))
 			if templ_7745c5c3_Err != nil {

@@ -72,6 +72,8 @@ img.full{display:block;width:100%}
  <img class="full" src="../../tests/e2e/shots/app-phone-ringing.png" alt="" style="margin-top:40px">
  <div class="cover-ini" style="left:139px;top:156px;width:112px;height:112px;font-size:44px">M</div>
  <div class="cover-chip" style="left:75px;top:409px;width:240px;height:32px;font-size:18px">They chose <b>Talk to Joe</b></div>
+ <!-- the line under Decline is cut by the screen's edge: leave it out -->
+ <div style="position:absolute;left:0;top:830px;width:390px;height:14px;background:#fff"></div>
 </div>
 
 <!-- 2: face to face -->
@@ -169,7 +171,11 @@ img.full{display:block;width:100%}
 </div>
 
 <!-- 6: the notes (the dashboard's real note) -->
-<div class="pc" id="pc-6"><img class="full" src="../../tests/e2e/shots/dash-note.png" alt=""></div>
+<div class="pc" id="pc-6">
+ <img class="full" src="../../tests/e2e/shots/dash-note.png" alt="">
+ <!-- the counter goes: the landing page ticks three more boxes over it -->
+ <div style="position:absolute;left:1120px;top:238px;width:110px;height:26px;background:#f6f6f7"></div>
+</div>
 <div class="ph" id="phone-6"><img class="full" src="../../tests/e2e/shots/dash-note-phone.png" alt="" style="margin-top:40px"></div>
 </body>
 </html>

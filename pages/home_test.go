@@ -59,7 +59,7 @@ func TestHomeRenders(t *testing.T) {
 	if !strings.Contains(page, "Let people call you from your website, in one click.") || strings.Count(page, `class="lp-step"`) != 6 {
 		t.Error("the hero should say it in one line, then show the call in six steps")
 	}
-	if !strings.Contains(page, "Show them your screen") || !strings.Contains(page, "Notes done for you") || !strings.Contains(page, "<em>Premium</em>") {
+	if !strings.Contains(page, "Show them your screen") || !strings.Contains(page, "Notes written for you") || !strings.Contains(page, "<em>Premium</em>") {
 		t.Error("the hero's last steps should be Premium's: show them your screen, then the notes")
 	}
 	if strings.Contains(page, "data-voice") {

@@ -375,7 +375,7 @@ body:has(> .dash),
     padding: 6px 12px;
     border-radius: 999px;
     box-shadow: inset 0 0 0 1px #f46422;
-    color: #f46422;
+    color: #c2410c;
     font-size: 12px;
     font-style: normal;
     font-weight: 600;
@@ -605,16 +605,21 @@ body:has(> .dash),
     align-items: center;
     gap: 14px;
     padding: 7px 0;
-    color: rgb(12 12 13 / 0.66);
+    color: rgb(12 12 13 / 0.8);
     font-size: 19px;
     font-weight: 600;
     line-height: 1.25;
     transition: color 0.4s ease;
   }
+  /* Premium: white on ink, readable wherever the colour field is behind it. */
   .lp-loop-steps em {
+    display: inline-block;
+    margin-left: 10px;
+    vertical-align: 0.15em;
     padding: 3px 9px;
     border-radius: 999px;
-    box-shadow: inset 0 0 0 1.5px currentColor;
+    background: #0c0c0d;
+    color: #ffffff;
     font-size: 12px;
     font-style: normal;
     font-weight: 600;
@@ -627,15 +632,15 @@ body:has(> .dash),
     width: 32px;
     height: 32px;
     border-radius: 999px;
-    box-shadow: inset 0 0 0 2px rgb(12 12 13 / 0.3);
+    box-shadow: inset 0 0 0 2px rgb(12 12 13 / 0.45);
     font-size: 14px;
     transition: background-color 0.4s ease, box-shadow 0.4s ease, color 0.4s ease;
   }
   .lp-loop-steps li.is-done {
-    color: rgb(12 12 13 / 0.8);
+    color: rgb(12 12 13 / 0.88);
   }
   .lp-loop-steps li.is-done .lp-loop-n {
-    background: rgb(12 12 13 / 0.8);
+    background: rgb(12 12 13 / 0.88);
     box-shadow: none;
     color: #ffffff;
   }
@@ -647,11 +652,13 @@ body:has(> .dash),
     box-shadow: 0 0 0 6px rgb(255 255 255 / 0.35);
     color: #0c0c0d;
   }
-  /* On a phone only the step being played shows, under a bar of the loop. */
+  /* Below 1280 the devices come after the words, and only the step being
+     played shows, under a bar of the loop; the other steps stay readable to
+     screen readers. With less motion nothing plays: every step shows. */
   .lp-loop-bar {
     display: none;
   }
-  @media (max-width: 1023px) {
+  @media (max-width: 1279px) {
     .lp-loop-bar {
       display: block;
       height: 4px;
@@ -665,18 +672,69 @@ body:has(> .dash),
       height: 100%;
       background: #0c0c0d;
     }
-    .lp-loop-bar {
-      margin-top: 0;
-    }
     .lp-loop-steps {
       margin-top: 14px;
     }
     .lp-loop-steps li {
-      font-size: 17px;
+      font-size: 19px;
+      font-weight: 700;
     }
+  }
+  @media (max-width: 1279px) and (prefers-reduced-motion: no-preference) {
     .lp-loop-steps li:not(.is-now) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+  @media (max-width: 1279px) and (prefers-reduced-motion: reduce) {
+    .lp-loop-bar {
       display: none;
     }
+  }
+  .lp-loop-pause {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-top: 18px;
+    padding: 0 16px 0 12px;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1.5px rgb(12 12 13 / 0.55);
+    color: #0c0c0d;
+    font-size: 15px;
+    font-weight: 600;
+    transition: background-color 0.2s ease;
+  }
+  .lp-loop-pause[hidden] {
+    display: none;
+  }
+  .lp-loop-pause:hover {
+    background: rgb(255 255 255 / 0.22);
+  }
+  .lp-loop-pause:focus-visible {
+    outline: 2px solid #0c0c0d;
+    outline-offset: 3px;
+  }
+  .lp-loop-pause svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .lp-loop-pause[aria-pressed="false"] .lp-ico-play,
+  .lp-loop-pause[aria-pressed="true"] .lp-ico-pause {
+    display: none;
+  }
+  .lp-loop[data-paused],
+  .lp-loop[data-paused] * {
+    animation-play-state: paused !important;
   }
 
   .lp-loop {
@@ -687,9 +745,9 @@ body:has(> .dash),
     margin-inline: auto;
     aspect-ratio: 100 / 74;
   }
-  /* On a computer it takes the band's right padding too: the window stands
-     out of the band's top and the phone out of its bottom. */
-  @media (min-width: 1024px) {
+  /* On a wide screen it takes the band's right padding too, and the window
+     stands out of the band's top. */
+  @media (min-width: 1280px) {
     .lp-loop {
       align-self: start;
       width: calc(100% + 40px);
@@ -707,7 +765,7 @@ body:has(> .dash),
     overflow: hidden;
     border-radius: 1.6cqw;
     background: #ffffff;
-    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 40px 90px -30px rgb(12 12 13 / 0.6);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 30px 60px -28px rgb(96 16 40 / 0.45);
   }
   .lp-pc-bar {
     display: flex;
@@ -753,7 +811,8 @@ body:has(> .dash),
     aspect-ratio: 1280 / 800;
     overflow: hidden;
   }
-  /* The phone: a thin dark bezel, one island, the minivoip app. */
+  /* The phone: an Android phone (thin dark bezel, one punch-hole camera),
+     since only Android rings full screen. */
   .lp-ph {
     position: absolute;
     right: 0;
@@ -769,13 +828,13 @@ body:has(> .dash),
   .lp-ph::before {
     content: "";
     position: absolute;
-    top: 2.4cqw;
+    top: 2.5cqw;
     left: 50%;
     z-index: 2;
-    width: 7.5cqw;
-    height: 2.2cqw;
-    margin-left: -3.75cqw;
-    border-radius: 2cqw;
+    width: 1.9cqw;
+    height: 1.9cqw;
+    margin-left: -0.95cqw;
+    border-radius: 999px;
     background: #000000;
   }
   .lp-ph-screen {
@@ -922,7 +981,7 @@ body:has(> .dash),
     /* The notes: the phone slides away, the camera goes to Next actions and
        the boxes tick. Kept through shot 0 so it fades out as it is. */
     .lp-loop[data-play]:is([data-shot="6"], [data-shot="0"]) .lp-s6 {
-      transform-origin: 92% 62%;
+      transform-origin: 92% 80%;
       animation: lp-zoom 1.4s 1.2s cubic-bezier(0.65, 0, 0.35, 1) both;
     }
     .lp-loop[data-play]:is([data-shot="6"], [data-shot="0"]) .lp-tick {

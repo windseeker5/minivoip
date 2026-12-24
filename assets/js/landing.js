@@ -194,28 +194,31 @@ document.querySelectorAll("[data-copy-code]").forEach(function (btn) {
 
 // The call loop in the colour band: one call in six shots on the owner's
 // computer and phone (pages/home.templ callLoop, globals.css .lp-loop). It
-// plays while the band is on screen, from shot 1 each time it comes back, and
-// lights the band's steps with it. With less motion it stays on shot 6, the
-// notes, as the page was sent.
+// plays while the band is on screen and lights the band's steps with it. It
+// is set on shot 1 just before it comes into view, and picks up where it was
+// if it comes back within 30 s. The Pause button stops it (WCAG 2.2.2). With
+// less motion it stays on shot 6, the notes, as the page was sent.
 (function () {
   var loop = document.querySelector("[data-call-loop]");
   if (!loop) return;
   var steps = document.querySelectorAll("[data-loop-steps] li");
   var bar = document.querySelector("[data-loop-bar]");
+  var pause = document.querySelector("[data-loop-pause]");
+  var label = document.querySelector("[data-loop-pause-label]");
   var still = matchMedia("(prefers-reduced-motion: reduce)");
-  // Shot, how long it plays (ms), and the step it lights. Shot 0 is a short
-  // blank between two loops.
+  // Shot, how long it plays (ms), and the step it lights. Shot 6 holds on the
+  // notes after the last tick; shot 0 is a short blank between two loops.
   var shots = [
     [1, 2600, 1],
-    [2, 3000, 2],
-    [3, 3000, 3],
-    [4, 3400, 4],
+    [2, 2600, 2],
+    [3, 2800, 3],
+    [4, 3200, 4],
     [5, 1600, 5],
-    [6, 4600, 5],
+    [6, 6800, 5],
     [0, 500, 5],
   ];
   var total = shots.reduce(function (n, s) { return n + s[1]; }, 0);
-  var at = -1, timer = 0, shown = false;
+  var at = -1, timer = 0, began = 0, left = 0, shown = false, held = false, gone = 0;
 
   function light(step) {
     steps.forEach(function (li, i) {
@@ -223,31 +226,65 @@ document.querySelectorAll("[data-copy-code]").forEach(function (btn) {
       li.classList.toggle("is-now", i + 1 === step);
     });
   }
-  function show(k) {
-    var s = shots[k];
-    loop.dataset.shot = s[0];
-    light(s[2]);
-    if (!bar) return;
+  function start(k) {
     var before = 0;
     for (var i = 0; i < k; i++) before += shots[i][1];
+    return before;
+  }
+  // fill moves the bar from where shot k is now to its end, in ms.
+  function fill(k, ms) {
+    if (!bar) return;
+    var end = start(k) + shots[k][1];
     bar.style.transition = "none";
-    bar.style.width = (before / total) * 100 + "%";
+    bar.style.width = ((end - ms) / total) * 100 + "%";
     void bar.offsetWidth;
-    bar.style.transition = "width " + s[1] + "ms linear";
-    bar.style.width = ((before + s[1]) / total) * 100 + "%";
+    bar.style.transition = "width " + ms + "ms linear";
+    bar.style.width = (end / total) * 100 + "%";
+  }
+  function show(k) {
+    loop.dataset.shot = shots[k][0];
+    light(shots[k][2]);
+  }
+  function run(ms) {
+    began = Date.now();
+    left = ms;
+    fill(at, ms);
+    timer = setTimeout(next, ms);
   }
   function next() {
     at = (at + 1) % shots.length;
     show(at);
-    timer = setTimeout(next, shots[at][1]);
+    run(shots[at][1]);
   }
-  function rest() {
+  function stop() {
+    if (!timer) return;
     clearTimeout(timer);
     timer = 0;
+    left = Math.max(0, left - (Date.now() - began));
+    if (bar) {
+      bar.style.transition = "none";
+      bar.style.width = ((start(at) + shots[at][1] - left) / total) * 100 + "%";
+    }
+  }
+  // ready sets shot 1, still, before the band is seen, so it never cuts in
+  // from the notes.
+  function ready() {
+    at = 0;
+    show(0);
+    left = shots[0][1];
+    if (bar) {
+      bar.style.transition = "none";
+      bar.style.width = "0%";
+    }
+  }
+  function rest() {
+    stop();
     at = -1;
     delete loop.dataset.play;
+    delete loop.dataset.paused;
     loop.dataset.shot = 6;
     light(steps.length);
+    if (pause) pause.hidden = true;
     if (bar) {
       bar.style.transition = "none";
       bar.style.width = "100%";
@@ -255,16 +292,38 @@ document.querySelectorAll("[data-copy-code]").forEach(function (btn) {
   }
   function go() {
     if (still.matches) return rest();
-    if (!shown || document.hidden) {
-      clearTimeout(timer);
-      timer = 0;
-      at = -1;
-      return;
+    if (pause) pause.hidden = false;
+    var on = shown && !document.hidden && !held;
+    if (on && !timer) {
+      if (at < 0 || (gone && Date.now() - gone > 30000)) {
+        // From the start: drop data-play first so every move starts over.
+        delete loop.dataset.play;
+        void loop.offsetWidth;
+        ready();
+      }
+      gone = 0;
+      loop.dataset.play = "";
+      delete loop.dataset.paused;
+      // A stopped shot goes on where it was: its moves were only paused.
+      run(left > 0 ? left : shots[at][1]);
+    } else if (!on && timer) {
+      stop();
+      loop.dataset.paused = "";
+      if (!shown) gone = Date.now();
     }
-    if (timer) return;
-    loop.dataset.play = "";
-    next();
   }
+  if (pause) {
+    pause.addEventListener("click", function () {
+      held = !held;
+      pause.setAttribute("aria-pressed", held ? "true" : "false");
+      if (label) label.textContent = held ? "Play" : "Pause";
+      go();
+    });
+  }
+  // Just before the band comes into view, set it on shot 1.
+  new IntersectionObserver(function (seen) {
+    if (seen[0].isIntersecting && at < 0 && !still.matches) ready();
+  }, { rootMargin: "0px 0px 300px 0px" }).observe(loop);
   new IntersectionObserver(function (seen) {
     shown = seen[0].isIntersecting;
     go();

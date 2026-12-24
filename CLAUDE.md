@@ -94,7 +94,7 @@ B&B and may become a SaaS.
   logged-in owner lets each one in (the host's door in `room.js`, who can also remove anyone), then everyone connects to everyone (up to `RoomSize`, 4, one seat kept for the owner). The owner's apps get a
   "room" message on the call socket with who waits (the app's alert and Room tab), and phones a "room" push
   (`RoomKnock`). Linked from the dashboard and the app's Room tab.
-- Pages (`pages/*.templ`) and their scripts (`assets/js/`): `home` + `landing.js` (landing page),
+- Pages (`pages/*.templ`) and their scripts (`assets/js/`): `home` + `landing.js` (landing page; its colour band plays one call on the owner's computer and phone, `callLoop`, pictures in `assets/landing/` from `scripts/landing-loop/`, checked without the server by `node tests/e2e/landing.mjs`),
   `account` (sign up, log in), `dashboard` + `dashboard.js` (a side menu, tabs at the bottom on a phone: Home, Calls, What callers hear, Business; the screens' styles are `assets/css/dash.css`; Home's
   data is `pages.HomeTab` in `pages/dashboard_home.go`, its windows are native dialogs), `hear` + `menu.js` + `assets/css/hear.css` ("What callers hear", `/dashboard/menu`: the same
   form on the dashboard and in the app's tab, saved without leaving the page; recordings and sound files ("Upload a file": MP3, M4A, OGG, WebM, checked in the browser) upload to `POST /dashboard/prompt`, `store/prompts.go`; `peaks.js` reads a recording's voice bars), `calls` + `calls.js`

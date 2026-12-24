@@ -66,7 +66,7 @@ directions, and asked for ten. Ten mocks each held to a top site were shown
 (https://claude.ai/artifact/8AZNbvGtZWkXWjugauaBTM); he liked 2 Spectrum, 6 Voice, 8 Swiss and 10 Signal, and
 chose **6 Voice**, held to ElevenLabs and Spotify, with two borrowed pieces: **Spectrum**'s logo-colour field (held to
 Stripe), used once, and **Swiss**'s line of code to paste (held to Vercel). Built in `pages/home.templ`
-(`pages/voice.go`, `assets/js/landing.js`); the words are in `docs/landing-copy.md`.
+(`assets/js/landing.js`); the words are in `docs/landing-copy.md`.
 
 - **Type:** Funnel Display for headings (`.lp-display`) and Funnel Sans for text, loaded by the page itself (the
   rest of the site keeps Onest). Headlines semibold, tight (`tracking-[-0.04em]`): hero 88px, sections 60px.
@@ -78,17 +78,32 @@ Stripe), used once, and **Swiss**'s line of code to paste (held to Vercel). Buil
 - **Hero (`hero`, `heroSteps`):** centred on a computer, like the steps and the band under it (Ken, 2026-11-01:
   a left headline over centred steps looked unaligned); left-aligned on a phone. Headline 84px on a computer, a
   line in the logo's colours under "in one click.", then sub, buttons (Get my line, and "Call us" whose orange phone rings every 6 s with a soft
-  orange ring around the button) and price line, then five steps on one line (`.lp-steps`): 64px round icons with
+  orange ring around the button) and price line, then six steps on one line (`.lp-steps`), the last "Notes written for you" (2026-12-23): 64px round icons with
   a hairline ring, their words under them, joined by a 2px grey line that fills in the logo's colours; behind the
   line, one faint grey voice wave (`--wave`, #ececef; 150px band, drawn on a canvas by `landing.js`) from Call us
   to the screen, passing behind the icons so it reads as one signal (Ken, 2026-11-01: colourful bars were too
-  loud); no wave before Call us (there is no sound before the visitor taps) or after the screen; Call us is the orange
-  #f46422 circle, Premium an orange outline tag. On a phone the steps stack down the wave, right under the
+  loud); no wave before Call us (there is no sound before the visitor taps) or after the screen and the notes; Call us is the orange
+  #f46422 circle, Premium an orange outline tag with darker orange words (#c2410c, 5:1 on white). On a phone the steps stack down the wave, right under the
   headline.
-- **Then your own phone rings (`phoneRings`):** a 32px-radius band with the gradient field, shorter than the
-  phone: the phone stands out of it by 80px above and below on a computer, below on a phone (Ken, 2026-11-01, for
-  depth). Ink text on the orange end, the owner's phone (the real app screen, with the line's first ringing
-  choice) and a voicemail alert.
+- **A call on your computer and your phone (`callLoop`, 2026-12-23, picture v4 and Ken's red box):** a short 32px-radius
+  band with the gradient field, its height set at 25% of its width (320px at full width), whatever the words, so the
+  owner's computer and phone are clearly bigger than it and stand out about 15% above and below (Ken: the relief of the
+  first version). No heading of its own (the hero already says it; a hidden heading and list keep it for screen
+  readers), no progress bars and no Pause button (Ken removed them). Left: one step at a time as the band's big title
+  (Funnel Display, about 52px, always two lines, the break set in `loopSteps`), a white "1 of 5" label (with a black
+  "Premium" label on 2 to 5) and one short line; the five steps share one place, and the old one goes before the new
+  one comes. Right: a browser window on `/app`, `/dashboard/calls`, `/dashboard/notes` and an Android phone drawn as
+  phones are made today (corners about 11% of its width, a thin black bezel, a punch-hole camera, side keys), side by
+  side and centred on the same line, with a layered shadow. On a phone the devices come under the words and stand out
+  of the band's bottom. The band is a size container (`.lp-spectrum`): sizes in cqw on `.lp-band` follow the band, not
+  the window. A fast slideshow of one call, about 13 s: both ring and the cursor and a finger go to Answer; video, with
+  made-up faces; the computer shares a screen (the phone steps back, grey: phones can't share); both draw on the
+  whiteboard (the lines draw themselves); hang up, "Writing your notes…"; the note (step 5, "Every call, written up
+  for you", 4 s), the phone fades away, the computer moves to the middle, the camera goes to Next actions and three
+  boxes tick; then straight back to the ring. It is set on shot 1 just before it is seen, plays only on screen, picks
+  up where it was within 30 s; with less motion it rests on the notes, ticked. Pictures in `assets/landing/` made by
+  `node scripts/landing-loop/render.mjs` from `scripts/landing-loop/screens.html` (faces: `src/marc.jpg`, `src/joe.jpg`,
+  made-up people made with fal.ai); checked by `node tests/e2e/landing.mjs`.
 - **Sections:** centred heads (`sectionHead`) for the call grows, plans and questions; plans as one white card
   and one grey card (prices "planned"); the maker's quote large; three steps beside the code to paste
   (`.lp-code`, `your-business` highlighted) and a picture of the orange Call us button it makes.

@@ -1,0 +1,169 @@
+<!doctype html>
+<!-- The screens of the landing page's call loop (pages/home.templ, callLoop): what
+     the owner's computer and phone show at each moment of one call. Built from the
+     real screens of the e2e previews (tests/e2e/shots, made by app.mjs and dash.mjs)
+     plus the call screen in the same look; render.mjs turns each one into
+     assets/landing/*.webp. The whiteboard is left blank here: its lines are drawn
+     on the page itself. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>call loop screens</title>
+<style>
+@font-face{font-family:'Funnel Display';src:url(../../assets/fonts/funnel-display-latin.woff2) format('woff2');font-weight:300 800}
+@font-face{font-family:'Funnel Sans';src:url(../../assets/fonts/funnel-sans-latin.woff2) format('woff2');font-weight:300 800}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;font-family:'Funnel Sans',system-ui,sans-serif;color:#0c0c0d}
+.pc{width:1280px;height:800px;position:relative;overflow:hidden;background:#fff;margin-bottom:20px}
+.ph{width:390px;height:844px;position:relative;overflow:hidden;background:#fff;margin-bottom:20px}
+img.full{display:block;width:100%}
+.top{position:absolute;left:22px;top:20px;display:flex;gap:12px;align-items:center}
+.av{width:32px;height:32px;border-radius:9px;background:#0c0c0d;color:#fff;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center}
+.top b{font-size:15px;font-weight:600;display:block}.top span{font-size:12px;color:#66666c}
+.stage{position:absolute;left:22px;right:22px;top:72px;bottom:118px;border-radius:18px;background:#18181b;overflow:hidden}
+.btns{position:absolute;left:0;right:0;bottom:18px;display:flex;justify-content:center;gap:28px}
+.btn{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px}
+.btn i{width:56px;height:56px;border-radius:50%;background:#f4f4f5;display:flex;align-items:center;justify-content:center}
+.btn.on i{background:#0c0c0d}.btn.on svg{stroke:#fff}.btn.end i{background:#d33a2c}.btn.end svg{stroke:#fff}
+.btn svg,.pbtn svg{width:22px;height:22px;stroke:#0c0c0d;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(60% 70% at 50% 45%,#3a3a40,#18181b)}
+.ini{border-radius:50%;background:#2c2c31;color:#fff;font-family:'Funnel Display';font-weight:600;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 10px rgba(255,255,255,.04)}
+.tag{position:absolute;left:16px;bottom:14px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:5px 10px;border-radius:8px}
+.tile{position:absolute;border-radius:14px;background:#2c2c31;overflow:hidden;box-shadow:0 0 0 2px #18181b}
+.tile .t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Funnel Display';font-weight:600}
+.tiles{position:absolute;display:flex;gap:10px}
+.tiles .tile{position:relative}
+.board{position:absolute;background:#fff;border-radius:10px;background-image:radial-gradient(#d4d4d8 1px,transparent 1.2px);background-size:22px 22px}
+.colors{position:absolute;display:flex;gap:8px}.colors i{border-radius:50%;display:block}
+.pill{background:#fff;border-radius:999px;font-weight:600}
+.shim{border-radius:6px;background:linear-gradient(90deg,#f1f1f3,#e2e2e6,#f1f1f3)}
+/* phone */
+.ptop{position:absolute;left:18px;top:64px;display:flex;gap:10px;align-items:center}
+.ptop b{font-size:15px;font-weight:600;display:block}.ptop span{font-size:12px;color:#66666c}
+.pstage{position:absolute;left:12px;right:12px;top:118px;bottom:130px;border-radius:18px;background:#18181b;overflow:hidden}
+.pbtns{position:absolute;left:0;right:0;bottom:34px;display:flex;justify-content:center;gap:14px}
+.pbtn{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px}
+.pbtn i{width:50px;height:50px;border-radius:50%;background:#f4f4f5;display:flex;align-items:center;justify-content:center}
+.pbtn.on i{background:#0c0c0d}.pbtn.on svg{stroke:#fff}.pbtn.end i{background:#d33a2c}.pbtn.end svg{stroke:#fff}
+.pbtn svg{width:20px;height:20px}
+/* the call screens in the app's current look (2026-12): a big stage, "You" small, square buttons with their words */
+.ln{position:absolute;display:flex;align-items:center;gap:8px;color:#66666c;font-size:15px;font-weight:500}
+.ln i{width:10px;height:10px;border-radius:50%;background:#1f9d55;box-shadow:0 0 0 4px #dcf3e5}
+.st{position:absolute;border-radius:18px;background:#1b1b1d;overflow:hidden}
+.st>img.v,.tl>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lb{position:absolute;left:12px;bottom:12px;background:rgba(12,12,13,.72);color:#fff;font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px}
+.tl{position:absolute;border-radius:12px;overflow:hidden;background:#2c2c31}
+.pip{box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.bs{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:8px}
+.b{width:105px;height:64px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1px #e4e4e7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:500}
+.b svg{width:21px;height:21px;stroke:#0c0c0d;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.b.on{background:#0c0c0d;color:#fff;box-shadow:none}.b.on svg{stroke:#fff}
+.b.end{background:#d33a2c;color:#fff;box-shadow:none}.b.end svg{stroke:#fff}
+.ph .b{width:70px;font-size:12px}
+.stop{position:absolute;right:8px;top:8px;background:#d33a2c;color:#fff;font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px}
+.dots{position:absolute;display:flex;gap:8px}.dots i{border-radius:50%;display:block}
+.wpill{background:#fff;border-radius:999px;font-weight:600;box-shadow:inset 0 0 0 1px #e4e4e7}
+.grid{position:absolute;background:#fff;border-radius:10px;background-image:radial-gradient(#d4d4d8 1px,transparent 1.2px);background-size:22px 22px}
+/* covers on the ringing screens: the caller is Marc, who wants to talk to Joe */
+.cover-ini{position:absolute;border-radius:50%;background:#0c0c0d;color:#fff;font-family:'Funnel Display';font-weight:600;display:flex;align-items:center;justify-content:center}
+.cover-chip{position:absolute;background:#fff;display:flex;align-items:center;justify-content:center;gap:5px;color:#66666c;white-space:nowrap}
+.cover-chip b{background:#ffe4d6;color:#0c0c0d;font-weight:600;border-radius:5px;padding:2px 7px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></symbol>
+ <symbol id="cam" viewBox="0 0 24 24"><path d="m16 13 5.2 3.1a.5.5 0 0 0 .8-.4V8.3a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
+ <symbol id="scr" viewBox="0 0 24 24"><path d="M13 3H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3M8 21h8M12 17v4M17 8l5-5M17 3h5v5"/></symbol>
+ <symbol id="pen" viewBox="0 0 24 24"><path d="M21.2 6.8a2.8 2.8 0 0 0-4-4L3.8 16.2a2 2 0 0 0-.5.8l-1.3 4.4a.5.5 0 0 0 .6.6l4.4-1.3a2 2 0 0 0 .8-.5z"/></symbol>
+ <symbol id="full" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+ <symbol id="end" viewBox="0 0 24 24"><path d="M10.7 13.3a16 16 0 0 0 3.4 2.6l1.2-1.2a2 2 0 0 1 2.1-.5c.8.3 1.7.5 2.6.6A2 2 0 0 1 22 17v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1M5.2 13A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .3 1.8.6 2.7a2 2 0 0 1-.5 2.1L8 9.7M22 2 2 22"/></symbol>
+</svg>
+
+<!-- 1: it rings (the app's real ringing screen) -->
+<div class="pc" id="pc-1">
+ <img class="full" src="../../tests/e2e/shots/app-desk-ringing.png" alt="">
+ <div class="cover-ini" style="left:584px;top:163px;width:112px;height:112px;font-size:44px">M</div>
+ <div class="cover-chip" style="left:520px;top:428px;width:240px;height:32px;font-size:18px">They chose <b>Talk to Joe</b></div>
+</div>
+<div class="ph" id="phone-1">
+ <img class="full" src="../../tests/e2e/shots/app-phone-ringing.png" alt="" style="margin-top:40px">
+ <div class="cover-ini" style="left:139px;top:156px;width:112px;height:112px;font-size:44px">M</div>
+ <div class="cover-chip" style="left:75px;top:409px;width:240px;height:32px;font-size:18px">They chose <b>Talk to Joe</b></div>
+ <!-- the line under Decline is cut by the screen's edge: leave it out -->
+ <div style="position:absolute;left:0;top:830px;width:390px;height:14px;background:#fff"></div>
+</div>
+
+<!-- 2: face to face (the faces are made up, made with fal.ai: src/marc.jpg, src/joe.jpg) -->
+<div class="pc" id="pc-2">
+ <div class="ln" style="left:22px;top:16px"><i></i>On the line · 0:12</div>
+ <div class="st" style="left:18px;right:18px;top:50px;bottom:110px"><img class="v" src="src/marc.jpg" alt=""><span class="lb">Marc</span>
+  <div class="tl pip" style="right:14px;bottom:14px;width:240px;height:150px"><img src="src/joe.jpg" alt=""><span class="lb" style="left:8px;bottom:8px">You</span></div></div>
+ <div class="bs" style="bottom:22px"><div class="b"><svg><use href="#mic"/></svg>Mute</div><div class="b on"><svg><use href="#cam"/></svg>Camera</div><div class="b"><svg><use href="#scr"/></svg>Screen</div><div class="b"><svg><use href="#pen"/></svg>Whiteboard</div><div class="b end"><svg><use href="#end"/></svg>Hang up</div></div>
+</div>
+<div class="ph" id="phone-2">
+ <div class="ln" style="left:18px;top:52px"><i></i>On the line · 0:12</div>
+ <div class="st" style="left:10px;right:10px;top:84px;bottom:112px"><img class="v" src="src/marc.jpg" alt="" style="object-position:58% 50%"><span class="lb">Marc</span>
+  <div class="tl pip" style="right:10px;bottom:10px;width:112px;height:150px"><img src="src/joe.jpg" alt="" style="object-position:45% 40%"><span class="lb" style="left:6px;bottom:6px">You</span></div></div>
+ <div class="bs" style="bottom:28px"><div class="b"><svg><use href="#mic"/></svg>Mute</div><div class="b on"><svg><use href="#cam"/></svg>Camera</div><div class="b"><svg><use href="#pen"/></svg>Board</div><div class="b end"><svg><use href="#end"/></svg>Hang up</div></div>
+</div>
+
+<!-- 3: your screen (computer only: phones can't share theirs) -->
+<div class="pc" id="pc-3">
+ <div class="ln" style="left:22px;top:16px"><i></i>On the line · 12:40</div>
+ <div class="st" style="left:18px;right:18px;top:50px;bottom:220px;background:#e9e9ec">
+  <img src="src/site.png" alt="" style="position:absolute;left:50%;top:14px;transform:translateX(-50%);height:calc(100% - 28px);border-radius:8px;box-shadow:0 2px 12px rgba(0,0,0,.12)"></div>
+ <div class="tl" style="left:18px;top:590px;width:160px;height:96px"><img src="src/site.png" alt=""><span class="stop">Stop sharing</span><span class="lb" style="left:8px;bottom:8px">Your screen</span></div>
+ <div class="tl" style="left:186px;top:590px;width:160px;height:96px"><img src="src/joe.jpg" alt=""><span class="lb" style="left:8px;bottom:8px">You</span></div>
+ <div class="tl" style="left:354px;top:590px;width:160px;height:96px"><img src="src/marc.jpg" alt=""><span class="lb" style="left:8px;bottom:8px">Marc</span></div>
+ <div class="bs" style="bottom:22px"><div class="b"><svg><use href="#mic"/></svg>Mute</div><div class="b on"><svg><use href="#cam"/></svg>Camera</div><div class="b on"><svg><use href="#scr"/></svg>Screen</div><div class="b"><svg><use href="#pen"/></svg>Whiteboard</div><div class="b end"><svg><use href="#end"/></svg>Hang up</div></div>
+</div>
+
+<!-- 4: the whiteboard, blank: its lines are drawn on the page (board: left 206 top 100, 868 x 440) -->
+<div class="pc" id="pc-4">
+ <div class="ln" style="left:22px;top:16px"><i></i>On the line · 31:05</div>
+ <div class="st" style="left:18px;right:18px;top:50px;bottom:220px;background:#e9e9ec">
+  <div class="dots" style="left:12px;top:10px"><i style="width:30px;height:30px;background:#0c0c0d"></i><i style="width:30px;height:30px;background:#f46422;box-shadow:0 0 0 2px #e9e9ec,0 0 0 4px #f46422"></i><i style="width:30px;height:30px;background:#1d4ed8"></i><i style="width:30px;height:30px;background:#16a34a"></i><i style="width:30px;height:30px;background:#d33a2c"></i></div>
+  <div style="position:absolute;right:12px;top:8px;display:flex;gap:6px;font-size:13px"><span class="wpill" style="padding:8px 14px">Undo</span><span class="wpill" style="padding:8px 14px">Clear</span></div>
+  <div class="grid" style="left:188px;top:50px;width:868px;height:440px"></div></div>
+ <div class="tl" style="left:18px;top:590px;width:160px;height:96px"><img src="src/joe.jpg" alt=""><span class="lb" style="left:8px;bottom:8px">You</span></div>
+ <div class="tl" style="left:186px;top:590px;width:160px;height:96px"><img src="src/marc.jpg" alt=""><span class="lb" style="left:8px;bottom:8px">Marc</span></div>
+ <div class="bs" style="bottom:22px"><div class="b"><svg><use href="#mic"/></svg>Mute</div><div class="b on"><svg><use href="#cam"/></svg>Camera</div><div class="b"><svg><use href="#scr"/></svg>Screen</div><div class="b on"><svg><use href="#pen"/></svg>Whiteboard</div><div class="b end"><svg><use href="#end"/></svg>Hang up</div></div>
+</div>
+<!-- phone board: left 20 top 136, 350 x 380 -->
+<div class="ph" id="phone-4">
+ <div class="ln" style="left:18px;top:52px"><i></i>On the line · 31:05</div>
+ <div class="st" style="left:10px;right:10px;top:84px;bottom:220px;background:#e9e9ec">
+  <div class="dots" style="left:10px;top:12px;gap:6px"><i style="width:24px;height:24px;background:#0c0c0d"></i><i style="width:24px;height:24px;background:#f46422"></i><i style="width:24px;height:24px;background:#1d4ed8;box-shadow:0 0 0 2px #e9e9ec,0 0 0 4px #1d4ed8"></i><i style="width:24px;height:24px;background:#16a34a"></i><i style="width:24px;height:24px;background:#d33a2c"></i></div>
+  <div style="position:absolute;right:10px;top:10px;display:flex;gap:5px;font-size:12px"><span class="wpill" style="padding:6px 11px">Undo</span><span class="wpill" style="padding:6px 11px">Clear</span></div>
+  <div class="grid" style="left:10px;top:52px;width:350px;height:380px;background-size:16px 16px"></div></div>
+ <div class="tl" style="left:10px;top:634px;width:100px;height:76px"><img src="src/joe.jpg" alt=""></div>
+ <div class="tl" style="left:118px;top:634px;width:100px;height:76px"><img src="src/marc.jpg" alt=""></div>
+ <div class="bs" style="bottom:28px"><div class="b"><svg><use href="#mic"/></svg>Mute</div><div class="b on"><svg><use href="#cam"/></svg>Camera</div><div class="b on"><svg><use href="#pen"/></svg>Board</div><div class="b end"><svg><use href="#end"/></svg>Hang up</div></div>
+</div>
+
+<!-- 5: hung up, the notes are being written -->
+<div class="pc" id="pc-5">
+ <img class="full" src="../../tests/e2e/shots/dash-calls.png" alt="">
+ <div style="position:absolute;left:288px;top:243px;width:952px;height:76px;background:#fff4ec;border-radius:10px;display:flex;align-items:center;gap:16px;padding:0 18px">
+  <div style="width:40px;height:40px;border-radius:50%;background:#0c0c0d;display:flex;align-items:center;justify-content:center;flex:none"><svg width="20" height="20" style="stroke:#fff;fill:none;stroke-width:1.8"><use href="#pen"/></svg></div>
+  <div style="flex:1"><div style="font-size:16px;font-weight:600">Writing your notes…</div><div class="shim" style="width:70%;height:10px;margin-top:8px"></div></div>
+  <div style="font-size:14px;color:#66666c">Marc · 58 min</div>
+ </div>
+</div>
+<div class="ph" id="phone-5">
+ <div style="padding:70px 22px 0"><div style="font-family:'Funnel Display';font-size:30px;font-weight:600;letter-spacing:-.02em">Calls</div>
+ <div style="margin-top:22px;background:#fff4ec;border-radius:14px;padding:16px;display:flex;gap:12px;align-items:center"><div style="width:40px;height:40px;border-radius:50%;background:#0c0c0d;display:flex;align-items:center;justify-content:center;flex:none"><svg width="18" height="18" style="stroke:#fff;fill:none;stroke-width:1.8"><use href="#pen"/></svg></div><div style="flex:1"><div style="font-size:16px;font-weight:600">Writing your notes…</div><div class="shim" style="height:9px;width:80%;margin-top:8px"></div></div></div>
+ <div style="margin-top:18px;border-top:1px solid #e7e7ea;padding-top:16px;font-size:15px;font-weight:600">Missed call<div style="font-size:13px;color:#66666c;font-weight:400;margin-top:4px">They chose “Opening hours”.</div></div>
+ <div style="margin-top:16px;border-top:1px solid #e7e7ea;padding-top:16px;font-size:15px;font-weight:600">Sophie Tremblay veut la chambre 2<div style="font-size:13px;color:#66666c;font-weight:400;margin-top:4px">Du 12 au 14 février, pour deux personnes.</div></div></div>
+</div>
+
+<!-- 6: the notes (the dashboard's real note) -->
+<div class="pc" id="pc-6">
+ <img class="full" src="../../tests/e2e/shots/dash-note.png" alt="">
+ <!-- the counter goes: the landing page ticks three more boxes over it -->
+ <div style="position:absolute;left:1120px;top:238px;width:110px;height:26px;background:#f6f6f7"></div>
+</div>
+<div class="ph" id="phone-6"><img class="full" src="../../tests/e2e/shots/dash-note-phone.png" alt="" style="margin-top:40px"></div>
+</body>
+</html>

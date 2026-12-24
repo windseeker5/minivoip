@@ -61,7 +61,7 @@ document.querySelectorAll("[data-copy-code]").forEach(function (btn) {
 // The voice wave behind the hero's steps: one faint grey signal behind the
 // line (the line carries the colour). There is no sound before the visitor
 // taps Call us, so it starts at Call us, when it is pressed, and runs on with
-// the line to each next step (the times in globals.css), up to the screen.
+// the line to each next step (the times in globals.css), up to the notes.
 // Then it keeps moving like a voice while it is on screen. With less motion it
 // is drawn once, in full.
 (function () {
@@ -75,7 +75,7 @@ document.querySelectorAll("[data-copy-code]").forEach(function (btn) {
 
   // When each step lights up, and when Call us is pressed (s), as in
   // globals.css.
-  var lit = [1.2, 2.2, 3.5, 4.8, 6.2];
+  var lit = [1.2, 2.2, 3.5, 4.8, 6.2, 7.5];
   var pressed = 2.65;
   function smooth(a, b, x) {
     var f = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -104,7 +104,7 @@ document.querySelectorAll("[data-copy-code]").forEach(function (btn) {
       var r = ic.getBoundingClientRect();
       return vertical ? r.top + r.height / 2 - box.top : r.left + r.width / 2 - box.left;
     });
-    // From Call us to the screen, behind the icons too, so it reads as one
+    // From Call us to the notes, behind the icons too, so it reads as one
     // signal; under an icon the bars stay within it.
     var from = nodes[1], to = nodes[nodes.length - 1];
     seed = 29;
@@ -190,4 +190,102 @@ document.querySelectorAll("[data-copy-code]").forEach(function (btn) {
   }).observe(canvas);
   document.addEventListener("visibilitychange", go);
   go();
+})();
+
+// The call loop in the colour band: one call in six shots on the owner's
+// computer and phone (pages/home.templ callLoop, globals.css .lp-loop). It
+// plays while the band is on screen and lights the band's steps with it. It
+// is set on shot 1 just before it comes into view, and picks up where it was
+// if it comes back within 30 s; off screen it stops. With less motion it
+// stays on shot 6, the notes, as the page was sent.
+(function () {
+  var loop = document.querySelector("[data-call-loop]");
+  if (!loop) return;
+  var steps = document.querySelectorAll("[data-loop-steps] > *");
+  var still = matchMedia("(prefers-reduced-motion: reduce)");
+  // Shot, how long it plays (ms), and the step it lights: a fast slideshow,
+  // about 13 s. Shot 6 holds on the notes after the last tick, then it goes
+  // straight back to the ring.
+  var shots = [
+    [1, 1800, 1],
+    [2, 1700, 2],
+    [3, 1900, 3],
+    [4, 2300, 4],
+    [5, 900, 5],
+    [6, 4000, 5],
+  ];
+  var at = -1, timer = 0, began = 0, left = 0, shown = false, gone = 0;
+
+  // light shows step's title, label and line.
+  function light(step) {
+    steps.forEach(function (card, i) {
+      card.classList.toggle("is-now", i + 1 === step);
+    });
+  }
+  function show(k) {
+    loop.dataset.shot = shots[k][0];
+    light(shots[k][2]);
+  }
+  function run(ms) {
+    began = Date.now();
+    left = ms;
+    timer = setTimeout(next, ms);
+  }
+  function next() {
+    at = (at + 1) % shots.length;
+    show(at);
+    run(shots[at][1]);
+  }
+  function stop() {
+    if (!timer) return;
+    clearTimeout(timer);
+    timer = 0;
+    left = Math.max(0, left - (Date.now() - began));
+  }
+  // ready sets shot 1, still, before the band is seen, so it never cuts in
+  // from the notes.
+  function ready() {
+    at = 0;
+    show(0);
+    left = shots[0][1];
+  }
+  function rest() {
+    stop();
+    at = -1;
+    delete loop.dataset.play;
+    delete loop.dataset.paused;
+    loop.dataset.shot = 6;
+    light(steps.length);
+  }
+  function go() {
+    if (still.matches) return rest();
+    var on = shown && !document.hidden;
+    if (on && !timer) {
+      if (at < 0 || (gone && Date.now() - gone > 30000)) {
+        // From the start: drop data-play first so every move starts over.
+        delete loop.dataset.play;
+        void loop.offsetWidth;
+        ready();
+      }
+      gone = 0;
+      loop.dataset.play = "";
+      delete loop.dataset.paused;
+      // A stopped shot goes on where it was: its moves were only paused.
+      run(left > 0 ? left : shots[at][1]);
+    } else if (!on && timer) {
+      stop();
+      loop.dataset.paused = "";
+      if (!shown) gone = Date.now();
+    }
+  }
+  // Just before the band comes into view, set it on shot 1.
+  new IntersectionObserver(function (seen) {
+    if (seen[0].isIntersecting && at < 0 && !still.matches) ready();
+  }, { rootMargin: "0px 0px 300px 0px" }).observe(loop);
+  new IntersectionObserver(function (seen) {
+    shown = seen[0].isIntersecting;
+    go();
+  }, { threshold: 0.35 }).observe(loop);
+  document.addEventListener("visibilitychange", go);
+  still.addEventListener("change", go);
 })();

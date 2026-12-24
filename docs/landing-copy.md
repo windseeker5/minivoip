@@ -1,6 +1,6 @@
 # Landing page copy
 
-Last update: 2026-11-04 · Source of truth for the words on `/` (`pages/home.templ`). Context: [../.agents/product-marketing.md](../.agents/product-marketing.md).
+Last update: 2026-12-23 · Source of truth for the words on `/` (`pages/home.templ`). Context: [../.agents/product-marketing.md](../.agents/product-marketing.md).
 Look: "Voice" (with the Spectrum colour band and the Swiss code example), picked by Ken on 2026-10-25 from ten mocks (DESIGN.md "Landing page"). Changes to the words are noted below.
 
 ## The message (Ken, 2026-10-31)
@@ -21,18 +21,25 @@ Ken, 2026-11-01: say plainly what it is for the owner, so anyone gets it. No app
 - Sub: They tap Call us on your site, your phone rings, and you talk. No phone number needed, and yours stays private.
 - CTA: Get my line · Call us (minivoip's own line, its phone rings once in a while, `MINIVOIP_CALL_LINE`; without it: See how it works)
 - Microcopy: $2 a month · No phone line · Nothing to install
-- Five steps under it, each an icon on one line, lighting up one after the other when the page opens:
+- Six steps under it, each an icon on one line, lighting up one after the other when the page opens:
   1. A visitor is on your website
   2. They tap Call us
   3. Your phone rings
   4. You talk, live · “Hi, it's Marie!”
   5. Show them your screen · Premium
+  6. Notes written for you · Premium (added 2026-12-23, so the notes are seen before anyone scrolls)
   On a phone the steps come right under the headline, then the sub and the buttons.
 
-## Then your own phone rings (the colour band)
-- Heading: Then your own phone rings.
-- Text: Or your computer, when you're at your desk with a headset. You see what they chose before you answer. Busy? They leave a voicemail and you get an alert.
-- Picture: the owner's phone ringing, "Someone chose “<the line's first ringing choice>”", and a "New voicemail · From your website · 0:38" alert.
+## A call on your computer and your phone (the colour band, `callLoop`)
+Ken, 2026-12-23: the page didn't show what amazed his first beta tester in a one-hour call (video, screens, whiteboard, and notes with next actions at the end), nor that the phone app and the computer are the same thing. Storyboard approved the same day: https://claude.ai/artifact/6fgv75AKKVWYTXHW5gC46q
+- No heading of its own (Ken, 2026-12-23: the hero already says it). Each step is the band's big title in turn, with a small "1 of 5" label (and "Premium" on 2 to 5) and one short line, changing with the screens (picture v4: https://claude.ai/artifact/Vzb7hAt9MpBhktgfAqNip5):
+  (Each title is set on two lines: "Your computer / and phone ring.", "You see / each other.", "You show / your screen.", "You draw / together.", "Every call, written / up for you.")
+  1. Your computer and phone ring. · Answer on whichever is closer. Same app on both.
+  2. You see each other. · Premium · Turn your camera on with one tap.
+  3. You show your screen. · Premium · Walk them through it from your computer.
+  4. You draw together. · Premium · One whiteboard, both of you drawing live.
+  5. Every call, written up for you. · Premium · For every call, you get the transcript, a summary and the to-do list from that call. (Ken: say what you get, not "the call is recorded".)
+- Picture: a fast slideshow of one call, about 2 s a step and 4 s on the notes (no bars, no Pause: Ken, 2026-12-23). The computer's browser window and the phone app, side by side on the same line, clearly bigger than the band (it is about 70% of the computer's height) so they stand out above and below it: both ring ("They chose Talk to Joe") → video with Marc (real-looking made-up faces) → your screen, on the computer (the phone dims: phones can't share their screen) → the same whiteboard on both → hang up, "Writing your notes…" → the note; the phone fades away and the computer zooms in on Next actions. The sample business is Joe's B&B and the caller is Marc (made-up, like the dashboard preview). With less motion, the notes show still.
 
 ## How it works (`stages`)
 - Heading: It filters. You answer. You show them.

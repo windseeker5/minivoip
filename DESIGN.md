@@ -66,7 +66,7 @@ directions, and asked for ten. Ten mocks each held to a top site were shown
 (https://claude.ai/artifact/8AZNbvGtZWkXWjugauaBTM); he liked 2 Spectrum, 6 Voice, 8 Swiss and 10 Signal, and
 chose **6 Voice**, held to ElevenLabs and Spotify, with two borrowed pieces: **Spectrum**'s logo-colour field (held to
 Stripe), used once, and **Swiss**'s line of code to paste (held to Vercel). Built in `pages/home.templ`
-(`pages/voice.go`, `assets/js/landing.js`); the words are in `docs/landing-copy.md`.
+(`assets/js/landing.js`); the words are in `docs/landing-copy.md`.
 
 - **Type:** Funnel Display for headings (`.lp-display`) and Funnel Sans for text, loaded by the page itself (the
   rest of the site keeps Onest). Headlines semibold, tight (`tracking-[-0.04em]`): hero 88px, sections 60px.
@@ -78,17 +78,24 @@ Stripe), used once, and **Swiss**'s line of code to paste (held to Vercel). Buil
 - **Hero (`hero`, `heroSteps`):** centred on a computer, like the steps and the band under it (Ken, 2026-11-01:
   a left headline over centred steps looked unaligned); left-aligned on a phone. Headline 84px on a computer, a
   line in the logo's colours under "in one click.", then sub, buttons (Get my line, and "Call us" whose orange phone rings every 6 s with a soft
-  orange ring around the button) and price line, then five steps on one line (`.lp-steps`): 64px round icons with
+  orange ring around the button) and price line, then six steps on one line (`.lp-steps`), the last "Notes done for you" (2026-12-23): 64px round icons with
   a hairline ring, their words under them, joined by a 2px grey line that fills in the logo's colours; behind the
   line, one faint grey voice wave (`--wave`, #ececef; 150px band, drawn on a canvas by `landing.js`) from Call us
   to the screen, passing behind the icons so it reads as one signal (Ken, 2026-11-01: colourful bars were too
-  loud); no wave before Call us (there is no sound before the visitor taps) or after the screen; Call us is the orange
+  loud); no wave before Call us (there is no sound before the visitor taps) or after the screen and the notes; Call us is the orange
   #f46422 circle, Premium an orange outline tag. On a phone the steps stack down the wave, right under the
   headline.
-- **Then your own phone rings (`phoneRings`):** a 32px-radius band with the gradient field, shorter than the
-  phone: the phone stands out of it by 80px above and below on a computer, below on a phone (Ken, 2026-11-01, for
-  depth). Ink text on the orange end, the owner's phone (the real app screen, with the line's first ringing
-  choice) and a voicemail alert.
+- **Answer on your computer or your phone (`callLoop`, 2026-12-23):** a 32px-radius band with the gradient field.
+  Left, ink words on the orange end: the heading, one line, then the call's five steps (2 to 5 tagged Premium); the
+  step being played is a white circle, the ones before it filled ink. Right, the owner's computer (a browser window on
+  `/app`, then `/dashboard/calls`, `/dashboard/notes`) and phone side by side, playing one call in six shots, about
+  17 s: both ring and the cursor and a finger go to Answer; video; the computer shares a screen (the phone steps back,
+  grey: phones can't share); both draw on the whiteboard (the lines draw themselves); hang up, "Writing your notes…";
+  the note, the phone slides away, the camera moves to Next actions and three boxes tick. On a computer the window
+  stands out of the band's top and the phone out of its bottom; on a phone the devices come after the words and only
+  the step being played shows, under a bar of the loop. It plays only on screen; with less motion it rests on the
+  note, every step lit. The screens are real app pages with a made-up caller (Marc, Joe's B&B), pictures in
+  `assets/landing/` made by `node scripts/landing-loop/render.mjs`; checked by `node tests/e2e/landing.mjs`.
 - **Sections:** centred heads (`sectionHead`) for the call grows, plans and questions; plans as one white card
   and one grey card (prices "planned"); the maker's quote large; three steps beside the code to paste
   (`.lp-code`, `your-business` highlighted) and a picture of the orange Call us button it makes.

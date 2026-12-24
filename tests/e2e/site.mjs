@@ -272,9 +272,9 @@ try {
   step = "landing";
   // The hero's five steps: all shown once their animation is over (8 s), the
   // line between them filled, and the faint voice wave drawn behind it.
-  await visitorSite.waitForTimeout(8500);
+  await visitorSite.waitForTimeout(9500);
   const steps = await visitorSite.evaluate(() => [...document.querySelectorAll("[data-hero-steps] .lp-step")].map((s) => getComputedStyle(s).opacity));
-  check(steps.length === 5 && steps.every((o) => o === "1"), `the hero's five steps all show (${steps.join(", ")})`);
+  check(steps.length === 6 && steps.every((o) => o === "1"), `the hero's six steps all show (${steps.join(", ")})`);
   // The Android app's QR code, in "Get the app": a link instead on a phone.
   await visitorSite.locator("[data-android-qr]").scrollIntoViewIfNeeded();
   check(await visitorSite.isVisible("[data-android-qr]") && !(await visitorSite.isVisible("[data-android-link]")), "the landing page's step 2 has the Android QR code");

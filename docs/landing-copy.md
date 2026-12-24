@@ -1,6 +1,6 @@
 # Landing page copy
 
-Last update: 2026-11-04 · Source of truth for the words on `/` (`pages/home.templ`). Context: [../.agents/product-marketing.md](../.agents/product-marketing.md).
+Last update: 2026-12-23 · Source of truth for the words on `/` (`pages/home.templ`). Context: [../.agents/product-marketing.md](../.agents/product-marketing.md).
 Look: "Voice" (with the Spectrum colour band and the Swiss code example), picked by Ken on 2026-10-25 from ten mocks (DESIGN.md "Landing page"). Changes to the words are noted below.
 
 ## The message (Ken, 2026-10-31)
@@ -21,18 +21,21 @@ Ken, 2026-11-01: say plainly what it is for the owner, so anyone gets it. No app
 - Sub: They tap Call us on your site, your phone rings, and you talk. No phone number needed, and yours stays private.
 - CTA: Get my line · Call us (minivoip's own line, its phone rings once in a while, `MINIVOIP_CALL_LINE`; without it: See how it works)
 - Microcopy: $2 a month · No phone line · Nothing to install
-- Five steps under it, each an icon on one line, lighting up one after the other when the page opens:
+- Six steps under it, each an icon on one line, lighting up one after the other when the page opens:
   1. A visitor is on your website
   2. They tap Call us
   3. Your phone rings
   4. You talk, live · “Hi, it's Marie!”
   5. Show them your screen · Premium
+  6. Notes done for you · Premium (added 2026-12-23, so the notes are seen before anyone scrolls)
   On a phone the steps come right under the headline, then the sub and the buttons.
 
-## Then your own phone rings (the colour band)
-- Heading: Then your own phone rings.
-- Text: Or your computer, when you're at your desk with a headset. You see what they chose before you answer. Busy? They leave a voicemail and you get an alert.
-- Picture: the owner's phone ringing, "Someone chose “<the line's first ringing choice>”", and a "New voicemail · From your website · 0:38" alert.
+## Answer on your computer or your phone (the colour band, `callLoop`)
+Ken, 2026-12-23: the page didn't show what amazed his first beta tester in a one-hour call (video, screens, whiteboard, and notes with next actions at the end), nor that the phone app and the computer are the same thing. Storyboard approved the same day: https://claude.ai/artifact/6fgv75AKKVWYTXHW5gC46q
+- Heading: Answer on your computer or your phone.
+- Text: Same app on both. Talk, show your screen, draw together. Hang up, and your notes are written for you.
+- Steps, lighting up with the loop: 1. Your computer and phone ring · 2. You see each other · Premium · 3. You show your screen · Premium · 4. You draw together · Premium · 5. Your notes are ready · Premium
+- Picture: a 17-second loop of one call, the computer's browser window and the phone app side by side: both ring ("They chose Talk to Joe") → video with Marc → your screen, on the computer (the phone dims: phones can't share their screen) → the same whiteboard on both → hang up, "Writing your notes…" → the note; the phone slides away and the computer zooms in on Next actions. The sample business is Joe's B&B and the caller is Marc (made-up, like the dashboard preview). With less motion, the last moment shows still.
 
 ## How it works (`stages`)
 - Heading: It filters. You answer. You show them.

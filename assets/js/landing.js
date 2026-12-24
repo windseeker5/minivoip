@@ -61,7 +61,7 @@ document.querySelectorAll("[data-copy-code]").forEach(function (btn) {
 // The voice wave behind the hero's steps: one faint grey signal behind the
 // line (the line carries the colour). There is no sound before the visitor
 // taps Call us, so it starts at Call us, when it is pressed, and runs on with
-// the line to each next step (the times in globals.css), up to the screen.
+// the line to each next step (the times in globals.css), up to the notes.
 // Then it keeps moving like a voice while it is on screen. With less motion it
 // is drawn once, in full.
 (function () {
@@ -75,7 +75,7 @@ document.querySelectorAll("[data-copy-code]").forEach(function (btn) {
 
   // When each step lights up, and when Call us is pressed (s), as in
   // globals.css.
-  var lit = [1.2, 2.2, 3.5, 4.8, 6.2];
+  var lit = [1.2, 2.2, 3.5, 4.8, 6.2, 7.5];
   var pressed = 2.65;
   function smooth(a, b, x) {
     var f = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -104,7 +104,7 @@ document.querySelectorAll("[data-copy-code]").forEach(function (btn) {
       var r = ic.getBoundingClientRect();
       return vertical ? r.top + r.height / 2 - box.top : r.left + r.width / 2 - box.left;
     });
-    // From Call us to the screen, behind the icons too, so it reads as one
+    // From Call us to the notes, behind the icons too, so it reads as one
     // signal; under an icon the bars stay within it.
     var from = nodes[1], to = nodes[nodes.length - 1];
     seed = 29;
@@ -190,4 +190,85 @@ document.querySelectorAll("[data-copy-code]").forEach(function (btn) {
   }).observe(canvas);
   document.addEventListener("visibilitychange", go);
   go();
+})();
+
+// The call loop in the colour band: one call in six shots on the owner's
+// computer and phone (pages/home.templ callLoop, globals.css .lp-loop). It
+// plays while the band is on screen, from shot 1 each time it comes back, and
+// lights the band's steps with it. With less motion it stays on shot 6, the
+// notes, as the page was sent.
+(function () {
+  var loop = document.querySelector("[data-call-loop]");
+  if (!loop) return;
+  var steps = document.querySelectorAll("[data-loop-steps] li");
+  var bar = document.querySelector("[data-loop-bar]");
+  var still = matchMedia("(prefers-reduced-motion: reduce)");
+  // Shot, how long it plays (ms), and the step it lights. Shot 0 is a short
+  // blank between two loops.
+  var shots = [
+    [1, 2600, 1],
+    [2, 3000, 2],
+    [3, 3000, 3],
+    [4, 3400, 4],
+    [5, 1600, 5],
+    [6, 4600, 5],
+    [0, 500, 5],
+  ];
+  var total = shots.reduce(function (n, s) { return n + s[1]; }, 0);
+  var at = -1, timer = 0, shown = false;
+
+  function light(step) {
+    steps.forEach(function (li, i) {
+      li.classList.toggle("is-done", i + 1 < step);
+      li.classList.toggle("is-now", i + 1 === step);
+    });
+  }
+  function show(k) {
+    var s = shots[k];
+    loop.dataset.shot = s[0];
+    light(s[2]);
+    if (!bar) return;
+    var before = 0;
+    for (var i = 0; i < k; i++) before += shots[i][1];
+    bar.style.transition = "none";
+    bar.style.width = (before / total) * 100 + "%";
+    void bar.offsetWidth;
+    bar.style.transition = "width " + s[1] + "ms linear";
+    bar.style.width = ((before + s[1]) / total) * 100 + "%";
+  }
+  function next() {
+    at = (at + 1) % shots.length;
+    show(at);
+    timer = setTimeout(next, shots[at][1]);
+  }
+  function rest() {
+    clearTimeout(timer);
+    timer = 0;
+    at = -1;
+    delete loop.dataset.play;
+    loop.dataset.shot = 6;
+    light(steps.length);
+    if (bar) {
+      bar.style.transition = "none";
+      bar.style.width = "100%";
+    }
+  }
+  function go() {
+    if (still.matches) return rest();
+    if (!shown || document.hidden) {
+      clearTimeout(timer);
+      timer = 0;
+      at = -1;
+      return;
+    }
+    if (timer) return;
+    loop.dataset.play = "";
+    next();
+  }
+  new IntersectionObserver(function (seen) {
+    shown = seen[0].isIntersecting;
+    go();
+  }, { threshold: 0.35 }).observe(loop);
+  document.addEventListener("visibilitychange", go);
+  still.addEventListener("change", go);
 })();

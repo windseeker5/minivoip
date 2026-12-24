@@ -82,14 +82,17 @@ func TestHomeCallLoop(t *testing.T) {
 		t.Fatal(err)
 	}
 	page := b.String()
-	if !strings.Contains(page, "Answer on your computer or your phone.") || !strings.Contains(page, "Same app on both.") {
-		t.Error("the band should say you answer on your computer or your phone, the same app")
+	if strings.Contains(page, "Answer on your computer or your phone.") || !strings.Contains(page, "Same app on both.") {
+		t.Error("the band has no heading of its own; its first step says it's the same app on both")
+	}
+	if !strings.Contains(page, "Every call, written up for you.") || !strings.Contains(page, "the transcript, a summary and the to-do list") || strings.Contains(page, "The call is recorded") {
+		t.Error("the band's last step says what you get after every call: transcript, summary, to-do list")
 	}
 	if !strings.Contains(page, `data-call-loop data-shot="6"`) || !strings.Contains(page, "voip.example/dashboard/notes") {
 		t.Error("the loop should rest on its last shot, the notes, in this site's address")
 	}
-	if strings.Count(page, `class="is-done"`) != len(loopSteps)-1 || strings.Count(page, `class="is-now"`) != 1 || !strings.Contains(page, "Your notes are ready") {
-		t.Error("as sent, every step of the band is lit and the notes are the one now")
+	if strings.Count(page, `lp-card is-now`) != 1 || strings.Count(page, `class="lp-card"`) != len(loopSteps)-1 || !strings.Contains(page, "5 of 5") {
+		t.Error("as sent, the band shows its last step, the notes, with every bar filled")
 	}
 	pics := regexp.MustCompile(`/assets/landing/([a-z0-9-]+\.webp)`).FindAllStringSubmatch(page, -1)
 	if len(pics) != 11 {

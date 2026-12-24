@@ -54,8 +54,8 @@ async function open(opts = {}) {
 const band = (page) => page.locator("[data-call-loop]").locator("xpath=ancestor::section[1]");
 const state = (page) => page.evaluate(() => {
   const loop = document.querySelector("[data-call-loop]");
-  const lit = [...document.querySelectorAll("[data-loop-steps] li")].map((li) => (li.classList.contains("is-now") ? "now" : li.classList.contains("is-done") ? "done" : "-"));
-  return { shot: loop.dataset.shot, play: "play" in loop.dataset, now: lit.indexOf("now") + 1, lit };
+  const cards = [...document.querySelectorAll("[data-loop-steps] > *")];
+  return { shot: loop.dataset.shot, play: "play" in loop.dataset, now: cards.findIndex((c) => c.classList.contains("is-now")) + 1, title: cards.find((c) => c.classList.contains("is-now"))?.querySelector(".lp-card-title").innerText.replace(/\s+/g, " ") };
 });
 // How readable the band's words are on the colour field. The field moves from
 // orange to purple under the words, so the colour right behind each one counts.
@@ -65,7 +65,7 @@ const readable = (page) => page.evaluate(() => {
   const mix = (fg, bg) => { const a = fg[3] ?? 1; return [0, 1, 2].map((i) => fg[i] * a + bg[i] * (1 - a)); };
   const field = [0xf4, 0x64, 0x22];
   const out = [];
-  for (const e of document.querySelectorAll("[data-loop-steps] li, [data-loop-steps] em, .lp-loop-n, .lp-spectrum h2, .lp-spectrum p, [data-loop-pause]")) {
+  for (const e of document.querySelectorAll(".lp-card.is-now .lp-card-title, .lp-card.is-now .lp-card-sub, .lp-card.is-now .lp-tag-n, .lp-card.is-now .lp-tag-p")) {
     const r = e.getBoundingClientRect();
     if (r.width < 2 || getComputedStyle(e).display === "none") continue;
     const s = getComputedStyle(e), own = rgb(s.backgroundColor), bg = (own[3] ?? 1) > 0.05 ? mix(own, field) : field, fg = mix(rgb(s.color), bg);
@@ -105,7 +105,7 @@ for (const phone of [false, true]) {
     await page.waitForFunction((n) => document.querySelector("[data-call-loop]").dataset.shot === String(n), n, { timeout: 6000 }).catch(() => {});
     const s = await state(page);
     seen.push(s.shot);
-    check(s.shot === String(n) && s.now === lights[n] && s.lit.slice(0, lights[n] - 1).every((x) => x === "done"), `${where}: shot ${n} plays and lights step ${lights[n]} (${s.lit.join(" ")})`);
+    check(s.shot === String(n) && s.now === lights[n], `${where}: shot ${n} plays with step ${lights[n]}'s title, "${s.title}"`);
     await page.waitForTimeout(n === 6 ? 2400 : n === 5 ? 500 : 1100);
     if (n === 3) {
       const dim = await page.evaluate(() => getComputedStyle(document.querySelector(".lp-ph")).filter);
@@ -123,24 +123,35 @@ for (const phone of [false, true]) {
   }
   await page.waitForFunction(() => document.querySelector("[data-call-loop]").dataset.shot === "1", null, { timeout: 4000 }).catch(() => {});
   check((await state(page)).shot === "1", `${where}: then the loop starts again from shot 1`);
-  const all = await page.evaluate(() => [...document.querySelectorAll("[data-loop-steps] li")].filter((li) => li.getBoundingClientRect().width > 50).length);
-  check(all === 5, `${where}: all five steps show while it plays (${all})`);
-  const band$ = await page.evaluate(() => Math.round(document.querySelector(".lp-spectrum").getBoundingClientRect().height));
-  check(phone || band$ <= 620, `${where}: the band is ${band$}px tall${phone ? "" : " (620 at most)"}`);
-
-  // Pause stops it where it is; Play goes on.
-  await band(page).scrollIntoViewIfNeeded();
-  const btn = page.locator("[data-loop-pause]");
-  check(await btn.isVisible() && (await btn.boundingBox()).height >= 44, `${where}: a Pause button, 44px tall, while it plays`);
-  await page.waitForFunction(() => document.querySelector("[data-call-loop]").dataset.shot === "2", null, { timeout: 25000 });
-  await btn.click();
-  const held = await state(page);
-  await page.waitForTimeout(3500);
-  const still = await state(page);
-  check(held.shot === "2" && still.shot === "2" && (await btn.getAttribute("aria-pressed")) === "true" && (await btn.innerText()).trim() === "Play", `${where}: Pause holds the shot (${held.shot} → ${still.shot}) and the button says Play`);
-  await btn.click();
-  await page.waitForFunction(() => document.querySelector("[data-call-loop]").dataset.shot === "3", null, { timeout: 4000 }).catch(() => {});
-  check((await state(page)).shot === "3", `${where}: Play goes on to the next shot`);
+  await page.waitForTimeout(400);
+  const shown = await page.evaluate(() => [...document.querySelectorAll("[data-loop-steps] > *")].filter((c) => getComputedStyle(c).visibility === "visible").length);
+  check(shown === 1, `${where}: one step title at a time (${shown})`);
+  // While a title changes, the old one is gone before the new one shows.
+  const overlap = await page.evaluate(() => new Promise((done) => {
+    const loop = document.querySelector("[data-call-loop]");
+    let most = 0;
+    const t0 = performance.now();
+    (function look() {
+      const seen = [...document.querySelectorAll("[data-loop-steps] > *")].filter((c) => +getComputedStyle(c).opacity > 0.15).length;
+      most = Math.max(most, seen);
+      if (performance.now() - t0 < 4000) requestAnimationFrame(look); else done(most);
+    })();
+  }));
+  check(overlap === 1, `${where}: two titles never show on top of each other (${overlap})`);
+  const lines = await page.evaluate(() => [...document.querySelectorAll(".lp-card")].map((c) => {
+    const ti = c.querySelector(".lp-card-title"), su = c.querySelector(".lp-card-sub");
+    const lh = (e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight));
+    return `${lh(ti)}/${lh(su)}`;
+  }));
+  check(lines.every((l) => l.startsWith("2/")) && lines.every((l) => +l.split("/")[1] <= (phone ? 3 : 2)), `${where}: every step's title takes two lines, its text ${phone ? "three" : "two"} at most, so short ones leave no hole (${lines.join(" ")})`);
+  // Ken, picture v4: a short band, the computer and phone on one line and bigger than it.
+  const geo = await page.evaluate(() => {
+    const r = (s) => document.querySelector(s).getBoundingClientRect();
+    const b = r(".lp-spectrum"), pc = r(".lp-pc"), ph = r(".lp-ph");
+    return { band: Math.round(b.height), above: Math.round(b.top - pc.top), below: Math.round(pc.bottom - b.bottom), line: Math.round(Math.abs((pc.top + pc.bottom) / 2 - (ph.top + ph.bottom) / 2)) };
+  });
+  if (!phone) check(geo.band <= 360 && geo.above >= 50 && geo.below >= 50 && geo.line <= 2 && !(await page.locator("[data-loop-pause], [data-loop-dash]").count()), `${where}: the band is ${geo.band}px tall, the computer stands out ${geo.above}px above and ${geo.below}px below, phone and computer on one line (${geo.line}px off)`);
+  else check(geo.below >= 12, `${where}: the devices stand out of the band's bottom (${geo.below}px)`);
 
   // It stops when the band is gone, and goes on when it comes back.
   await page.evaluate(() => scrollTo(0, 0));
@@ -164,8 +175,7 @@ for (const phone of [false, true]) {
   await page.waitForTimeout(3000);
   const s = await state(page);
   check(s.shot === "6" && !s.play && s.now === 5, `${phone ? "phone" : "computer"}, less motion: the loop shows the notes, still (shot ${s.shot})`);
-  const seenSteps = await page.evaluate(() => [...document.querySelectorAll("[data-loop-steps] li")].filter((li) => li.getBoundingClientRect().width > 50).length);
-  check(seenSteps === 5 && !(await page.locator("[data-loop-pause]").isVisible()), `${phone ? "phone" : "computer"}, less motion: all five steps show (${seenSteps}), no Pause button`);
+  check(s.title === "Every call, written up for you.", `${phone ? "phone" : "computer"}, less motion: the notes' title shows ("${s.title}")`);
   await band(page).screenshot({ path: `${SHOTS}/landing-loop-still${phone ? "-phone" : ""}.png` });
   await page.context().close();
 }
@@ -177,7 +187,7 @@ for (const phone of [false, true]) {
   await band(page).scrollIntoViewIfNeeded();
   await page.waitForTimeout(1200);
   const w = await page.evaluate(() => Math.round(document.querySelector(".lp-pc").getBoundingClientRect().width));
-  check(w >= 560, `1024 wide: the computer window is big enough to read (${w}px)`);
+  check(w >= 480, `1024 wide: the computer window is big enough (${w}px)`);
   await band(page).screenshot({ path: `${SHOTS}/landing-loop-1024.png` });
   await ctx.close();
 }

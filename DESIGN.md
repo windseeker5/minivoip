@@ -85,21 +85,25 @@ Stripe), used once, and **Swiss**'s line of code to paste (held to Vercel). Buil
   loud); no wave before Call us (there is no sound before the visitor taps) or after the screen and the notes; Call us is the orange
   #f46422 circle, Premium an orange outline tag with darker orange words (#c2410c, 5:1 on white). On a phone the steps stack down the wave, right under the
   headline.
-- **Answer on your computer or your phone (`callLoop`, 2026-12-23):** a 32px-radius band with the gradient field, about
-  610px tall on a computer (Ken: the first one was too tall). Left, ink words on the orange end: the heading (44px), one
-  line, then the call's five steps, always all shown (2 to 5 tagged Premium, white on ink); the step being played is a
-  white circle, the ones before it filled ink, lit at the same pace as the screens. Right, the owner's computer (a
-  browser window on `/app`, then `/dashboard/calls`, `/dashboard/notes`) and an Android phone drawn as phones are made
-  today (corners about 13% of its width, a thin black bezel, a punch-hole camera, a side button; only Android rings full
-  screen). A fast slideshow of one call, about 12 s: both ring and the cursor and a finger go to Answer; video, with
-  real (made-up) faces; the computer shares a screen (the phone steps back, grey: phones can't share); both draw on the
-  whiteboard (the lines draw themselves); hang up, "Writing your notes…"; the note, the phone slides away, the camera
-  moves to Next actions and three boxes tick. The call screens are in the app's current look (a big stage, "You" small,
-  square buttons with their words). Below 1280 px the devices come between the words and the steps. It is set on shot 1
-  just before it is seen, plays only on screen, picks up where it was within 30 s, and has a Pause button; with less
-  motion it rests on the note. Pictures in `assets/landing/` made by `node scripts/landing-loop/render.mjs` from
-  `scripts/landing-loop/screens.html` (faces: `src/marc.jpg`, `src/joe.jpg`, made-up people made with fal.ai); checked
-  by `node tests/e2e/landing.mjs`.
+- **A call on your computer and your phone (`callLoop`, 2026-12-23, picture v4 and Ken's red box):** a short 32px-radius
+  band with the gradient field, its height set at 25% of its width (320px at full width), whatever the words, so the
+  owner's computer and phone are clearly bigger than it and stand out about 15% above and below (Ken: the relief of the
+  first version). No heading of its own (the hero already says it; a hidden heading and list keep it for screen
+  readers), no progress bars and no Pause button (Ken removed them). Left: one step at a time as the band's big title
+  (Funnel Display, about 52px, always two lines, the break set in `loopSteps`), a white "1 of 5" label (with a black
+  "Premium" label on 2 to 5) and one short line; the five steps share one place, and the old one goes before the new
+  one comes. Right: a browser window on `/app`, `/dashboard/calls`, `/dashboard/notes` and an Android phone drawn as
+  phones are made today (corners about 11% of its width, a thin black bezel, a punch-hole camera, side keys), side by
+  side and centred on the same line, with a layered shadow. On a phone the devices come under the words and stand out
+  of the band's bottom. The band is a size container (`.lp-spectrum`): sizes in cqw on `.lp-band` follow the band, not
+  the window. A fast slideshow of one call, about 13 s: both ring and the cursor and a finger go to Answer; video, with
+  made-up faces; the computer shares a screen (the phone steps back, grey: phones can't share); both draw on the
+  whiteboard (the lines draw themselves); hang up, "Writing your notes…"; the note (step 5, "Every call, written up
+  for you", 4 s), the phone fades away, the computer moves to the middle, the camera goes to Next actions and three
+  boxes tick; then straight back to the ring. It is set on shot 1 just before it is seen, plays only on screen, picks
+  up where it was within 30 s; with less motion it rests on the notes, ticked. Pictures in `assets/landing/` made by
+  `node scripts/landing-loop/render.mjs` from `scripts/landing-loop/screens.html` (faces: `src/marc.jpg`, `src/joe.jpg`,
+  made-up people made with fal.ai); checked by `node tests/e2e/landing.mjs`.
 - **Sections:** centred heads (`sectionHead`) for the call grows, plans and questions; plans as one white card
   and one grey card (prices "planned"); the maker's quote large; three steps beside the code to paste
   (`.lp-code`, `your-business` highlighted) and a picture of the orange Call us button it makes.

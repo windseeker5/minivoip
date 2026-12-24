@@ -233,15 +233,17 @@ templ heroSteps() {
 
 // loopSteps are the band's steps, lit one after the other by the call loop
 // (landing.js): shots 5 and 6 both light the last one.
+// Each title is set on two lines (Line1, Line2), so every step is the same
+// height and a short one leaves no hole.
 var loopSteps = []struct {
-	Text    string
-	Premium bool
+	Line1, Line2, Sub string
+	Premium           bool
 }{
-	{"Your computer and phone ring", false},
-	{"You see each other", true},
-	{"You show your screen", true},
-	{"You draw together", true},
-	{"Your notes are ready", true},
+	{"Your computer", "and phone ring.", "Answer on whichever is closer. Same app on both.", false},
+	{"You see", "each other.", "Turn your camera on with one tap.", true},
+	{"You show", "your screen.", "Walk them through it from your computer.", true},
+	{"You draw", "together.", "One whiteboard, both of you drawing live.", true},
+	{"Every call, written", "up for you.", "For every call, you get the transcript, a summary and the to-do list from that call.", true},
 }
 
 // siteHost is the site's address without its scheme, for the browser bar.
@@ -256,14 +258,32 @@ func siteHost(site string) string {
 // are drawn here. Without the script, or with less motion, the last shot shows
 // still: the notes, on both.
 templ callLoop(site string) {
-	<section class="px-3 pt-20 pb-20 sm:px-6 sm:pt-24 lg:pt-28 lg:pb-28">
+	<section class="px-3 pt-16 pb-20 sm:px-6 lg:pt-28 lg:pb-24" aria-labelledby="loop-title">
 		<div class="lp-spectrum mx-auto max-w-[1280px]">
-			<div class="relative z-[1] grid items-center gap-8 px-6 pt-10 pb-10 sm:px-10 sm:pt-12 xl:grid-cols-[minmax(0,23rem)_minmax(0,1fr)] xl:grid-rows-[auto_auto] xl:gap-x-12 xl:gap-y-0 xl:px-14 xl:py-12">
-				<div class="text-[#0c0c0d] xl:col-start-1 xl:row-start-1 xl:self-end">
-					<h2 class="lp-display text-[2.25rem] leading-[1.02] font-semibold tracking-[-0.035em] text-balance sm:text-5xl xl:text-[2.75rem]">Answer on your computer or your phone.</h2>
-					<p class="mt-4 text-base/relaxed font-medium sm:text-lg/relaxed">Same app on both. Talk, show your screen, draw together. Hang up, and your notes are written for you.</p>
+			<div class="lp-band relative z-[1]">
+				<div class="text-[#0c0c0d]">
+					<h2 id="loop-title" class="sr-only">A call on your computer and your phone</h2>
+					<ol class="sr-only">
+						for _, st := range loopSteps {
+							<li>{ st.Line1 } { st.Line2 } { st.Sub }</li>
+						}
+					</ol>
+					<div class="lp-cards" data-loop-steps aria-hidden="true">
+						for i, st := range loopSteps {
+							<div class={ "lp-card", templ.KV("is-now", i == len(loopSteps)-1) }>
+								<div class="lp-tags">
+									<span class="lp-tag-n">{ fmt.Sprintf("%d of %d", i+1, len(loopSteps)) }</span>
+									if st.Premium {
+										<span class="lp-tag-p">Premium</span>
+									}
+								</div>
+								<p class="lp-display lp-card-title">{ st.Line1 }<br/>{ st.Line2 }</p>
+								<p class="lp-card-sub">{ st.Sub }</p>
+							</div>
+						}
+					</div>
 				</div>
-				<div class="lp-loop xl:col-start-2 xl:row-span-2 xl:row-start-1" data-call-loop data-shot="6" aria-hidden="true">
+				<div class="lp-loop" data-call-loop data-shot="6" aria-hidden="true">
 					<div class="lp-pc">
 						<div class="lp-pc-bar">
 							<i></i><i></i><i></i>
@@ -303,25 +323,6 @@ templ callLoop(site string) {
 							<div class="lp-p lp-p6"><img src="/assets/landing/phone-6.webp" alt="" width="390" height="844" loading="lazy" decoding="async"/></div>
 						</div>
 					</div>
-				</div>
-				<div class="text-[#0c0c0d] xl:col-start-1 xl:row-start-2 xl:self-start">
-					<ol class="lp-loop-steps" data-loop-steps>
-						for i, st := range loopSteps {
-							<li class={ templ.KV("is-done", i < len(loopSteps)-1), templ.KV("is-now", i == len(loopSteps)-1) }>
-								<span class="lp-loop-n" aria-hidden="true">{ fmt.Sprint(i + 1) }</span>
-								<span>
-									{ st.Text }
-									if st.Premium {
-										<em>Premium</em>
-									}
-								</span>
-							</li>
-						}
-					</ol>
-					<button type="button" class="lp-loop-pause" data-loop-pause hidden aria-pressed="false">
-						<svg viewBox="0 0 24 24" aria-hidden="true"><path class="lp-ico-pause" d="M9 5v14M15 5v14"></path><path class="lp-ico-play" d="M8 5.5v13l10.5-6.5z"></path></svg>
-						<span data-loop-pause-label>Pause</span>
-					</button>
 				</div>
 			</div>
 		</div>

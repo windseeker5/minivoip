@@ -30,12 +30,16 @@ Ken, 2026-11-01: say plainly what it is for the owner, so anyone gets it. No app
   6. Notes written for you · Premium (added 2026-12-23, so the notes are seen before anyone scrolls)
   On a phone the steps come right under the headline, then the sub and the buttons.
 
-## Answer on your computer or your phone (the colour band, `callLoop`)
+## A call on your computer and your phone (the colour band, `callLoop`)
 Ken, 2026-12-23: the page didn't show what amazed his first beta tester in a one-hour call (video, screens, whiteboard, and notes with next actions at the end), nor that the phone app and the computer are the same thing. Storyboard approved the same day: https://claude.ai/artifact/6fgv75AKKVWYTXHW5gC46q
-- Heading: Answer on your computer or your phone.
-- Text: Same app on both. Talk, show your screen, draw together. Hang up, and your notes are written for you.
-- Steps, lighting up with the loop: 1. Your computer and phone ring · 2. You see each other · Premium · 3. You show your screen · Premium · 4. You draw together · Premium · 5. Your notes are ready · Premium
-- Picture: a fast 12-second slideshow of one call, all five steps shown and lit with it (a Pause button under them), the computer's browser window and the phone app side by side: both ring ("They chose Talk to Joe") → video with Marc (real-looking made-up faces) → your screen, on the computer (the phone dims: phones can't share their screen) → the same whiteboard on both → hang up, "Writing your notes…" → the note; the phone slides away and the computer zooms in on Next actions. The sample business is Joe's B&B and the caller is Marc (made-up, like the dashboard preview). With less motion, the last moment shows still.
+- No heading of its own (Ken, 2026-12-23: the hero already says it). Each step is the band's big title in turn, with a small "1 of 5" label (and "Premium" on 2 to 5) and one short line, changing with the screens (picture v4: https://claude.ai/artifact/Vzb7hAt9MpBhktgfAqNip5):
+  (Each title is set on two lines: "Your computer / and phone ring.", "You see / each other.", "You show / your screen.", "You draw / together.", "Every call, written / up for you.")
+  1. Your computer and phone ring. · Answer on whichever is closer. Same app on both.
+  2. You see each other. · Premium · Turn your camera on with one tap.
+  3. You show your screen. · Premium · Walk them through it from your computer.
+  4. You draw together. · Premium · One whiteboard, both of you drawing live.
+  5. Every call, written up for you. · Premium · For every call, you get the transcript, a summary and the to-do list from that call. (Ken: say what you get, not "the call is recorded".)
+- Picture: a fast slideshow of one call, about 2 s a step and 4 s on the notes (no bars, no Pause: Ken, 2026-12-23). The computer's browser window and the phone app, side by side on the same line, clearly bigger than the band (it is about 70% of the computer's height) so they stand out above and below it: both ring ("They chose Talk to Joe") → video with Marc (real-looking made-up faces) → your screen, on the computer (the phone dims: phones can't share their screen) → the same whiteboard on both → hang up, "Writing your notes…" → the note; the phone fades away and the computer zooms in on Next actions. The sample business is Joe's B&B and the caller is Marc (made-up, like the dashboard preview). With less motion, the notes show still.
 
 ## How it works (`stages`)
 - Heading: It filters. You answer. You show them.

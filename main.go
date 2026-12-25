@@ -178,6 +178,11 @@ func setupAssetsRoutes(mux *http.ServeMux) {
 		files = http.FileServer(http.Dir("./assets"))
 	}
 	assetHandler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Files only: no folder listings, and not the Go file that embeds them.
+		if p := r.URL.Path; p == "" || strings.HasSuffix(p, "/") || strings.HasSuffix(p, ".go") {
+			http.NotFound(w, r)
+			return
+		}
 		if development {
 			w.Header().Set("Cache-Control", "no-store")
 		} else if strings.HasPrefix(strings.TrimPrefix(r.URL.Path, "/"), "js/shadcn-templ-") {
@@ -245,7 +250,10 @@ func startRelay(db *store.Store) web.RelayInfo {
 		return web.RelayInfo{}
 	}
 	port, low, high := relayPorts()
-	if _, err := relay.Start(relay.Config{PublicIP: ip, Port: int(port), MinPort: low, MaxPort: high, Realm: host, Secret: secret}); err != nil {
+	// MINIVOIP_RELAY_BIND keeps `task dev`'s relay on this machine (127.0.0.1);
+	// the real one listens on every address, for the router's forwarded ports.
+	bind := os.Getenv("MINIVOIP_RELAY_BIND")
+	if _, err := relay.Start(relay.Config{PublicIP: ip, Listen: bind, Port: int(port), MinPort: low, MaxPort: high, Realm: host, Secret: secret}); err != nil {
 		fmt.Fprintln(os.Stderr, "relay:", err, "- calls use direct connections only")
 		return web.RelayInfo{}
 	}

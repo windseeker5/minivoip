@@ -116,7 +116,7 @@ func TestLogoShows(t *testing.T) {
 	l.Logo = "logo-0123456789abcdef0123456789abcdef.png"
 	src := `src="/logo/logo-0123456789abcdef0123456789abcdef.png"`
 	page := render(t, Call(l, 30, true))
-	if strings.Count(page, src) != 5 || strings.Contains(page, ">AP<") || strings.Contains(page, ">M<") {
+	if strings.Count(page, src) != 7 || strings.Contains(page, ">AP<") || strings.Contains(page, ">M<") {
 		t.Errorf("call page: %d logos, initials still there: %v", strings.Count(page, src), strings.Contains(page, ">AP<"))
 	}
 	if !strings.Contains(page, `"logo":"/logo/logo-0123456789abcdef0123456789abcdef.png"`) {

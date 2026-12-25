@@ -114,9 +114,9 @@ try {
   await caller.click('[data-key="1"]');
   await owner.waitForSelector('[data-action="decline"]:visible', { timeout: 30000 });
   await owner.click('[data-action="decline"]');
-  await caller.waitForSelector('[data-action="send-message"]:enabled', { timeout: 60000 });
+  await caller.waitForSelector('[data-call][data-state="recording"]', { timeout: 60000 });
   await caller.waitForTimeout(20000);
-  await caller.click('[data-action="send-message"]');
+  await caller.click("[data-vm-hangup]");
   await caller.waitForSelector("text=Message sent", { timeout: 15000 });
   const message = await finished("voicemail");
   show(message);

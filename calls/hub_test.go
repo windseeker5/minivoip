@@ -127,15 +127,19 @@ func TestVoicemailChoice(t *testing.T) {
 }
 
 func TestBusy(t *testing.T) {
-	srv := httptest.NewServer(NewHub(func(string) bool { return true }))
+	h := NewHub(func(string) bool { return true })
+	srv := httptest.NewServer(h)
 	defer srv.Close()
 	first := dial(t, srv, "visitor")
 	send(t, first, Message{Type: "call"})
 	expect(t, first, "ringing")
 
 	second := dial(t, srv, "visitor")
-	send(t, second, Message{Type: "call"})
-	expect(t, second, "busy")
+	send(t, second, Message{Type: "call", Option: "Book a room"})
+	token := expect(t, second, "busy").Token
+	if p, ok := h.UseVoicemailToken(token); !ok || p.Option != "Book a room" {
+		t.Fatalf("a busy line offers a message: %+v %v", p, ok)
+	}
 }
 
 // records collects the hub's finished calls.

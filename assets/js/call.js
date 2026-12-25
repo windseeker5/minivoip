@@ -1,5 +1,5 @@
 // Visitor's call window (/call/<line>), look A (DESIGN.md "Call window").
-// Plays the menu in the browser and writes its words out as they're said,
+// Plays the menu in the browser (looking like a phone call: the face, the name, the call's time),
 // then for a "ring" choice opens the call socket and a direct WebRTC call to
 // the owner's phone app. Ported from the Python proof of concept's widget.js.
 (function () {
@@ -11,9 +11,9 @@
 
   var phase = "idle"; // idle, menu, ringing, connecting, talking, voicemail, recording, sending, ended
   var seq = 0;        // bumps on every new call or hang-up, so old callbacks stop
-  var ws, pc, mic, callId, choice, stopRing, timerIv, countIv, ac, recorder, vmToken, stopMeter, unsent, meet, link;
+  var ws, pc, mic, callId, choice, stopRing, timerIv, countIv, ac, recorder, vmToken, stopMeter, unsent, meet, link, callIv, closeT;
   var MAX_MESSAGE_MS = 120000;
-  var waveBars = $$("[data-wave] i"), liveBars = $$("[data-live] i"), recBars = $$("[data-rec-wave] i");
+  var liveBars = $$("[data-live] i"), recBars = $$("[data-rec-wave] i");
 
   // Showing a screen needs a computer (and a Premium line: Basic has no button).
   var shareBtn = $("[data-share-btn]");
@@ -24,20 +24,26 @@
     $$("[data-back]").forEach(function (a) { a.href = document.referrer; a.hidden = false; });
   }
 
-  // Inside the Call button's window on our landing page (w.js): Back
-  // closes the window, the window grows while the stage is on, and it knows
-  // when a call is on (then Esc or a click beside it doesn't close it).
+  // Inside the Call button's window on a website (w.js, ?card): the card
+  // look, dark, sized to what it shows. Back closes the window, it becomes
+  // a slim bar while ringing and talking, it takes the whole page while the
+  // stage is on, and it knows when a call is on (then Esc or a click beside
+  // it doesn't close it). The messages say nothing private, so any page
+  // that put us in a frame may have them: w.js checks they come from us.
   var embedded = window.parent !== window, stageWas = false, busyWas = false;
+  var card = embedded && /[?&]card\b/.test(location.search), small = true;
   var BUSY = ["ringing", "connecting", "talking", "voicemail", "recording", "sending"];
   function tellPage(m) {
     if (!embedded) return;
     m.minivoip = true;
-    window.parent.postMessage(m, location.origin);
+    window.parent.postMessage(m, card ? "*" : location.origin);
   }
+  if (card) document.documentElement.dataset.look = "card";
   if (embedded) {
     $$("[data-back]").forEach(function (a) {
       // The window has its own × in that corner, so no back arrow there.
       a.hidden = a.classList.contains("cw-icon-btn");
+      if (card && !a.hidden) a.textContent = "Close";
       a.addEventListener("click", function (e) { e.preventDefault(); tellPage({ type: "close" }); });
     });
   }
@@ -61,6 +67,7 @@
     root.dataset.state = p;
     var busy = BUSY.indexOf(p) !== -1;
     if (busy !== busyWas) { busyWas = busy; tellPage({ type: "busy", on: busy }); }
+    if (p === "ringing") small = true;
     var view;
     $$("[data-show]").forEach(function (el) {
       el.hidden = el.dataset.show.split(" ").indexOf(p) === -1;
@@ -68,15 +75,42 @@
     });
     var f = view && view.querySelector("[data-focus]");
     if (f && !view.contains(document.activeElement)) f.focus({ preventScroll: true });
+    shape();
   }
+
+  // shape tells the website's window what to look like: "card" (the menu, a
+  // message, the end; the page behind is blurred), "bar" (ringing and
+  // talking, the page behind usable) or "big" (a camera, a screen or the
+  // whiteboard), and how tall the card's content is.
+  var shapeWas = "", heightWas = 0;
+  function shape() {
+    if (!card) return;
+    var calling = /^(ringing|connecting|talking)$/.test(phase);
+    // The end is a bar too for a moment, except a message that didn't go up.
+    var over = phase === "ended" && $("[data-end-kind]").dataset.endKind !== "unsent";
+    var s = stageWas ? "big" : (calling && small) || over ? "bar" : "card";
+    var html = document.documentElement;
+    html.dataset.shape = s;
+    $("[data-corner]").hidden = s !== "card";
+    $('[data-action="collapse"]').hidden = !calling;
+    $('[data-action="close"]').hidden = BUSY.indexOf(phase) !== -1;
+    var h = Math.ceil(root.getBoundingClientRect().height);
+    if (s === shapeWas && Math.abs(h - heightWas) < 2) return;
+    shapeWas = s;
+    heightWas = h;
+    tellPage({ type: "shape", shape: s, height: h });
+  }
+  if (card && window.ResizeObserver) new ResizeObserver(function () { shape(); }).observe(root);
   function status(t) { $("[data-status]").textContent = t; }
   function menuStatus(t) { $("[data-menu-status]").textContent = t; }
   function clock(s) { return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
 
   // ----------------------------------------------------------- the words
 
-  // writeOut puts text in el, one span per word, and returns a function that
-  // lights the words up to p (0 to 1) like the landing page: said, now, next.
+  // writeOut writes out what the voice says, once and still, like a caption
+  // (for a phone on silent, a muted laptop, someone hard of hearing), and
+  // follows the voice word by word so the choice being named lights up. The
+  // words themselves never light up (Ken, 2026-12-25).
   function writeOut(el, text, onWord) {
     el.textContent = "";
     var total = 0;
@@ -91,7 +125,6 @@
     var ends = spans.map(function (s) { n += s.textContent.length - 1; return n / (total || 1); });
     return function (p) {
       var now = p >= 1 ? -1 : ends.findIndex(function (e) { return p < e; });
-      spans.forEach(function (s, i) { s.className = now === -1 || i < now ? "said" : i === now ? "now" : ""; });
       if (onWord) onWord(now === -1 ? spans.length : now, spans);
     };
   }
@@ -104,10 +137,6 @@
       if (w && /^press$/i.test(spans[i - 1].textContent.trim())) { key = w; break; }
     }
     $$(".cw-choice").forEach(function (b) { b.classList.toggle("is-now", b.dataset.key === key); });
-  }
-
-  function lightWave(p) {
-    waveBars.forEach(function (b, i) { b.classList.toggle("on", i < p * waveBars.length); });
   }
 
   // meter moves bars with a stream's loudness. Returns a stop function.
@@ -234,6 +263,18 @@
     return function () { stopped = true; clearInterval(iv); };
   }
 
+  // The call's time, from the first second, like a phone (the menu and the voicemail show it).
+  function callClock() {
+    var start = Date.now(), els = $$("[data-call-time]");
+    function tick() {
+      var t = clock(Math.floor((Date.now() - start) / 1000));
+      els.forEach(function (el) { el.textContent = t; });
+    }
+    clearInterval(callIv);
+    tick();
+    callIv = setInterval(tick, 500);
+  }
+
   function startTimer() {
     var start = Date.now(), els = $$("[data-timer]");
     function tick() {
@@ -253,16 +294,17 @@
     choice = null;
     $$(".cw-choice").forEach(function (b) { b.classList.remove("is-now", "is-chosen"); });
     $("[data-mic-help]").hidden = true;
+    $("[data-open-link]").hidden = true;
+    clearTimeout(closeT);
+    callClock();
     show("menu");
-    menuStatus("Playing the menu");
+    menuStatus("Choose an option");
     status("Playing " + line.business + "'s menu. You can pick a choice at any time.");
     var text = [line.greeting, line.menu].filter(Boolean).join(" ");
     var parts = line.greetingAudio ? [{ text: text, audio: line.greetingAudio }]
       : [{ text: line.greeting }, { text: line.menu }].filter(function (x) { return x.text; });
     var lit = writeOut($("[data-words]"), text, lightChoice);
-    play(s, parts, function (p) { if (s === seq) { lit(p); lightWave(p); } }).then(function () {
-      if (s === seq && phase === "menu") menuStatus("Pick a choice");
-    });
+    play(s, parts, function (p) { if (s === seq) lit(p); });
   }
 
   function press(key) {
@@ -281,12 +323,19 @@
     menuStatus(o.label);
     if (o.action === "ring") return ring(s, o);
     if (o.action === "voicemail") return askVoicemail(s, o);
-    // "play" and "link": say the owner's words, written out.
+    // "link": the page opens at once, from this very press, and the call goes
+    // on. A browser that blocks it gets an "Open the page" button instead.
+    if (o.action === "link") {
+      var a = $("[data-open-link]"), w = window.open(o.url, "_blank");
+      if (w) w.opener = null;
+      a.href = o.url;
+      a.hidden = !!w;
+    }
+    // "play" and "link": say the owner's words.
     status(o.label + ". " + (o.say || ""));
     var lit = writeOut($("[data-words]"), o.say || "");
-    say(o.say || "", o.sayAudio, function (p) { if (s === seq) { lit(p); lightWave(p); } }).then(function () {
+    say(o.say || "", o.sayAudio, function (p) { if (s === seq) lit(p); }).then(function () {
       if (s !== seq) return;
-      if (o.action === "link") return end("link", o.label, "", o.url);
       $$(".cw-choice").forEach(function (b) { b.classList.remove("is-chosen"); });
       menuStatus("Anything else?");
     });
@@ -313,7 +362,7 @@
     var hold = o.say || "Please hold.";
     var parts = [{ text: hold, audio: o.sayAudio }];
     var lit = writeOut($("[data-words]"), parts.map(function (x) { return x.text; }).join(" "));
-    var spoken = play(s, parts, function (p) { if (s === seq) { lit(p); lightWave(p); } });
+    var spoken = play(s, parts, function (p) { if (s === seq) lit(p); });
     // Asked from the key press itself: some browsers only show the microphone prompt during a tap.
     getMic().then(function (stream) {
       if (s !== seq) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
@@ -326,6 +375,7 @@
   }
 
   function dial(s, o) {
+    $("[data-bar-choice]").textContent = o.label;
     show("ringing");
     $("[data-ring-title]").textContent = "Ringing " + line.owner + "…";
     $("[data-ring-choice]").textContent = "You chose: " + o.label;
@@ -345,7 +395,11 @@
       else if (m.type === "ice" && pc && m.candidate) pc.addIceCandidate(m.candidate).catch(function () {});
       else if (m.type === "no-answer" || m.type === "voicemail") voicemail(s, m.token);
       else if (m.type === "limited") limited();
-      else if (m.type === "busy") end("ended", line.owner + " is on another call", "Please try again in a few minutes.");
+      else if (m.type === "busy") {
+        // On another call: leave a message, like a phone's voicemail.
+        if (m.token) voicemail(s, m.token, line.owner + " is on another call.");
+        else end("ended", line.owner + " is on another call", "Please try again in a few minutes.");
+      }
       else if (m.type === "hangup") end("ended", "Call ended", "Thanks for calling " + line.business + ".");
     };
     ws.onclose = function () {
@@ -402,8 +456,9 @@
 
   // voicemail plays the owner's voicemail greeting, beeps, then records up to
   // two minutes.
-  function voicemail(s, token) {
-    var prompt = line.voicemail;
+  function voicemail(s, token, why) {
+    var parts = (why ? [{ text: why }] : []).concat([{ text: line.voicemail, audio: line.voicemailAudio }]);
+    var prompt = parts.map(function (x) { return x.text; }).join(" ");
     if (stopRing) { stopRing(); stopRing = null; }
     clearInterval(countIv);
     if (ws) { ws.onclose = null; ws.close(); ws = null; }
@@ -413,10 +468,10 @@
     recState("Recording starts after the tone", clock(MAX_MESSAGE_MS / 1000));
     $("[data-rec-bar]").style.width = "0";
     recBars.forEach(function (b) { b.classList.remove("on"); });
-    buttons(false);
+    buttons();
     status(prompt);
     var lit = writeOut($("[data-vm-words]"), prompt);
-    play(s, [{ text: prompt, audio: line.voicemailAudio }], function (p) { if (s === seq) lit(p); }).then(function () {
+    play(s, parts, function (p) { if (s === seq) lit(p); }).then(function () {
       if (s === seq) record(s);
     });
   }
@@ -431,7 +486,7 @@
     var rec = recorder, chunks = [], began = Date.now();
     rec.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
     rec.onstop = function () {
-      if (recorder !== rec) return; // started over, or hung up
+      if (recorder !== rec) return; // hung up
       recorder = null;
       clearInterval(timerIv);
       if (stopMeter) { stopMeter(); stopMeter = null; }
@@ -440,8 +495,8 @@
     };
     rec.start(1000);
     show("recording");
-    buttons(true);
-    status("Recording. Say your name and phone number, then send your message.");
+    buttons();
+    status("Recording. Say your name and phone number, then hang up to send your message.");
     recBars.forEach(function (b) { b.classList.add("on"); });
     stopMeter = meter(mic, recBars);
     clearInterval(timerIv);
@@ -455,29 +510,18 @@
     timerIv = setInterval(tick, 500);
   }
 
-  // Start over: drop what was recorded and record again.
-  function restart() {
-    if (phase !== "recording" || !recorder) return;
-    var rec = recorder;
-    recorder = null;
-    rec.stop();
-    clearInterval(timerIv);
-    if (stopMeter) { stopMeter(); stopMeter = null; }
-    record(seq);
-  }
-
   function recState(what, time) {
     $("[data-rec-state]").textContent = what;
     $("[data-rec-time]").textContent = time;
   }
-  function buttons(on) {
-    $('[data-action="send-message"]').disabled = !on;
-    $('[data-action="restart-message"]').disabled = !on;
+  // While the message goes up, Hang up waits.
+  function buttons() {
+    $("[data-vm-hangup]").disabled = phase === "sending";
   }
 
   function upload(s, token, blob, ms) {
     show("sending");
-    buttons(false);
+    buttons();
     recState("Sending your message…", "");
     status("Sending your message…");
     var form = new FormData();
@@ -558,8 +602,8 @@
     if (fill !== (root.dataset.fill === "on")) { root.dataset.fill = fill ? "on" : ""; wake(); }
     if (on !== stageWas) {
       stageWas = on;
-      tellPage({ type: "stage", on: on });
       if (!on) leaveFull();
+      shape();
     }
     pressed("camera", !!m.cam);
     pressed("screen", !!m.scr);
@@ -632,23 +676,32 @@
     });
   }
 
+  // Mute is on the call screen and on the bar: both say the same.
+  function muted(on) {
+    $$('[data-action="mute"]').forEach(function (b) {
+      b.setAttribute("aria-pressed", String(on));
+      if (b.classList.contains("cw-round")) b.lastElementChild.textContent = on ? "Muted" : "Mute";
+      else b.setAttribute("aria-label", on ? "Unmute" : "Mute");
+    });
+  }
   function mute() {
-    var b = $('[data-action="mute"]');
-    var on = b.getAttribute("aria-pressed") !== "true";
-    b.setAttribute("aria-pressed", String(on));
-    b.lastElementChild.textContent = on ? "Muted" : "Mute";
+    var on = $('[data-action="mute"]').getAttribute("aria-pressed") !== "true";
+    muted(on);
     if (meet) meet.mute(on);
     else if (mic) mic.getTracks().forEach(function (t) { t.enabled = !on; });
   }
 
+  // Hang up, like a phone: while recording a message, it sends the message.
   function hangup() {
+    if (phase === "sending") return;
+    if (phase === "recording" && recorder && recorder.state === "recording") { recorder.stop(); return; }
     send({ type: "hangup" });
     end("ended", "Call ended", "Thanks for calling " + line.business + ".");
   }
 
-  // end stops everything and shows the last screen: kind is "ended", "sent",
-  // "link" (url is the page to open) or "unsent" (the message can be resent).
-  function end(kind, title, text, url) {
+  // end stops everything and shows the last screen: kind is "ended", "sent"
+  // or "unsent" (the message can be resent).
+  function end(kind, title, text) {
     seq++;
     if (recorder && recorder.state === "recording") { var rec = recorder; recorder = null; rec.stop(); }
     recorder = null;
@@ -657,6 +710,7 @@
     if (stopMeter) { stopMeter(); stopMeter = null; }
     clearInterval(timerIv);
     clearInterval(countIv);
+    clearInterval(callIv);
     if (ws) { ws.onclose = null; ws.close(); ws = null; }
     if (meet) { meet.end(); meet = null; link = null; }
     meetNote("");
@@ -664,18 +718,22 @@
     if (mic) { mic.getTracks().forEach(function (t) { t.stop(); }); mic = null; }
     callId = null;
     if (kind !== "unsent") unsent = null;
-    var m = $('[data-action="mute"]');
-    m.setAttribute("aria-pressed", "false");
-    m.lastElementChild.textContent = "Mute";
+    muted(false);
     $("[data-end-kind]").dataset.endKind = kind;
     $("[data-end-title]").textContent = title;
     $("[data-end-text]").textContent = text || "";
-    var a = $("[data-end-link]");
-    a.hidden = !url;
-    if (url) a.href = url;
+    $("[data-bar-end]").textContent = (kind === "sent" ? "✓ " : "") + title;
+    $("[data-bar-end-text]").textContent = kind === "sent" ? "" : text || "";
     $('[data-action="retry-send"]').hidden = kind !== "unsent";
     status(title + ". " + (text || ""));
     show("ended");
+    // On a website, the end shows in the bar for 2 seconds and goes, like a
+    // phone's call screen; a message that didn't go up stays to be resent.
+    clearTimeout(closeT);
+    if (card && kind !== "unsent") {
+      var at = seq;
+      closeT = setTimeout(function () { if (seq === at && phase === "ended") tellPage({ type: "close" }); }, 2000);
+    }
   }
 
   function retrySend() {
@@ -717,15 +775,29 @@
       case "hangup": hangup(); break;
       case "leave-message": leaveNow(); break;
       case "retry-mic": if (choice) press(choice.key); break;
-      case "send-message": if (recorder && recorder.state === "recording") recorder.stop(); break;
-      case "restart-message": restart(); break;
       case "retry-send": retrySend(); break;
+      case "expand": small = false; shape(); break;
+      case "collapse": small = true; shape(); break;
+      case "close": hush(); tellPage({ type: "close" }); break;
     }
   });
   document.addEventListener("keydown", function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (/^[0-9*#]$/.test(e.key)) press(e.key);
     // With a picture or the whiteboard up, Escape is for leaving full screen, never the call.
+    // On a website, Escape before a call closes the card.
+    else if (e.key === "Escape" && card && BUSY.indexOf(phase) === -1) { hush(); tellPage({ type: "close" }); }
     else if (e.key === "Escape" && !stageWas && /^(menu|ringing|connecting|talking)$/.test(phase)) hangup();
   });
+
+  // On a website, the visitor's click on its Call button is enough: the menu
+  // starts by itself. A browser that won't play sound yet (an iPhone) keeps
+  // the start screen, so its Call us button starts it.
+  if (card) {
+    var a = audio(), went = false;
+    var go = function () { if (!went && phase === "idle" && a.state === "running") { went = true; start(); } };
+    a.addEventListener("statechange", go);
+    go();
+    if (!went) shape();
+  }
 })();

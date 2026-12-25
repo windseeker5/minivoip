@@ -201,8 +201,8 @@ generic and buggy; Ken picked A from three propositions (https://claude.ai/artif
 voice in the middle, B answers first, C like a text conversation).
 
 - **Look:** the landing page's world: white, Funnel Display and Funnel Sans, ink #0c0c0d, muted #66666c, soft grey
-  #f4f4f5, ink buttons, red #d33a2c only for hang up and recording. The voice wave lights up in the logo's
-  colours; the word being said is on peach #ffe4d6, words still to come grey #76767c. Always light. The page has
+  #f4f4f5, ink buttons, red #d33a2c only for hang up and recording. The choice the voice is naming is on peach
+  #ffe4d6; what the voice says is written in plain grey, nothing lights up word by word. Always light. The page has
   its own bare layout (`layouts.Plain`): no site CSS, htmx or component scripts.
 - **The business's face:** its logo (`line.logo`) filling its shape edge to edge (Ken, 2026-10-29: no white plate or ring), else its initials on an
   ink square (`initials`); the same in the meeting room and as the owner's face on the stage (`faceBadge`). Asked
@@ -211,13 +211,21 @@ voice in the middle, B answers first, C like a text conversation).
 - **Phone:** the whole screen. **Computer:** one 400px white panel on the grey ground, the size of the call window it
   becomes on a business's website.
 - **Steps, one view each:** Start (name, big ink "Call us" button, a line that the browser will ask for the
-  microphone) → the menu (wave, the words written out as they're said, the choices as big buttons that light up
-  when the voice names them, a quiet Hang up; a "play" answer is written out and the menu stays) → Ringing (rings
-  around the owner's initial, "You chose: …", the countdown to voicemail, "Leave a message now", red Hang up) →
-  On the line (timer, a wave that moves with the owner's voice, Mute and Hang up: Mute exists only here) → Leave a
-  message (the prompt written out, asks for a name and phone number, time "0:12 of 2:00", Send my message, Start
-  over) → the end (a check for "Message sent", an "Open the page" button for a link choice, "Try sending again"
-  when the upload fails, "Back to the website" when a page sent the visitor here, "Call again").
+  microphone) → the menu, like a phone's call screen (Ken, 2026-12-25: "people should understand this is a phone"):
+  the business's face, its name and the call's time from the first second, "Choose an option" over the choices as
+  big buttons that light up when the voice names them, a round red Hang up. What the voice says is written once
+  under the name, plain grey, like a caption (for a phone on silent, a muted laptop, someone hard of hearing);
+  nothing moves in it and no word lights up (Ken found the word-by-word highlight glitchy), and no voice wave. A
+  "play" answer's words replace the welcome and the menu stays; a "link" choice
+  opens its page at once from the press and the call goes on (an "Open the page" button only if the browser blocked
+  it) → Ringing (rings around the owner's initial, "You chose: …", the countdown to voicemail, "Leave a message now",
+  red Hang up; a line already on a call skips this and goes to Leave a message, saying "Marie is on another call." first) → On the line (timer, a wave that moves with the owner's voice, Mute and Hang up: Mute exists only
+  here) → Leave a message (the same call screen, the greeting written out the same way; after the tone "Recording 0:12 of
+  2:00" and a round red Hang up, which sends the message, like a phone; no Send or Start over) → the end (a check for
+  "Message sent", "Try sending again" when the upload fails, "Back to the website" when a page sent the visitor here,
+  "Call again"). On a website there is no end screen (Ken, 2026-12-25: "extra step for nothing"): the card shrinks
+  into the bar with "Call ended" or "✓ Message sent to Marie" for 2 seconds and goes; only a message that didn't go
+  up keeps a card, with "Try sending again" as its one button (× gives up).
 - **Microphone blocked:** a red-tinted note under the choices says how to allow it, with Try again.
 - **Video, screen and whiteboard (2026-10-25):** on the line, five round buttons: Mute, Camera, Screen (computers
   only), Whiteboard, Hang up. While a camera, a screen or the whiteboard is on, the stage (below) takes the place of
@@ -248,20 +256,39 @@ styles and ours never mix; system fonts (the site's page doesn't load ours).
   a ringing choice says "Away now: leave a message" and goes to voicemail.
 - The note has an ×, remembered for the visit; it's hidden on phones. The status is read again every minute.
 - **`data-corner="off"` on the script:** no corner button, for a site with its own `data-minivoip-call` link (OMT, in its contact section).
-- **Click on another site (security review, 2026-11-02):** on a computer, the call page opens in its own 480px browser
-  window, so the microphone permission is minivoip's and not that website's, and the website can't reach it.
-- **Click on our own landing page:** the call page opens in a 400px window in the middle of the page (Ken, 2026-10-29), a
-  modal dialog: the page behind is dimmed (ink at 45%) and blurred (6px) and doesn't scroll; the window rises in. It
-  grows to almost the whole page while a camera, a screen or the whiteboard is on. × closes it (and ends a call);
-  Esc or a click on the dimmed page close it too, but never while a call is on. The call page's own back arrow is
-  hidden there (the × is in that corner); its "Back to the website" at the end closes it. On a phone, the call page
-  takes the whole screen.
+- **A click opens the call card, on any site (Ken, 2026-12-25, "the mix" of option 1's voice menu and option 3's
+  call bar: https://claude.ai/artifact/7xiknbANZWJPqAYr93CXJL):** one click and the menu plays, no second click. The
+  website's page is dimmed (ink at 42%) and blurred (8px) and doesn't scroll; a dark card (440px, the call page in a
+  frame, `?card`) rises at the bottom centre, as tall as what it shows. While ringing and talking it shrinks into a
+  slim dark bar in the same place (420px) and the website is usable again; while a camera, a screen or the whiteboard
+  is on it takes the whole page. On a phone the card and the bar span the width, 12px from the edges. Esc or a click
+  on the blurred page close it, but never while a call is on. The corner button hides while it's open.
+  Before this, on another site, the call opened in its own browser window (security review, 2026-11-02); that is
+  now only the fallback for a site on plain http or whose Permissions-Policy forbids the microphone (and on a phone, the call page then
+  takes the whole screen). See "Call on a website" for the card itself.
 - The site's own links can open the same window: any element with `data-minivoip-call`. While one of them is on
   screen, the corner button fades aside, so two call buttons never sit on top of each other (on a phone it covered
   the hero's). The minivoip landing page uses it: our own button in the corner, and its "Call us now" buttons open
   the window (Ken's line).
 - **The call page** says it too: under the name a green "<Owner> is here" or a grey "Away right now", and the big
   button reads "Hear our menu" (white, ink ring) when away.
+
+## Call on a website (the card look, 2026-12-25)
+
+The call page inside the Call button's card (`/call/<line>?card` in w.js's frame; `html[data-look="card"]` in
+`assets/css/callscreen.css`, call.js). Same steps and words as the call window, in option 3's dark look, one thing on
+the screen that changes shape:
+
+- **Dark:** ground #0c0c0d, white text, choices on #1d1d20, the choice being named (and the chosen one) white with ink
+  text, white primary buttons, the business's initials on white, Hang up red.
+- **The card:** the call screen's face, name and clock at the top; the menu starts by itself (the website's click counts; a browser that still won't play sound, like an
+  iPhone, shows the start screen and its Call us button). × in the top right closes it before a call; during a call
+  that corner holds "make small" instead.
+- **The bar** (ringing and talking, `callBar` in `pages/call.templ`): the owner's face (a green ring pulses while
+  ringing), "Ringing Marie…" and the choice, or "Marie" and the time, the recording's red dot when notes are on,
+  voice bars on the line, then round buttons: the arrow (opens the whole call as a card, with "Leave a message now",
+  camera and screen), Mute (on the line only) and Hang up in red.
+- **The whole page:** a camera, a screen or the whiteboard, exactly as on the call window.
 
 ## Owner app (redesigned 2026-11-01: the dashboard's look)
 

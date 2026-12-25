@@ -20,12 +20,15 @@ tasks:
       # Its own data (a copy of the real one, see scripts/dev-data.sh) and its own
       # relay, on this machine only, so it never touches the container's.
       MINIVOIP_DB: data-dev/minivoip.db
-      MINIVOIP_FIREBASE_DIR: data/firebase
+      # Never the real Firebase key (this folder stays empty): dev must not ring
+      # real phones. The Android app talks to the real minivoip anyway.
+      MINIVOIP_FIREBASE_DIR: data-dev/firebase
       MINIVOIP_TURN_HOST: 127.0.0.1
       # A made-up address (reserved for examples): the relay refuses to reach
       # 127.0.0.1, and hands its own address's traffic over on this machine.
       MINIVOIP_PUBLIC_IP: 203.0.113.1
       MINIVOIP_RELAY_PORT: "3479"
+      MINIVOIP_RELAY_BIND: 127.0.0.1
       MINIVOIP_RELAY_PORTS: 49210-49250
 
   tailwind:

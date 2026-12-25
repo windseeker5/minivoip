@@ -200,6 +200,9 @@ func (s *Server) auth(next func(http.ResponseWriter, *http.Request, store.User))
 			http.Error(w, "This form came from another site.", http.StatusForbidden)
 			return
 		}
+		// Pages behind the login are never kept by the browser: after logging out
+		// on a shared computer, Back must not show the calls or play messages.
+		w.Header().Set("Cache-Control", "no-store")
 		ctx := pages.WithViewer(context.WithValue(r.Context(), ctxKey{}, u), pages.Viewer{
 			Admin:       u.IsAdmin,
 			NewMessages: func() int { return s.Store.NewVoicemails(u.AccountID) },

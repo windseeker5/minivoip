@@ -7,7 +7,7 @@
 
 .cw {
   --cw-bg: #ffffff; --cw-ground: #f4f4f5; --cw-ink: #0c0c0d; --cw-muted: #66666c; --cw-soft: #f4f4f5;
-  --cw-line: #e7e7ea; --cw-faint: #c9c9ce; --cw-next: #76767c; --cw-now: #ffe4d6; --cw-end: #d33a2c;
+  --cw-line: #e7e7ea; --cw-faint: #c9c9ce; --cw-now: #ffe4d6; --cw-end: #d33a2c;
   --cw-end-soft: #fbefed; --cw-ease: cubic-bezier(.16, 1, .3, 1);
   color-scheme: light;
   min-height: 100dvh; background: var(--cw-bg); color: var(--cw-ink);
@@ -93,21 +93,31 @@
 .cw-foot { margin: 1rem 0 0; color: var(--cw-muted); font-size: .8125rem; text-align: center; }
 .cw-foot a { color: inherit; text-underline-offset: 3px; }
 
+/* ------------------------------------------------------------ a phone's call screen */
+
+/* The top of the menu and the voicemail: the business's face, its name and
+   the call's time, so it reads as a phone call from the first second. */
+.cw-phone { display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: 1.5rem 0 1.25rem; text-align: center; }
+.cw-badge.is-call { width: 4.5rem; height: 4.5rem; border-radius: 50%; font-size: 1.5rem; margin-bottom: .5rem; }
+.cw-call-name { margin: 0; font: 600 1.5rem/1.15 "Funnel Display", "Funnel Sans", sans-serif; letter-spacing: -.02em; text-wrap: balance; }
+.cw-call-status { display: inline-flex; align-items: center; gap: .4375rem; margin: .125rem 0 0; color: var(--cw-muted); font-size: 1rem; font-variant-numeric: tabular-nums; }
+.cw-call-status i { width: .5rem; height: .5rem; border-radius: 50%; background: #1f9d55; }
+.cw-menu-label { margin: 0 0 .625rem; color: var(--cw-muted); font-size: .875rem; font-weight: 600; }
+.cw-open-link { margin-top: .75rem; }
+.cw-phone + .cw-vm { flex: none; padding-top: 0; }
+
 /* ------------------------------------------------------------ the menu */
 
 .cw-stage { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 1.375rem; padding: 1.25rem 0; }
 
-/* The voice wave: bars light up in the logo's colours as the voice goes. */
+/* A drawn voice: bars that move with the voice (the message being recorded lights them red). */
 .cw-wave { display: flex; align-items: center; justify-content: center; gap: .25rem; height: 4.5rem; overflow: hidden; }
 .cw-wave > i { display: block; width: .25rem; flex: none; border-radius: 2px; background: var(--cw-faint); transition: background-color .15s; }
-.cw-wave > i.on { background: var(--c); }
 .cw-wave.is-small { height: 3.25rem; justify-content: flex-start; }
 
-/* The words being said: said in ink, the current word on peach, the rest grey. */
-.cw-words { margin: 0; min-height: 4.2em; font: 500 1.3125rem/1.4 "Funnel Display", "Funnel Sans", sans-serif; letter-spacing: -.01em; text-wrap: pretty; }
-.cw-words span { border-radius: .3em; color: var(--cw-next); transition: color .15s, background-color .15s; }
-.cw-words span.said { color: var(--cw-ink); }
-.cw-words span.now { color: var(--cw-ink); background: var(--cw-now); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+/* What the voice says, written once and still, like a caption: one colour, nothing lights up. */
+.cw-words { margin: 0 0 1.25rem; color: #4a4a50; font-size: 1.0625rem; line-height: 1.5; text-wrap: pretty; }
+.cw-words:empty { display: none; }
 
 .cw-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin: 0; padding: 0; list-style: none; }
 .cw-choices li:only-child, .cw-choices li:last-child:nth-child(odd) { grid-column: 1 / -1; }
@@ -138,12 +148,9 @@
 .cw-btn.is-primary:hover { background: #2a2a2e; }
 .cw-btn.is-plain { min-height: 3rem; margin-top: .375rem; background: none; color: var(--cw-ink); }
 .cw-btn.is-plain:hover { background: var(--cw-soft); }
-.cw-btn.is-quiet { min-height: 3.25rem; margin-top: .75rem; background: var(--cw-bg); box-shadow: inset 0 0 0 1px var(--cw-line); color: #b02e22; font-size: 1rem; }
-.cw-btn.is-quiet:hover { background: var(--cw-end-soft); }
 .cw-btn:disabled { opacity: .45; cursor: default; }
 .cw-btn svg { width: 1.25rem; height: 1.25rem; }
-/* On the last screen, a page to open or a message to resend comes first. */
-.cw-end-actions > a.is-primary:not([hidden]) ~ a.is-primary,
+/* On the last screen, a message to resend comes first. */
 .cw-end-actions > button.is-primary:not([hidden]) ~ a.is-primary { min-height: 3rem; margin-top: .375rem; background: none; color: var(--cw-ink); }
 
 .cw-round-row { display: flex; align-items: flex-start; justify-content: center; gap: 3.5rem; padding-top: 1.25rem; }
@@ -188,7 +195,7 @@
 /* ------------------------------------------------------------ voicemail */
 
 .cw-vm { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 1.5rem; padding: 1rem 0; }
-.cw-vm .cw-words { min-height: 0; margin-top: .625rem; font-size: 1.125rem; }
+.cw-vm .cw-words { margin: .625rem 0 0; }
 .cw-rec { padding: 1.125rem; border-radius: 1.25rem; background: var(--cw-soft); }
 .cw-rec-top { display: flex; align-items: center; gap: .625rem; font-size: .9375rem; }
 .cw-rec-top > span:nth-child(2) { flex: 1; font-weight: 600; }
@@ -206,7 +213,6 @@
 .cw-done-icon { display: none; }
 [data-end-kind="sent"] .cw-done-icon.is-sent,
 [data-end-kind="ended"] .cw-done-icon.is-ended,
-[data-end-kind="link"] .cw-done-icon.is-link,
 [data-end-kind="unsent"] .cw-done-icon.is-unsent { display: block; }
 [data-end-kind="unsent"] .cw-badge { background: var(--cw-end); }
 
@@ -216,8 +222,7 @@
 
 /* While a camera, a screen or the whiteboard is on (meet.js), the stage takes
    the place of the voice wave and the call takes the whole window, on a computer
-   too. The menu has its own .cw-stage (its wave and words), so these rules name
-   [data-stage]. */
+   too. */
 .cw-stage[data-stage] { display: none; }
 .cw-talk-head { display: none; }
 .cw-full { display: none; }
@@ -300,6 +305,107 @@
 .cw-screen.is-idle[data-fill="on"] .cw-notice { top: max(1rem, env(safe-area-inset-top)); padding: .5rem; border-radius: 999px; }
 .cw-screen.is-idle[data-fill="on"] .cw-notice i { width: .5625rem; height: .5625rem; background: #ff4d3d; transform: none; }
 .cw-screen.is-idle[data-fill="on"] .cw-notice span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ------------------------------------------------------------ the card look, on a website */
+
+/* The call bar and the card's corner buttons only exist in the card look. */
+.cw-bar, .cw-corner { display: none; }
+
+/* On a business's website (w.js puts the call page in a frame with ?card):
+   one dark card at the bottom of their page, sized to what it shows, that
+   becomes a slim bar while ringing and talking (DESIGN.md "Call on a
+   website"). call.js sets data-look and data-shape on <html>. */
+html[data-look="card"], html[data-look="card"] body { margin: 0; background: #0c0c0d; }
+html[data-look="card"] .cw {
+  --cw-bg: #0c0c0d; --cw-ink: #ffffff; --cw-muted: #a9a9ae; --cw-soft: #1d1d20; --cw-line: #2e2e33; --cw-faint: #3a3a40;
+  --cw-end-soft: #3a1a17;
+  color-scheme: dark; display: block; min-height: 0; padding: 0; background: var(--cw-bg);
+}
+html[data-look="card"] .cw-screen { position: relative; width: auto; min-height: 0; padding: 1.125rem 1.25rem 1.25rem; border-radius: 0; background: none; box-shadow: none; }
+html[data-look="card"] .cw-view { flex: none; }
+html[data-look="card"] .cw ::selection { color: #0c0c0d; }
+
+/* × (or "make small" during a call) in the top right corner. */
+html[data-look="card"] .cw-corner { position: absolute; z-index: 2; top: .875rem; right: .875rem; display: flex; gap: .25rem; }
+html[data-look="card"] .cw-corner[hidden] { display: none; }
+html[data-look="card"] .cw-corner .cw-icon-btn { width: 2.25rem; height: 2.25rem; margin: 0; background: var(--cw-soft); color: var(--cw-muted); }
+html[data-look="card"] .cw-corner .cw-icon-btn:hover { background: #2a2a2e; color: #fff; }
+html[data-look="card"] .cw-corner svg { width: 1.125rem; height: 1.125rem; }
+html[data-look="card"] .cw-head, html[data-look="card"] .cw-top { padding-right: 3rem; }
+
+/* Light on dark: the business's initials, buttons and boxes. */
+html[data-look="card"] .cw-badge:not(.has-logo) { background: #fff; color: #0c0c0d; }
+html[data-look="card"] .cw-text { color: #c9c9ce; }
+html[data-look="card"] .cw-btn.is-primary, html[data-look="card"] .cw-dial-btn { background: #fff; color: #0c0c0d; box-shadow: none; }
+html[data-look="card"] .cw-btn.is-primary:hover { background: #e7e7ea; }
+html[data-look="card"] .cw-screen:not([data-here="true"]) .cw-dial-btn { background: transparent; color: #fff; box-shadow: inset 0 0 0 1.5px #fff; }
+html[data-look="card"] .cw-choice:hover { background: #26262a; }
+html[data-look="card"] .cw-choice.is-now, html[data-look="card"] .cw-choice.is-chosen { background: #fff; box-shadow: none; color: #0c0c0d; }
+html[data-look="card"] .cw-choice.is-now :is(b, small), html[data-look="card"] .cw-choice.is-chosen :is(b, small) { color: #66666c; }
+html[data-look="card"] .cw-presence { background: #12301f; color: #7fd8a5; }
+html[data-look="card"] .cw-presence i { background: #2fc072; }
+html[data-look="card"] .cw-screen:not([data-here="true"]) .cw-presence { color: #c9c9ce; }
+html[data-look="card"] .cw-help p + p { color: #e3c3bf; }
+html[data-look="card"] .cw-meter { background: #2e2e33; }
+html[data-look="card"] .cw-rings::before { box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .16); }
+html[data-look="card"] .cw-rings::after { box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .28); }
+html[data-look="card"] .cw-round[aria-pressed="true"] > span:first-child { background: #fff; color: #0c0c0d; }
+
+/* Tighter than the full page: the card sits over the website, not on its own. */
+html[data-look="card"] .cw-phone { padding: .5rem 0 1.125rem; }
+html[data-look="card"] .cw-call-status i { background: #2fc072; }
+html[data-look="card"] .cw-round-row { padding-top: 1rem; }
+html[data-look="card"] .cw-center { flex: none; padding: 1.25rem 0 .75rem; }
+html[data-look="card"] .cw-stage { flex: none; gap: 1rem; padding: 1rem 0 1.125rem; }
+html[data-look="card"] .cw-wave { height: 3.5rem; }
+html[data-look="card"] .cw-words { color: #c9c9ce; }
+html[data-look="card"] .cw-choice { min-height: 4.5rem; }
+html[data-look="card"] .cw-rings { width: 10rem; height: 10rem; }
+html[data-look="card"] .cw-rings::after { inset: 1.5rem; }
+html[data-look="card"] .cw-badge.is-round { width: 4.75rem; height: 4.75rem; font-size: 1.625rem; }
+html[data-look="card"] .cw-timer { margin-top: 1rem; font-size: 2.25rem; }
+html[data-look="card"] .cw-vm { flex: none; gap: 1.125rem; padding: .5rem 0 1rem; }
+html[data-look="card"] .cw-dial { margin-top: 1.25rem; }
+html[data-look="card"] .cw-dial-btn { width: 5rem; height: 5rem; }
+html[data-look="card"] .cw-dial-btn svg { width: 2rem; height: 2rem; }
+html[data-look="card"] .cw-note { margin-top: 1.25rem; }
+html[data-look="card"] .cw-foot { margin-top: .75rem; }
+
+/* A camera, a screen or the whiteboard: the frame has the whole page, as on our own call page. */
+html[data-shape="big"] .cw-screen { position: fixed; inset: 0; display: flex; padding: max(1rem, env(safe-area-inset-top)) 1.375rem max(1.25rem, env(safe-area-inset-bottom)); }
+html[data-shape="big"] .cw-screen[data-fill="on"] { padding: 0; }
+html[data-shape="big"] .cw-view:not([hidden]) { flex: 1; }
+html[data-look="card"] .cw-screen[data-fill="on"], html[data-look="card"] .cw-screen[data-fill="on"] .mv-main > .mv-tile:not(.is-pip) { background: #0c0c0d; }
+html[data-look="card"] .cw-screen[data-fill="on"] .cw-meet-note { color: #fff; }
+
+/* The bar: the whole frame is the bar, one row. */
+html[data-shape="bar"] .cw-screen { padding: .5rem .5rem .5rem .625rem; }
+html[data-shape="bar"] .cw-view { display: none !important; }
+html[data-shape="bar"] .cw-bar { display: flex; align-items: center; gap: .625rem; height: 3.5rem; }
+.cw-badge.is-bar { width: 2.75rem; height: 2.75rem; border-radius: 50%; font-size: 1rem; }
+[data-state="ringing"] .cw-badge.is-bar, [data-state="connecting"] .cw-badge.is-bar { box-shadow: 0 0 0 3px #0c0c0d, 0 0 0 5px rgb(47 192 114 / .7); animation: cw-bar-ring 1.6s ease-in-out infinite; }
+@keyframes cw-bar-ring { 50% { box-shadow: 0 0 0 3px #0c0c0d, 0 0 0 5px rgb(47 192 114 / .2); } }
+.cw-bar-text { flex: 1; min-width: 0; line-height: 1.25; }
+.cw-bar-text p { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cw-bar-title { font-weight: 600; }
+.cw-bar-sub { color: var(--cw-muted); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.cw-bar-rec { flex: none; width: .5rem; height: .5rem; border-radius: 50%; background: #ff4d3d; }
+.cw-bar-live { display: flex; align-items: center; gap: .1875rem; height: 1.75rem; }
+.cw-bar-live > i { display: block; width: .1875rem; height: 100%; border-radius: 2px; background: var(--c); }
+.cw-bar-btn { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: #2a2a2e; color: #fff; }
+.cw-bar-btn:hover { background: #38383d; }
+.cw-bar-btn svg { width: 1.25rem; height: 1.25rem; }
+.cw-bar-btn[aria-pressed="true"] { background: #fff; color: #0c0c0d; }
+.cw-bar-btn.is-end { background: var(--cw-end); }
+.cw-bar-btn.is-end:hover { background: #b8301f; }
+.cw-screen:not([data-state="talking"]) .cw-if-talking,
+.cw-screen:not([data-state="ringing"]):not([data-state="connecting"]) .cw-if-ringing,
+.cw-screen:not([data-state="ended"]) .cw-if-ended,
+.cw-screen[data-state="ended"] .cw-if-live { display: none; }
+/* On a website, a message that didn't go up keeps a card with only "Try sending again" (× gives up). */
+html[data-look="card"] [data-show="ended"] :is([data-action="call"], [data-back], .cw-foot) { display: none; }
+/* A narrow phone: the voice bars go first. */
+@media (max-width: 22rem) { .cw-bar-live { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   .cw *, .cw *::before, .cw *::after { animation: none !important; transition: none !important; }

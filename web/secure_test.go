@@ -196,8 +196,8 @@ func TestPagesGetSecurityHeaders(t *testing.T) {
 		t.Fatal("HSTS without HTTPS")
 	}
 	call := get("/call/nobody", true)
-	if call.Header().Get("X-Frame-Options") != "SAMEORIGIN" || !strings.Contains(call.Header().Get("Content-Security-Policy"), "frame-ancestors 'self'") {
-		t.Fatalf("the call window sits in our own pages only: %v", call.Header())
+	if call.Header().Get("X-Frame-Options") != "" || !strings.Contains(call.Header().Get("Content-Security-Policy"), "frame-ancestors *") {
+		t.Fatalf("the call window sits in any business's website: %v", call.Header())
 	}
 	if strings.Contains(home.Header().Get("Content-Security-Policy"), "google") {
 		t.Fatalf("fonts come from this site: %v", home.Header())

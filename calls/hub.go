@@ -233,7 +233,9 @@ func (h *Hub) handle(name string, me *peer, m Message) {
 	switch {
 	case !me.owner && m.Type == "call":
 		if l.current != nil {
-			me.send(Message{Type: "busy"})
+			// On another call: the caller may leave a message, like a phone's
+			// voicemail, so nobody can keep a line busy and shut callers out.
+			me.send(h.offerVoicemail(name, me, "busy", m.Option, newID()))
 			return
 		}
 		if h.AllowCall != nil && !h.AllowCall(me.req, name) {

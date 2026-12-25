@@ -5,11 +5,13 @@
 // It puts a button in the bottom-right corner that says whether the owner is
 // here ("Talk to us now", their logo with a green dot) or away ("Leave us a
 // message", grey), from /api/status/<line> (web/status.go), checked again
-// every minute. A click opens the call page from our site: on a phone, the
-// whole screen; on a computer, in its own window, so the microphone permission
-// belongs to us and never to the website the button sits on. On our own landing
-// page it opens in a window over the page, which dims and blurs behind it (it
-// takes the whole page while a camera, a screen or the whiteboard is on).
+// every minute. A click opens the call right there, over the website: the
+// page blurs behind a dark card from our site (the call page in a frame, ?card)
+// and the menu starts at once; while ringing and talking the card becomes a
+// slim bar at the bottom and the website is usable again; it takes the whole
+// page while a camera, a screen or the whiteboard is on. The call page says
+// which shape it wants (call.js, "shape"). A website that forbids the
+// microphone in frames gets the call page in a window of its own instead.
 // Any link of the site with data-minivoip-call opens it too (our landing
 // page's "Call us now"), and the corner button steps aside while one of
 // those is on screen; data-corner="off" on the script keeps it out of the
@@ -21,7 +23,7 @@
   window.minivoipButton = true;
   var base = new URL(me.src, location.href).origin, lineName = me.dataset.line;
   var PHONE = "(max-width: 639px)", HIDE_KEY = "minivoip-bubble-hidden";
-  var p = null, busy = false, opener = null, overflow = "";
+  var p = null, busy = false, opener = null, overflow = "", frame = null;
 
   var host = document.createElement("div");
   host.setAttribute("data-minivoip", lineName);
@@ -35,14 +37,14 @@
     ".bubble{display:flex;align-items:center;gap:8px;margin:0;padding:8px 8px 8px 14px;border-radius:12px;background:#fff;font-size:14px;max-width:280px;" +
     "box-shadow:0 10px 30px -14px rgba(0,0,0,.35),0 0 0 1px rgba(12,12,13,.06)}" +
     ".x{display:grid;place-items:center;flex:none;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:none;color:#66666c;cursor:pointer;font:inherit}" +
-    ".x:hover{background:#f4f4f5}.x svg{width:15px;height:15px}.close svg{width:18px;height:18px}" +
+    ".x:hover{background:#f4f4f5}.x svg{width:15px;height:15px}" +
     ".btn{display:flex;align-items:center;gap:12px;height:60px;padding:0 22px 0 8px;border:0;border-radius:999px;background:#0c0c0d;color:#fff;" +
     "font-family:inherit;font-size:17px;font-weight:600;line-height:1;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 18px 40px -16px rgba(0,0,0,.55);transition:transform .2s cubic-bezier(.16,1,.3,1),opacity .2s ease-out,visibility .2s}" +
     ".btn:hover{transform:translateY(-1px)}.btn:active{transform:scale(.98)}" +
     ".bubble{transition:opacity .2s ease-out,visibility .2s}.aside>.btn,.aside>.bubble{opacity:0;visibility:hidden}" +
     // Stepped aside, the empty corner box lets clicks through to the page (the call window is outside it).
     ".aside{pointer-events:none}" +
-    ".btn:focus-visible,.x:focus-visible,.close:focus-visible{outline:2px solid #0c0c0d;outline-offset:3px}" +
+    ".btn:focus-visible,.x:focus-visible{outline:2px solid #0c0c0d;outline-offset:3px}" +
     ".face{position:relative;display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:#fff;color:#0c0c0d;font-size:15px;font-weight:600}" +
     ".face img{width:100%;height:100%;object-fit:cover;border-radius:50%}" +
     ".dot{position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;box-sizing:border-box;border-radius:50%;background:#1f9d55;border:2.5px solid #0c0c0d;animation:pulse 1.8s ease-out infinite}" +
@@ -51,23 +53,24 @@
     ".away .dot{background:#c9c9ce;animation:none}" +
     ".away .bubble{color:#4a4a50}" +
     ".here .if-away,.away .if-here{display:none}" +
-    // The call window: a modal dialog, so the page behind is dimmed, blurred and out of reach.
-    ".panel{box-sizing:border-box;width:400px;max-width:calc(100vw - 32px);height:min(720px,calc(100vh - 64px));max-height:none;padding:0;border:0;" +
-    "border-radius:20px;overflow:hidden;background:#fff;color:#0c0c0d;box-shadow:0 40px 100px -30px rgba(0,0,0,.6);" +
-    "transition:width .3s cubic-bezier(.16,1,.3,1),height .3s cubic-bezier(.16,1,.3,1)}" +
-    ".panel[open]{animation:pop .3s cubic-bezier(.16,1,.3,1)}" +
-    ".panel::backdrop{background:rgba(12,12,13,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:fade .2s ease-out}" +
-    "@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}}@keyframes fade{from{opacity:0}}" +
-    ".panel.big{width:100vw;max-width:none;height:100vh;border-radius:0}.big .close{display:none}" +
-    ".panel iframe{display:block;width:100%;height:100%;border:0}" +
-    ".close{position:absolute;z-index:1;top:10px;right:10px;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;" +
-    "background:rgba(12,12,13,.06);color:#0c0c0d;cursor:pointer;font:inherit}" +
-    ".close:hover{background:rgba(12,12,13,.12)}" +
+    // The call: a dark card from our site at the bottom of the page, over a
+    // dimmed, blurred page; a slim bar while ringing and talking; the whole
+    // page for a camera, a screen or the whiteboard.
+    ".veil{position:fixed;inset:0;z-index:2147483001;background:rgba(12,12,13,.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:fade .25s ease-out}" +
+    ".call{position:fixed;z-index:2147483002;left:50%;bottom:24px;box-sizing:border-box;width:440px;max-width:calc(100vw - 24px);height:480px;max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);" +
+    "transform:translateX(-50%);border-radius:24px;overflow:hidden;background:#0c0c0d;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 40px 90px -30px rgba(0,0,0,.75);" +
+    "animation:pop .35s cubic-bezier(.16,1,.3,1);transition:width .35s cubic-bezier(.16,1,.3,1),height .35s cubic-bezier(.16,1,.3,1),border-radius .35s,bottom .35s}" +
+    ".call.bar{width:420px;border-radius:40px}" +
+    ".call.big{bottom:0;width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;border-radius:0}" +
+    ".call iframe{display:block;width:100%;height:100%;border:0;background:#0c0c0d;color-scheme:dark}" +
+    "@keyframes pop{from{opacity:0;transform:translate(-50%,18px) scale(.97)}}@keyframes fade{from{opacity:0}}" +
+    ".open>.btn{opacity:0;visibility:hidden}" +
     ".open .bubble{display:none}" +
-    "@media " + PHONE + "{.mv{right:16px;bottom:16px}.bubble{display:none}.btn{height:54px;font-size:16px}}" +
-    "@media (prefers-reduced-motion:reduce){.dot,.panel[open],.panel::backdrop{animation:none}.btn,.panel{transition:none}}" +
+    "@media " + PHONE + "{.mv{right:16px;bottom:16px}.bubble{display:none}.btn{height:54px;font-size:16px}" +
+    ".call{bottom:calc(12px + env(safe-area-inset-bottom));max-height:calc(100dvh - 24px)}.call.big{bottom:0}}" +
+    "@media (prefers-reduced-motion:reduce){.dot,.call,.veil{animation:none}.btn,.call{transition:none}}" +
     "</style>" +
-    '<dialog class="panel"><button type="button" class="close" aria-label="Close the call window">' + icon("M6 6l12 12M18 6 6 18") + "</button></dialog>" +
+    '<div class="veil" hidden></div><div class="call" role="dialog" aria-modal="true" hidden></div>' +
     '<div class="mv here" hidden>' +
     '<p class="bubble" role="status"><span class="if-here" data-here-text></span><span class="if-away">We\'re away. Our menu answers, or leave a message.</span>' +
     '<button type="button" class="x" aria-label="Hide this note">' + icon("M6 6l12 12M18 6 6 18") + "</button></p>" +
@@ -82,7 +85,7 @@
   }
 
   var box = root.querySelector(".mv"), btn = root.querySelector(".btn"), face = root.querySelector(".face");
-  var panel = root.querySelector(".panel"), bubble = root.querySelector(".bubble");
+  var call = root.querySelector(".call"), veil = root.querySelector(".veil"), bubble = root.querySelector(".bubble");
 
   // show draws the button from the line's status.
   function show(s) {
@@ -92,7 +95,7 @@
     box.dataset.here = String(!!s.here);
     root.querySelector("[data-here-text]").textContent = s.owner + " is here. Talk to us now.";
     btn.setAttribute("aria-label", (s.here ? "Talk to " : "Leave a message for ") + s.business);
-    panel.setAttribute("aria-label", "Call " + s.business);
+    call.setAttribute("aria-label", "Call " + s.business);
     var dot = face.querySelector(".dot"), want = s.logo ? base + s.logo : "";
     var img = face.querySelector("img");
     if (want && (!img || img.getAttribute("src") !== want)) {
@@ -119,57 +122,76 @@
       .catch(function () {});
   }
 
+  // A website may forbid the microphone in frames (its Permissions-Policy):
+  // then the call page opens in a window of its own, as before 2026-12-25.
+  function micAllowed() {
+    // A site on plain http can't hand the microphone to a frame: browsers
+    // want every page above it secure. The separate window still works.
+    if (window.isSecureContext === false) return false;
+    try {
+      var fp = document.permissionsPolicy || document.featurePolicy;
+      return !fp || fp.allowedFeatures().indexOf("microphone") !== -1;
+    } catch (e) { return true; }
+  }
+
   function open(from) {
-    if (!p || panel.open) return;
+    if (!p || frame) return;
     var url = base + p.call;
-    // A phone: the call page takes the whole screen; Back returns here.
-    if (window.matchMedia(PHONE).matches) { location.href = url; return; }
-    // Another site: a window of its own, which that site can't reach.
-    if (base !== location.origin) {
+    if (!micAllowed()) {
+      if (window.matchMedia(PHONE).matches) { location.href = url; return; }
       var w = 480, h = Math.min(760, screen.availHeight - 60);
       var at = ",left=" + Math.round(screen.availWidth / 2 - w / 2) + ",top=" + Math.round(screen.availHeight / 2 - h / 2);
       window.open(url, "_blank", "popup,noopener,noreferrer,width=" + w + ",height=" + h + at);
       return;
     }
-    var f = document.createElement("iframe");
-    f.title = "Call " + p.business;
-    f.allow = "microphone; camera; display-capture; autoplay; fullscreen";
-    f.src = url;
-    panel.append(f);
+    frame = document.createElement("iframe");
+    frame.title = "Call " + p.business;
+    frame.allow = "microphone; camera; display-capture; autoplay; fullscreen";
+    frame.src = url + "?card";
+    call.textContent = "";
+    call.append(frame);
     opener = from || btn;
-    // The page behind stays put while the window is open.
     overflow = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = "hidden";
-    panel.showModal();
-    f.focus();
+    shape("card", 0);
+    call.hidden = false;
+    frame.focus();
     box.classList.add("open");
     btn.setAttribute("aria-expanded", "true");
   }
 
-  // close ends whatever was going on in the window; its "close" event
-  // (Esc too) puts the page back.
-  function close() { if (panel.open) panel.close(); }
-  panel.addEventListener("close", function () {
-    var f = panel.querySelector("iframe");
-    if (f) f.remove();
+  // shape: "card" (the page behind blurred and still), "bar" (the page
+  // usable) or "big"; height is the card's content, from the call page.
+  function shape(s, height) {
+    call.classList.toggle("bar", s === "bar");
+    call.classList.toggle("big", s === "big");
+    call.style.height = s !== "big" && height ? height + "px" : "";
+    var veiled = s !== "bar";
+    veil.hidden = !veiled;
+    call.setAttribute("aria-modal", String(veiled));
+    document.documentElement.style.overflow = veiled ? "hidden" : overflow;
+  }
+
+  // close ends whatever was going on in the card and puts the page back.
+  function close() {
+    if (!frame) return;
+    frame.remove();
+    frame = null;
     busy = false;
-    panel.classList.remove("big");
+    call.hidden = true;
+    veil.hidden = true;
+    call.className = "call";
+    call.style.height = "";
     document.documentElement.style.overflow = overflow;
     box.classList.remove("open");
     btn.setAttribute("aria-expanded", "false");
     if (opener && opener.focus) opener.focus();
-  });
-  // Esc or a click on the dimmed page closes it, but never during a call:
-  // only × or the call page's own buttons end a call.
-  panel.addEventListener("cancel", function (e) { if (busy) e.preventDefault(); });
-  panel.addEventListener("click", function (e) {
-    if (e.target !== panel || busy) return;
-    var r = panel.getBoundingClientRect();
-    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close();
-  });
+  }
+  // Esc or a click on the blurred page closes it, but never during a call:
+  // only the card's own buttons end a call.
+  veil.addEventListener("click", function () { if (!busy) close(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && frame && !busy) close(); });
 
   btn.addEventListener("click", function () { open(btn); });
-  root.querySelector(".close").addEventListener("click", close);
   // The site's own links to the call (data-minivoip-call) open the window
   // too; until the status is in, they stay plain links.
   document.addEventListener("click", function (e) {
@@ -182,11 +204,12 @@
     bubble.hidden = true;
     try { sessionStorage.setItem(HIDE_KEY, "1"); } catch (e) {}
   });
-  // The call page in the panel says when to close and when to grow.
+  // The call page in the card says when to close, which shape to take, and
+  // when a call is on. Only our own frame is listened to.
   window.addEventListener("message", function (e) {
-    if (e.origin !== base || !e.data || !e.data.minivoip) return;
+    if (!frame || e.source !== frame.contentWindow || e.origin !== base || !e.data || !e.data.minivoip) return;
     if (e.data.type === "close") close();
-    else if (e.data.type === "stage") panel.classList.toggle("big", !!e.data.on);
+    else if (e.data.type === "shape") shape(e.data.shape, Number(e.data.height) || 0);
     else if (e.data.type === "busy") busy = !!e.data.on;
   });
 

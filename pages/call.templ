@@ -161,6 +161,40 @@ templ iconFull() {
 	<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"></path></svg>
 }
 
+templ iconChevron(d string) {
+	<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={ d }></path></svg>
+}
+
+// callBar is the call made small, on a business's website (w.js, the card
+// look): who, what is happening, and the buttons that matter. call.js shows
+// it while ringing or talking, until the visitor opens the whole call again.
+templ callBar(l lines.Line, owner, during string) {
+	<div class="cw-bar" data-bar role="group" aria-label={ "Call with " + owner }>
+		@faceBadge(l, owner, "cw-badge is-bar")
+		<div class="cw-bar-text">
+			<p class="cw-bar-title"><span class="cw-if-ringing">Ringing { owner }…</span><span class="cw-if-talking">{ owner }</span><span class="cw-if-ended" data-bar-end>Call ended</span></p>
+			<p class="cw-bar-sub"><span class="cw-if-ringing" data-bar-choice></span><span class="cw-if-talking" data-timer>0:00</span><span class="cw-if-ended" data-bar-end-text></span></p>
+		</div>
+		if during != "" {
+			<i class="cw-bar-rec" title={ during }><span class="cw-sr">{ during }</span></i>
+		}
+		<div class="cw-bar-live cw-if-talking" data-live aria-hidden="true">
+			for _, b := range voiceWave(9, 11) {
+				<i style={ b.style() }></i>
+			}
+		</div>
+		<button type="button" class="cw-bar-btn cw-if-live" data-action="expand" aria-label="Show the whole call">
+			@iconChevron("M6 15l6-6 6 6")
+		</button>
+		<button type="button" class="cw-bar-btn cw-if-talking" data-action="mute" aria-pressed="false" aria-label="Mute">
+			@iconMic()
+		</button>
+		<button type="button" class="cw-bar-btn is-end cw-if-live" data-action="hangup" aria-label="Hang up">
+			@iconHangup()
+		</button>
+	</div>
+}
+
 templ iconBack() {
 	<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
 }
@@ -181,15 +215,14 @@ templ noticeLine(text, lang string) {
 	}
 }
 
-// callHead is the top of the window while a call is on.
-templ callHead(l lines.Line, status string, attrs templ.Attributes) {
-	<header class="cw-head">
-		@faceBadge(l, l.Business, "cw-badge")
-		<div>
-			<p class="cw-head-name" tabindex="-1" data-focus>{ l.Business }</p>
-			<p class="cw-head-status" { attrs... }>{ status }</p>
-		</div>
-	</header>
+// callPhone is the top of the call, like a phone's call screen: the
+// business's face, its name, and the call's time since the first second.
+templ callPhone(l lines.Line, name string) {
+	<div class="cw-phone">
+		@faceBadge(l, name, "cw-badge is-call")
+		<h2 class="cw-call-name" tabindex="-1" data-focus>{ name }</h2>
+		<p class="cw-call-status"><i aria-hidden="true"></i><span data-call-time>0:00</span></p>
+	</div>
 }
 
 templ callFoot() {
@@ -212,6 +245,15 @@ templ Call(l lines.Line, ringSeconds int, here bool) {
 		<main class="cw">
 			<div class="cw-screen" data-call data-state="idle" data-here={ strconv.FormatBool(here) }>
 				<p class="cw-sr" data-status role="status" aria-live="polite"></p>
+				<div class="cw-corner" data-corner hidden>
+					<button type="button" class="cw-icon-btn" data-action="collapse" aria-label="Make the call small">
+						@iconChevron("M6 9l6 6 6-6")
+					</button>
+					<button type="button" class="cw-icon-btn" data-action="close" aria-label="Close">
+						@iconChevron("M6 6l12 12M18 6 6 18")
+					</button>
+				</div>
+				@callBar(l, owner, notice.During)
 				<section class="cw-view" data-show="idle" aria-label={ "Call " + l.Business }>
 					<div class="cw-top">
 						<a class="cw-icon-btn" data-back hidden aria-label="Back to the website">
@@ -247,15 +289,9 @@ templ Call(l lines.Line, ringSeconds int, here bool) {
 					@callFoot()
 				</section>
 				<section class="cw-view" data-show="menu" hidden aria-label="Menu">
-					@callHead(l, "Playing the menu", templ.Attributes{"data-menu-status": true})
-					<div class="cw-stage">
-						<div class="cw-wave" data-wave aria-hidden="true">
-							for _, b := range voiceWave(30, 7, 1) {
-								<i style={ b.style() }></i>
-							}
-						</div>
-						<p class="cw-words" data-words></p>
-					</div>
+					@callPhone(l, l.Business)
+					<p class="cw-words" data-words></p>
+					<p class="cw-menu-label" data-menu-status>Choose an option</p>
 					<ul class="cw-choices" aria-label="Choices">
 						for _, o := range l.Options {
 							<li>
@@ -276,11 +312,16 @@ templ Call(l lines.Line, ringSeconds int, here bool) {
 						<p>To allow it, tap the lock or settings icon next to the web address, then Microphone. On an iPhone: tap aA, then Website Settings.</p>
 						<button type="button" class="cw-link-btn" data-action="retry-mic">Try again</button>
 					</div>
+					<a class="cw-btn is-primary cw-open-link" data-open-link hidden target="_blank" rel="noopener">Open the page</a>
 					@noticeLine(notice.Call, notice.Lang)
-					<button type="button" class="cw-btn is-quiet" data-action="hangup">
-						@iconHangup()
-						Hang up
-					</button>
+					<div class="cw-round-row">
+						<button type="button" class="cw-round is-end" data-action="hangup">
+							<span>
+								@iconHangup()
+							</span>
+							<span>Hang up</span>
+						</button>
+					</div>
 				</section>
 				<section class="cw-view" data-show="ringing connecting" hidden aria-label="Ringing">
 					<div class="cw-center">
@@ -317,7 +358,7 @@ templ Call(l lines.Line, ringSeconds int, here bool) {
 						<h2 class="cw-title" tabindex="-1" data-focus>On the line with { owner }</h2>
 						<p class="cw-timer" data-timer aria-hidden="true">0:00</p>
 						<div class="cw-live" data-live aria-hidden="true">
-							for _, b := range voiceWave(26, 11, 1) {
+							for _, b := range voiceWave(26, 11) {
 								<i style={ b.style() }></i>
 							}
 						</div>
@@ -367,11 +408,9 @@ templ Call(l lines.Line, ringSeconds int, here bool) {
 					</div>
 				</section>
 				<section class="cw-view" data-show="voicemail recording sending" hidden aria-label="Leave a message">
+					@callPhone(l, l.Business)
+					<p class="cw-words" data-vm-words></p>
 					<div class="cw-vm">
-						<div>
-							<h2 class="cw-title" tabindex="-1" data-focus>Leave a message for { owner }</h2>
-							<p class="cw-words" data-vm-words></p>
-						</div>
 						<div class="cw-rec">
 							<div class="cw-rec-top">
 								<span class="cw-dot" aria-hidden="true"></span>
@@ -379,31 +418,35 @@ templ Call(l lines.Line, ringSeconds int, here bool) {
 								<span data-rec-time>2:00</span>
 							</div>
 							<div class="cw-wave is-small" data-rec-wave aria-hidden="true">
-								for _, b := range voiceWave(34, 13, 1) {
+								for _, b := range voiceWave(34, 13) {
 									<i style={ b.style() }></i>
 								}
 							</div>
 							<div class="cw-meter" aria-hidden="true"><span data-rec-bar></span></div>
 						</div>
-						<p class="cw-rec-tip">Say your name and phone number so { owner } can call you back.</p>
+						<p class="cw-rec-tip">Say your name and phone number so { owner } can call you back. Hang up when you're done: your message is sent.</p>
 						@noticeLine(notice.Message, notice.Lang)
 					</div>
-					<button type="button" class="cw-btn is-primary" data-action="send-message" disabled>Send my message</button>
-					<button type="button" class="cw-btn is-plain" data-action="restart-message" disabled>Start over</button>
+					<div class="cw-round-row">
+						<button type="button" class="cw-round is-end" data-action="hangup" data-vm-hangup>
+							<span>
+								@iconHangup()
+							</span>
+							<span>Hang up</span>
+						</button>
+					</div>
 				</section>
 				<section class="cw-view" data-show="ended" hidden data-end-kind="ended" aria-label="Call ended">
 					<div class="cw-center">
 						<span class="cw-badge is-round" aria-hidden="true">
 							<svg class="cw-done-icon is-sent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg>
 							<svg class="cw-done-icon is-ended" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3.5l1.7 4.2-2.1 1.3a11 11 0 0 0 5.4 5.4l1.3-2.1L19 14.5V18a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2Z"></path></svg>
-							<svg class="cw-done-icon is-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"></path></svg>
 							<svg class="cw-done-icon is-unsent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v6M12 17h.01"></path></svg>
 						</span>
 						<h2 class="cw-title" tabindex="-1" data-focus data-end-title>Call ended</h2>
 						<p class="cw-text" data-end-text></p>
 					</div>
 					<div class="cw-end-actions">
-						<a class="cw-btn is-primary" data-end-link hidden target="_blank" rel="noopener">Open the page</a>
 						<button type="button" class="cw-btn is-primary" data-action="retry-send" hidden>Try sending again</button>
 						<a class="cw-btn is-primary" data-back hidden>Back to the website</a>
 						<button type="button" class="cw-btn is-plain" data-action="call">Call again</button>

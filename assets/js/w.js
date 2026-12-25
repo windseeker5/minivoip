@@ -125,6 +125,9 @@
   // A website may forbid the microphone in frames (its Permissions-Policy):
   // then the call page opens in a window of its own, as before 2026-12-25.
   function micAllowed() {
+    // A site on plain http can't hand the microphone to a frame: browsers
+    // want every page above it secure. The separate window still works.
+    if (window.isSecureContext === false) return false;
     try {
       var fp = document.permissionsPolicy || document.featurePolicy;
       return !fp || fp.allowedFeatures().indexOf("microphone") !== -1;

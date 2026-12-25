@@ -201,8 +201,8 @@ generic and buggy; Ken picked A from three propositions (https://claude.ai/artif
 voice in the middle, B answers first, C like a text conversation).
 
 - **Look:** the landing page's world: white, Funnel Display and Funnel Sans, ink #0c0c0d, muted #66666c, soft grey
-  #f4f4f5, ink buttons, red #d33a2c only for hang up and recording. The voice wave lights up in the logo's
-  colours; the word being said is on peach #ffe4d6, words still to come grey #76767c. Always light. The page has
+  #f4f4f5, ink buttons, red #d33a2c only for hang up and recording. The choice the voice is naming is on peach
+  #ffe4d6; what the voice says is written in plain grey, nothing lights up word by word. Always light. The page has
   its own bare layout (`layouts.Plain`): no site CSS, htmx or component scripts.
 - **The business's face:** its logo (`line.logo`) filling its shape edge to edge (Ken, 2026-10-29: no white plate or ring), else its initials on an
   ink square (`initials`); the same in the meeting room and as the owner's face on the stage (`faceBadge`). Asked
@@ -219,7 +219,7 @@ voice in the middle, B answers first, C like a text conversation).
   "play" answer's words replace the welcome and the menu stays; a "link" choice
   opens its page at once from the press and the call goes on (an "Open the page" button only if the browser blocked
   it) → Ringing (rings around the owner's initial, "You chose: …", the countdown to voicemail, "Leave a message now",
-  red Hang up) → On the line (timer, a wave that moves with the owner's voice, Mute and Hang up: Mute exists only
+  red Hang up; a line already on a call skips this and goes to Leave a message, saying "Marie is on another call." first) → On the line (timer, a wave that moves with the owner's voice, Mute and Hang up: Mute exists only
   here) → Leave a message (the same call screen, the greeting written out the same way; after the tone "Recording 0:12 of
   2:00" and a round red Hang up, which sends the message, like a phone; no Send or Start over) → the end (a check for
   "Message sent", "Try sending again" when the upload fails, "Back to the website" when a page sent the visitor here,
@@ -264,7 +264,7 @@ styles and ours never mix; system fonts (the site's page doesn't load ours).
   is on it takes the whole page. On a phone the card and the bar span the width, 12px from the edges. Esc or a click
   on the blurred page close it, but never while a call is on. The corner button hides while it's open.
   Before this, on another site, the call opened in its own browser window (security review, 2026-11-02); that is
-  now only the fallback for a site whose Permissions-Policy forbids the microphone (and on a phone, the call page then
+  now only the fallback for a site on plain http or whose Permissions-Policy forbids the microphone (and on a phone, the call page then
   takes the whole screen). See "Call on a website" for the card itself.
 - The site's own links can open the same window: any element with `data-minivoip-call`. While one of them is on
   screen, the corner button fades aside, so two call buttons never sit on top of each other (on a phone it covered

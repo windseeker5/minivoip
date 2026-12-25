@@ -497,7 +497,7 @@ func callBar(l lines.Line, owner, during string) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		for _, b := range voiceWave(9, 11, 1) {
+		for _, b := range voiceWave(9, 11) {
 			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<i style=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
@@ -1211,7 +1211,7 @@ func Call(l lines.Line, ringSeconds int, here bool) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			for _, b := range voiceWave(26, 11, 1) {
+			for _, b := range voiceWave(26, 11) {
 				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 78, "<i style=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
@@ -1326,7 +1326,7 @@ func Call(l lines.Line, ringSeconds int, here bool) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			for _, b := range voiceWave(34, 13, 1) {
+			for _, b := range voiceWave(34, 13) {
 				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 92, "<i style=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
@@ -1374,7 +1374,7 @@ func Call(l lines.Line, ringSeconds int, here bool) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 97, "</span> <span>Hang up</span></button></div></section><section class=\"cw-view\" data-show=\"ended\" hidden data-end-kind=\"ended\" aria-label=\"Call ended\"><div class=\"cw-center\"><span class=\"cw-badge is-round\" aria-hidden=\"true\"><svg class=\"cw-done-icon is-sent\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m5 12.5 4.5 4.5L19 7.5\"></path></svg> <svg class=\"cw-done-icon is-ended\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 4h3.5l1.7 4.2-2.1 1.3a11 11 0 0 0 5.4 5.4l1.3-2.1L19 14.5V18a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2Z\"></path></svg> <svg class=\"cw-done-icon is-link\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 17 17 7M8 7h9v9\"></path></svg> <svg class=\"cw-done-icon is-unsent\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 7v6M12 17h.01\"></path></svg></span><h2 class=\"cw-title\" tabindex=\"-1\" data-focus data-end-title>Call ended</h2><p class=\"cw-text\" data-end-text></p></div><div class=\"cw-end-actions\"><a class=\"cw-btn is-primary\" data-end-link hidden target=\"_blank\" rel=\"noopener\">Open the page</a> <button type=\"button\" class=\"cw-btn is-primary\" data-action=\"retry-send\" hidden>Try sending again</button> <a class=\"cw-btn is-primary\" data-back hidden>Back to the website</a> <button type=\"button\" class=\"cw-btn is-plain\" data-action=\"call\">Call again</button></div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 97, "</span> <span>Hang up</span></button></div></section><section class=\"cw-view\" data-show=\"ended\" hidden data-end-kind=\"ended\" aria-label=\"Call ended\"><div class=\"cw-center\"><span class=\"cw-badge is-round\" aria-hidden=\"true\"><svg class=\"cw-done-icon is-sent\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m5 12.5 4.5 4.5L19 7.5\"></path></svg> <svg class=\"cw-done-icon is-ended\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 4h3.5l1.7 4.2-2.1 1.3a11 11 0 0 0 5.4 5.4l1.3-2.1L19 14.5V18a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2Z\"></path></svg> <svg class=\"cw-done-icon is-unsent\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 7v6M12 17h.01\"></path></svg></span><h2 class=\"cw-title\" tabindex=\"-1\" data-focus data-end-title>Call ended</h2><p class=\"cw-text\" data-end-text></p></div><div class=\"cw-end-actions\"><button type=\"button\" class=\"cw-btn is-primary\" data-action=\"retry-send\" hidden>Try sending again</button> <a class=\"cw-btn is-primary\" data-back hidden>Back to the website</a> <button type=\"button\" class=\"cw-btn is-plain\" data-action=\"call\">Call again</button></div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -1451,7 +1451,7 @@ func AppLogin(f AccountForm) templ.Component {
 				var templ_7745c5c3_Var54 string
 				templ_7745c5c3_Var54, templ_7745c5c3_Err = templ.JoinStringErrs(f.Error)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/call.templ`, Line: 480, Col: 46}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/call.templ`, Line: 478, Col: 46}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var54))
 				if templ_7745c5c3_Err != nil {
@@ -1469,7 +1469,7 @@ func AppLogin(f AccountForm) templ.Component {
 			var templ_7745c5c3_Var55 string
 			templ_7745c5c3_Var55, templ_7745c5c3_Err = templ.ResolveAttributeValue(f.Next)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/call.templ`, Line: 482, Col: 52}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/call.templ`, Line: 480, Col: 52}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var55)
 			if templ_7745c5c3_Err != nil {
@@ -1482,7 +1482,7 @@ func AppLogin(f AccountForm) templ.Component {
 			var templ_7745c5c3_Var56 string
 			templ_7745c5c3_Var56, templ_7745c5c3_Err = templ.ResolveAttributeValue(f.Email)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/call.templ`, Line: 484, Col: 64}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/call.templ`, Line: 482, Col: 64}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var56)
 			if templ_7745c5c3_Err != nil {

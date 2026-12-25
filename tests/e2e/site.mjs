@@ -879,7 +879,7 @@ try {
   await caller.waitForTimeout(2500);
   await caller.click("[data-vm-hangup]");
   await caller.waitForSelector("text=Message sent", { timeout: 10000 });
-  check(true, "a 'take a voicemail' choice records, and Send my message sends it");
+  check(true, "a 'take a voicemail' choice records, and Hang up sends it");
 
   // Each message on this Premium line gets a note. With no keys on the server
   // (.env) it says so; with them, this run spends a few cents on the real services.
@@ -1747,6 +1747,9 @@ try {
     check(!ch["x-frame-options"] && /frame-ancestors \*/.test(ch["content-security-policy"] || ""), "only the call page may sit in a website's frame (the Call button's card)");
   }
   check(/script-src 'self';/.test(headers["content-security-policy"] || ""), "scripts only come from this site, none inline");
+  check(headers["cache-control"] === "no-store", "pages behind the login aren't kept by the browser (Back after logging out shows nothing)");
+  check((await owner.request.get(BASE + "/assets/js/")).status() === 404 && (await owner.request.get(BASE + "/assets/assets.go")).status() === 404
+    && (await owner.request.get(BASE + "/assets/js/call.js")).status() === 200, "the assets path serves files only, no folder listing");
   const anonICE = await (await browser.newContext()).request.get(BASE + "/api/ice");
   check(!(await anonICE.text()).includes("credential"), "a stranger gets no relay login");
   check((await (await owner.request.get(BASE + "/api/ice")).text()).includes("credential"), "a logged-in owner does");

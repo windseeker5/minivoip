@@ -81,7 +81,10 @@ func (c *OpenRouterScribe) Transcribe(ctx context.Context, file, contentType str
 	for i := range channels {
 		// One voice, at the bitrate of a voice: an hour is about 14 MB.
 		part := filepath.Join(dir, fmt.Sprintf("channel-%d.webm", i))
-		if _, err := runLocal(ctx, scribeTimeout, "", ffmpeg, "-nostdin", "-loglevel", "error", "-i", path,
+		// The recording is read only as the format it was stored as, from this
+		// one file: no guessing, no playlists pointing elsewhere.
+		if _, err := runLocal(ctx, scribeTimeout, "", ffmpeg, "-nostdin", "-loglevel", "error",
+			"-protocol_whitelist", "file", "-f", demuxer(contentType), "-i", "file:"+path,
 			"-af", fmt.Sprintf("pan=mono|c0=c%d", i), "-c:a", "libopus", "-b:a", "32k", part); err != nil {
 			if ctx.Err() == nil {
 				err = fmt.Errorf("%w: %w", ErrPermanent, err) // the recording can't be read
@@ -217,6 +220,20 @@ func audioFormat(contentType string) string {
 		return "ogg"
 	default:
 		return "webm"
+	}
+}
+
+// demuxer is the one format ffmpeg may read a recording as.
+func demuxer(contentType string) string {
+	switch audioFormat(contentType) {
+	case "m4a":
+		return "mov"
+	case "mp3":
+		return "mp3"
+	case "ogg":
+		return "ogg"
+	default:
+		return "matroska" // webm
 	}
 }
 

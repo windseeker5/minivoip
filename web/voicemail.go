@@ -113,7 +113,7 @@ func (s *Server) voicemailAudio(w http.ResponseWriter, r *http.Request, u store.
 	}
 	sandboxed(w)
 	w.Header().Set("Content-Type", ct)
-	w.Header().Set("Cache-Control", "private, max-age=3600")
+	w.Header().Set("Cache-Control", "private, no-store")
 	http.ServeFile(w, r, path)
 }
 

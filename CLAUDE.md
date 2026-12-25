@@ -78,7 +78,7 @@ B&B and may become a SaaS.
   `web/voicemail.go` (`store.NoteVoicemail`); a call's comes from the app's recorder, a meeting's from the host's browser (`assets/js/recorder.js`, `web/recording.go`). What callers are told when notes are on is `lines.Notice` (call window,
   meeting room, "What callers hear").
 - `lines/`: the Line/Option types, menu actions (ring, play, link, voicemail), the spoken menu text and line-name
-  rules. `choicePhrase` is mirrored in `assets/js/dashboard.js`.
+  rules. `choicePhrase` is mirrored in `assets/js/menu.js`.
 - `calls/hub.go`: the WebSocket at `/ws?line=&role=visitor|owner`. Only passes messages (call, ringing, ready,
   incoming, accept, offer/answer/ice, hangup, no-answer, busy); one call per line, kept in memory. Only the line's
   logged-in owner may connect as `owner` (`CanAnswer`). It hands the caller a one-time voicemail token on
@@ -132,7 +132,7 @@ B&B and may become a SaaS.
   sits in a frame (`/call/<line>?card`, the card look in `callscreen.css`, `html[data-look="card"]`), the menu starts
   by itself, and while ringing and talking it shrinks to a bar (`callBar` in `pages/call.templ`). call.js tells w.js
   its shape and height, to close, or that a call is on (`postMessage` "shape", "close", "busy"). Only `/call/` may be
-  framed by other sites (`web/secure.go`). A site that forbids the microphone gets the old separate window. Links with
+  framed by other sites (`web/secure.go`). A site that forbids the microphone, or is on plain http, gets the old separate window. Links with
   `data-minivoip-call` open it too: the landing page loads `/w.js` for Ken's line. Tested by `call.mjs` (a fake site on
   another address, every shape) and `site.mjs` ("website button": a real call from the card; "landing": the card
   opens and the menu plays, no choice is ever pressed).
@@ -185,7 +185,9 @@ B&B and may become a SaaS.
 - The relay login reaches browsers only over the sockets (`accepted`, `welcome`) or for a logged-in owner (`/api/ice`).
 - https://voip.dresdell.com is the real one: Caddy (`~/Documents/DEV/caddy/Caddyfile`, last block) to the container on
   127.0.0.1:8090. `task dev` runs on 8091 behind http://localhost:7331, with `data-dev/` and its own relay on
-  127.0.0.1:3479 (Taskfile), so tests never touch real accounts. `scripts/dev-data.sh` refreshes `data-dev/` from `data/`.
+  127.0.0.1:3479 (Taskfile, `MINIVOIP_RELAY_BIND`), so tests never touch real accounts. It never pushes to real phones:
+  no Firebase key (`data-dev/firebase` stays empty) and `scripts/dev-data.sh`, which refreshes `data-dev/` from
+  `data/`, leaves out the push devices and push keys.
 
 ## Commands
 

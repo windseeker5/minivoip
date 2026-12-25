@@ -254,11 +254,13 @@ for the summary, and hours are counted only then.
   clients follow no redirect, so a key can't travel.
 - **ElevenLabs keeps logs by default;** turning that off (`enable_logging=false`) is for its enterprise customers.
 
-## Security rules (reviews of 2026-11-02)
+## Security rules (reviews of 2026-11-02 and 2026-12-25)
 
 - **The call address stays short and public** (`/call/ken`): it's printed on the business's website anyway, so a random
   one would protect nothing. The protection is what a stranger can do with it: ring within limits, leave a message
-  within limits. Never listen, never log in, never join a meeting without the owner saying yes.
+  within limits. Never listen, never log in, never join a meeting without the owner saying yes. A line already on a call
+  offers the next caller a message (`busy` carries a voicemail pass), so a few addresses ringing in turn can't shut
+  callers out.
 - **No account without a promo code** (`web.signup`), until payments exist. Codes can be random (empty field on the
   admin page), and need 8 characters at least. A line name matching `MINIVOIP_CALL_LINE` is for admins only.
 - **Admins** are `user.is_admin` only, set with SQL.
@@ -276,6 +278,7 @@ for the summary, and hours are counted only then.
   (each costs memory), 20 TCP connections per address. Through our own public address, only live relay ports can be
   reached, never this machine or the router (`relay/hairpin.go`).
 - **Recordings** have one of four types (`store.AudioType`), checked on upload and on serving, and are served sandboxed.
+  For notes, ffmpeg reads a recording only as its stored format and from that one file (`-f`, `-protocol_whitelist file`).
   A recording belongs to its account (table `prompt`). 40 per account at most; unused ones go after a day.
 - **Voicemail:** the pass travels in a header and is checked before the body is read, then spent once the message
   arrived, so a caller on a bad connection can retry. 10 passes an hour per visitor on a line, 2 uploads at once, 4 MB a
@@ -284,15 +287,20 @@ for the summary, and hours are counted only then.
 - **Text** has limits: business 100, choice name 80, spoken message 2000, web address 2000, email 254, so one customer
   can't make the public call page huge.
 - **Every response** has the browser rules (`web/secure.go`): scripts only from this site and none inline, `nosniff`, HSTS
-  over HTTPS, no framing, except `/call/`, which any website may frame (the Call button's card). Requests are capped at 16 MB, plain forms at 64 KB. Sockets
+  over HTTPS, no framing, except `/call/`, which any website may frame (the Call button's card). Pages behind the login
+  and messages' audio are `no-store`, so Back after logging out on a shared computer shows nothing. `/assets/` serves
+  files only: no folder listing, not its Go file. Requests are capped at 16 MB, plain forms at 64 KB. Sockets
   write through their own queue and close without waiting (`calls/conn.go`), so a stuck browser can't hold anyone up; a
   socket sending over 300 messages in 10 seconds is closed.
 - **The Call button on another site** opens the call in a frame over that website (`w.js`, 2026-12-25, Ken's choice for
   one click and a menu that starts by itself). The cost, accepted: the browser asks the microphone in the website's
   name, and Chrome keeps that answer for the website, so a website that a visitor allowed could later ask for the
-  microphone without a new question. The website still can't reach into our frame: it never sees the call, the voice
+  microphone (and the camera, on a Premium line) without a new question. Any website may show any line's card, so a
+  hostile one could trick its own visitors into ringing a line: nuisance only, within the line's limits; a list of each
+  line's own websites (`frame-ancestors` per line) is the fix if it ever happens. The website still can't reach into our frame: it never sees the call, the voice
   or the relay login. Before, the call opened in its own window (security review, 2026-11-02); that stays the fallback
-  where the website forbids the microphone in frames.
+  where the website forbids the microphone in frames, or is on plain http (browsers give a frame the microphone only
+  under a secure page).
 - **In a call,** everything from the other person's browser is checked (`Link.receive`, `Board.receive` in `meet.js`). On a
   Basic line, video, screens and the whiteboard are ignored on both sides. A guest's name comes from the server, and a
   caller can't rename themselves.

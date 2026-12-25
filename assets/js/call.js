@@ -13,7 +13,7 @@
   var seq = 0;        // bumps on every new call or hang-up, so old callbacks stop
   var ws, pc, mic, callId, choice, stopRing, timerIv, countIv, ac, recorder, vmToken, stopMeter, unsent, meet, link, callIv, closeT;
   var MAX_MESSAGE_MS = 120000;
-  var waveBars = $$("[data-wave] i"), liveBars = $$("[data-live] i"), recBars = $$("[data-rec-wave] i");
+  var liveBars = $$("[data-live] i"), recBars = $$("[data-rec-wave] i");
 
   // Showing a screen needs a computer (and a Premium line: Basic has no button).
   var shareBtn = $("[data-share-btn]");
@@ -137,10 +137,6 @@
       if (w && /^press$/i.test(spans[i - 1].textContent.trim())) { key = w; break; }
     }
     $$(".cw-choice").forEach(function (b) { b.classList.toggle("is-now", b.dataset.key === key); });
-  }
-
-  function lightWave(p) {
-    waveBars.forEach(function (b, i) { b.classList.toggle("on", i < p * waveBars.length); });
   }
 
   // meter moves bars with a stream's loudness. Returns a stop function.
@@ -308,7 +304,7 @@
     var parts = line.greetingAudio ? [{ text: text, audio: line.greetingAudio }]
       : [{ text: line.greeting }, { text: line.menu }].filter(function (x) { return x.text; });
     var lit = writeOut($("[data-words]"), text, lightChoice);
-    play(s, parts, function (p) { if (s === seq) { lit(p); lightWave(p); } });
+    play(s, parts, function (p) { if (s === seq) lit(p); });
   }
 
   function press(key) {
@@ -338,7 +334,7 @@
     // "play" and "link": say the owner's words.
     status(o.label + ". " + (o.say || ""));
     var lit = writeOut($("[data-words]"), o.say || "");
-    say(o.say || "", o.sayAudio, function (p) { if (s === seq) { lit(p); lightWave(p); } }).then(function () {
+    say(o.say || "", o.sayAudio, function (p) { if (s === seq) lit(p); }).then(function () {
       if (s !== seq) return;
       $$(".cw-choice").forEach(function (b) { b.classList.remove("is-chosen"); });
       menuStatus("Anything else?");
@@ -366,7 +362,7 @@
     var hold = o.say || "Please hold.";
     var parts = [{ text: hold, audio: o.sayAudio }];
     var lit = writeOut($("[data-words]"), parts.map(function (x) { return x.text; }).join(" "));
-    var spoken = play(s, parts, function (p) { if (s === seq) { lit(p); lightWave(p); } });
+    var spoken = play(s, parts, function (p) { if (s === seq) lit(p); });
     // Asked from the key press itself: some browsers only show the microphone prompt during a tap.
     getMic().then(function (stream) {
       if (s !== seq) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
@@ -399,7 +395,11 @@
       else if (m.type === "ice" && pc && m.candidate) pc.addIceCandidate(m.candidate).catch(function () {});
       else if (m.type === "no-answer" || m.type === "voicemail") voicemail(s, m.token);
       else if (m.type === "limited") limited();
-      else if (m.type === "busy") end("ended", line.owner + " is on another call", "Please try again in a few minutes.");
+      else if (m.type === "busy") {
+        // On another call: leave a message, like a phone's voicemail.
+        if (m.token) voicemail(s, m.token, line.owner + " is on another call.");
+        else end("ended", line.owner + " is on another call", "Please try again in a few minutes.");
+      }
       else if (m.type === "hangup") end("ended", "Call ended", "Thanks for calling " + line.business + ".");
     };
     ws.onclose = function () {
@@ -456,8 +456,9 @@
 
   // voicemail plays the owner's voicemail greeting, beeps, then records up to
   // two minutes.
-  function voicemail(s, token) {
-    var prompt = line.voicemail;
+  function voicemail(s, token, why) {
+    var parts = (why ? [{ text: why }] : []).concat([{ text: line.voicemail, audio: line.voicemailAudio }]);
+    var prompt = parts.map(function (x) { return x.text; }).join(" ");
     if (stopRing) { stopRing(); stopRing = null; }
     clearInterval(countIv);
     if (ws) { ws.onclose = null; ws.close(); ws = null; }
@@ -467,10 +468,10 @@
     recState("Recording starts after the tone", clock(MAX_MESSAGE_MS / 1000));
     $("[data-rec-bar]").style.width = "0";
     recBars.forEach(function (b) { b.classList.remove("on"); });
-    buttons(false);
+    buttons();
     status(prompt);
     var lit = writeOut($("[data-vm-words]"), prompt);
-    play(s, [{ text: prompt, audio: line.voicemailAudio }], function (p) { if (s === seq) lit(p); }).then(function () {
+    play(s, parts, function (p) { if (s === seq) lit(p); }).then(function () {
       if (s === seq) record(s);
     });
   }
@@ -485,7 +486,7 @@
     var rec = recorder, chunks = [], began = Date.now();
     rec.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
     rec.onstop = function () {
-      if (recorder !== rec) return; // started over, or hung up
+      if (recorder !== rec) return; // hung up
       recorder = null;
       clearInterval(timerIv);
       if (stopMeter) { stopMeter(); stopMeter = null; }
@@ -494,7 +495,7 @@
     };
     rec.start(1000);
     show("recording");
-    buttons(true);
+    buttons();
     status("Recording. Say your name and phone number, then hang up to send your message.");
     recBars.forEach(function (b) { b.classList.add("on"); });
     stopMeter = meter(mic, recBars);
@@ -514,13 +515,13 @@
     $("[data-rec-time]").textContent = time;
   }
   // While the message goes up, Hang up waits.
-  function buttons(on) {
+  function buttons() {
     $("[data-vm-hangup]").disabled = phase === "sending";
   }
 
   function upload(s, token, blob, ms) {
     show("sending");
-    buttons(false);
+    buttons();
     recState("Sending your message…", "");
     status("Sending your message…");
     var form = new FormData();
@@ -601,7 +602,6 @@
     if (fill !== (root.dataset.fill === "on")) { root.dataset.fill = fill ? "on" : ""; wake(); }
     if (on !== stageWas) {
       stageWas = on;
-      tellPage({ type: "stage", on: on });
       if (!on) leaveFull();
       shape();
     }
@@ -699,9 +699,9 @@
     end("ended", "Call ended", "Thanks for calling " + line.business + ".");
   }
 
-  // end stops everything and shows the last screen: kind is "ended", "sent",
-  // "link" (url is the page to open) or "unsent" (the message can be resent).
-  function end(kind, title, text, url) {
+  // end stops everything and shows the last screen: kind is "ended", "sent"
+  // or "unsent" (the message can be resent).
+  function end(kind, title, text) {
     seq++;
     if (recorder && recorder.state === "recording") { var rec = recorder; recorder = null; rec.stop(); }
     recorder = null;
@@ -724,9 +724,6 @@
     $("[data-end-text]").textContent = text || "";
     $("[data-bar-end]").textContent = (kind === "sent" ? "✓ " : "") + title;
     $("[data-bar-end-text]").textContent = kind === "sent" ? "" : text || "";
-    var a = $("[data-end-link]");
-    a.hidden = !url;
-    if (url) a.href = url;
     $('[data-action="retry-send"]').hidden = kind !== "unsent";
     status(title + ". " + (text || ""));
     show("ended");

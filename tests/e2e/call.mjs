@@ -1,9 +1,9 @@
 // Checks the visitor's call window (/call/<line>) without the Go server:
 // renders it with sample lines (pages/call_test.go, TestCallPreview), serves
 // those files and the real assets, and clicks through every step in headless
-// Chromium with a fake call socket: the menu written out, a "play" answer, a
-// page to open, ringing, "Leave a message now", recording, start over, send,
-// a failed send and its retry, no answer, microphone blocked, phone, computer
+// Chromium with a fake call socket: the menu as a call screen with its words
+// written out, a "play" answer, a page to open, ringing, "Leave a message now",
+// recording, Hang up sends it, a failed send and its retry, no answer, microphone blocked, phone, computer
 // and a phone zoomed to 200%. The card on a business's website (w.js on a
 // fake site at another address): one click, the menu starts by itself, the
 // card shrinks to a bar while ringing, opens again, closes. Lines taking notes: told in writing, never out loud,
@@ -61,7 +61,8 @@ const BASE = `http://127.0.0.1:${server.address().port}`;
 
 const browser = await chromium.launch({
   executablePath: join(cache, shell, "chrome-headless-shell-linux64/chrome-headless-shell"),
-  args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required"],
+  // plain-site.test is the fake site under a name that isn't this machine's, so plain http there isn't secure.
+  args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required", "--host-resolver-rules=MAP plain-site.test 127.0.0.1"],
 });
 const failures = [];
 const check = (ok, what) => { console.log((ok ? "ok   " : "FAIL ") + what); if (!ok) failures.push(what); };
@@ -231,6 +232,20 @@ for (const [name, w, h] of [["phone", 390, 844], ["desk", 1280, 860]]) {
   await settle(page);
   await page.screenshot({ path: `${SHOTS}/call-${name}-8-limited.png` });
   vmStatus = 204;
+
+  // On another call: straight to the message, saying so first, like a phone.
+  await page.click('[data-action="call"]:visible');
+  await waitState(page, "menu");
+  await page.click('[data-key="1"]');
+  await waitState(page, "ringing");
+  sock.ws.send(JSON.stringify({ type: "busy", id: "c9", token: "t4" }));
+  await waitState(page, "voicemail");
+  check(/^Marie is on another call\. .*can't answer right now/.test(await page.textContent("[data-vm-words]")), `${name}: a busy line offers a message, saying so first`);
+  await waitState(page, "recording", 15000);
+  await page.waitForTimeout(1200);
+  await page.click("[data-vm-hangup]");
+  await waitState(page, "ended", 10000);
+  check(/Message sent/.test(await page.textContent("[data-end-title]")), `${name}: and the message is sent`);
 
   // Answered: connecting, then the talking view with Mute.
   await page.click('[data-action="call"]:visible');
@@ -566,6 +581,13 @@ for (const [name, w, h] of [["desk", 1280, 860], ["phone", 390, 844]]) {
   await page.waitForSelector("[data-minivoip] .btn", { state: "visible" });
   const [win] = await Promise.all([ctx.waitForEvent("page", { timeout: 5000 }), page.click("[data-minivoip] .btn")]);
   check(win.url().includes("/call/auberge") && !cardFrame(page), "a site that forbids the microphone gets the call in its own window");
+  await win.close();
+  // A site on plain http can't give a frame the microphone: its own window too.
+  await page.goto(SITE.replace("127.0.0.1", "plain-site.test"));
+  await page.waitForSelector("[data-minivoip] .btn", { state: "visible" });
+  const secure = await page.evaluate(() => window.isSecureContext);
+  const [win2] = await Promise.all([ctx.waitForEvent("page", { timeout: 5000 }), page.click("[data-minivoip] .btn")]);
+  check(!secure && win2.url().includes("/call/auberge") && !cardFrame(page), "a site on plain http gets the call in its own window");
   await ctx.close();
 }
 site.close();

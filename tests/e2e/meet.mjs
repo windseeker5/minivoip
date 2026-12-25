@@ -273,7 +273,7 @@ for (const [name, vw, vh] of [["phone", 390, 844], ["desk", 1280, 860]]) {
   check(await until(async () => !(await stage(owner)).board), `${name}: the whiteboard closes again`);
 
   // Mute shows on the other side.
-  await visitor.click('[data-action="mute"]');
+  await visitor.click('.cw-round[data-action="mute"]');
   check(await until(async () => (await owner.locator('.mv-tile[data-tile="p:c1"] .mv-name svg').count()) === 1), `${name}: the owner sees the visitor is muted`);
 
   // Hang up: everything stops.
@@ -336,7 +336,7 @@ await owner.context().close();
   await o.context().close();
 }
 
-// The call window over our landing page (w.js) takes the whole page once there's a picture.
+// The call card on a website (w.js): a bar on a voice call, the whole page once there's a picture.
 {
   const o = await context(1280, 860, "owner");
   await o.goto(BASE + "/app");
@@ -344,23 +344,22 @@ await owner.context().close();
   const v = await context(1280, 800, "visitor");
   await v.goto(BASE + "/site");
   await v.click(".btn");
-  const f = await until(() => v.frames().find((x) => x.url().endsWith("/call/auberge")));
-  await f.click('[data-action="call"]:visible');
-  await f.waitForSelector('[data-key="1"]:visible');
+  const f = await until(() => v.frames().find((x) => x.url().includes("/call/auberge?card")));
+  await f.waitForFunction(() => document.querySelector("[data-call]").dataset.state === "menu", null, { timeout: 10000 });
   await f.click('[data-key="1"]');
   await o.waitForSelector('[data-action="accept"]:visible', { timeout: 15000 });
   await o.click('[data-action="accept"]');
   await f.waitForFunction(() => document.querySelector("[data-call]").dataset.state === "talking", null, { timeout: 15000 });
-  check(await v.isVisible(".close"), "landing window: × is there on a voice call");
+  const card = () => v.evaluate(() => { const c = document.querySelector("[data-minivoip]").shadowRoot.querySelector(".call"), b = c.getBoundingClientRect(); return { cls: c.className, size: [b.x, b.y, b.width, b.height].map(Math.round).join() }; });
+  check(await until(async () => (await card()).cls.includes("bar")) && await f.isVisible("[data-bar]"), "website card: a voice call is the slim bar");
   await o.click('[data-action="screen"]');
-  const size = () => v.evaluate(() => { const b = document.querySelector("[data-minivoip]").shadowRoot.querySelector(".panel").getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(); });
-  check(await until(async () => (await size()) === "0,0,1280,800"), `landing window: a shared screen takes the whole page (${await size()})`);
-  check(await v.isHidden(".close") && await f.isVisible('[data-action="hangup"]:visible'), "landing window: only Hang up ends the call then");
-  check(await f.evaluate(() => document.fullscreenEnabled), "landing window: Full screen is allowed");
+  check(await until(async () => (await card()).size === "0,0,1280,800"), `website card: a shared screen takes the whole page (${(await card()).size})`);
+  check(await until(async () => await f.isHidden("[data-bar]") && (await f.locator('.cw-round[data-action="hangup"]:visible').count()) === 1), "website card: the whole call with its buttons then");
+  check(await f.evaluate(() => document.fullscreenEnabled), "website card: Full screen is allowed");
   await v.waitForTimeout(500);
   await v.screenshot({ path: `${SHOTS}/meet-landing-window.png` });
   await o.click('[data-action="hangup"]');
-  check(await until(() => v.isVisible(".close")), "landing window: it goes back to its small size after the call");
+  check(await until(async () => !(await card()).cls.includes("big") && await f.isVisible('[data-action="close"]')), "website card: back to a card with × after the call");
   await v.context().close();
   await o.context().close();
 }

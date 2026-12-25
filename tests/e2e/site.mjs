@@ -215,25 +215,27 @@ try {
     check(res.ok() && (await res.text()).includes('data-action="call"'), `"Call us now" opens a working call page (${callUs})`);
     const calls = await visitorSite.$$eval('a[href^="/call/"]', (as) => as.map((a) => a.getAttribute("href")));
     check(calls.length === 3 && calls.every((h) => h === callUs), `every "Call us now" on the landing page (and the questions' "ask me") calls minivoip's own line (${calls.join(", ")})`);
-    // On a computer it opens our own call window over the page (w.js). Only
-    // the call page loads in it; Call is never pressed.
+    // It opens the call card over the page (w.js), and the menu plays by
+    // itself. No choice is ever pressed: that would ring Ken's phone.
     await until(async () => visitorSite.evaluate(() => { const m = document.querySelector("[data-minivoip]")?.shadowRoot?.querySelector(".mv"); return m && !m.hidden; }));
+    const cardOn = () => visitorSite.frames().find((f) => f.url().includes(callUs + "?card"));
     await visitorSite.click("[data-call-us]");
-    const landingCall = await until(async () => visitorSite.frames().find((f) => f.url().endsWith(callUs)), 10000);
-    check(!!landingCall && visitorSite.context().pages().length === 1, `"Call us now" opens the call window over the landing page, not a new tab`);
-    if (landingCall) await landingCall.waitForSelector('[data-action="call"]:visible');
-    await visitorSite.waitForTimeout(500);
+    const landingCall = await until(async () => cardOn(), 10000);
+    check(!!landingCall && visitorSite.context().pages().length === 1, `"Call us now" opens the call card over the landing page, not a new tab`);
+    if (landingCall) await landingCall.waitForFunction(() => document.querySelector("[data-call]").dataset.state === "menu", null, { timeout: 10000 });
+    check(true, "and the menu starts by itself");
+    await visitorSite.waitForTimeout(800);
     await visitorSite.screenshot({ path: `${SHOTS}/landing-call.png` });
-    await visitorSite.click(".close");
+    const landingWindow = await visitorSite.evaluate(() => {
+      const v = document.querySelector("[data-minivoip]").shadowRoot.querySelector(".veil");
+      return { veil: !v.hidden, blur: getComputedStyle(v).backdropFilter, scroll: document.documentElement.style.overflow };
+    });
+    check(landingWindow.veil && /blur/.test(landingWindow.blur) && landingWindow.scroll === "hidden", `the page behind is dimmed, blurred and doesn't scroll (${JSON.stringify(landingWindow)})`);
+    if (landingCall) await landingCall.click('[data-action="close"]');
     check(await until(async () => visitorSite.frames().length === 1), "× closes it");
     await visitorSite.click("[data-call-us]");
-    await until(async () => visitorSite.frames().find((f) => f.url().endsWith(callUs)), 10000);
-    const landingWindow = await visitorSite.evaluate(() => {
-      const d = document.querySelector("[data-minivoip]").shadowRoot.querySelector(".panel");
-      return { modal: d.matches(":modal"), blur: getComputedStyle(d, "::backdrop").backdropFilter, scroll: document.documentElement.style.overflow };
-    });
-    check(landingWindow.modal && /blur/.test(landingWindow.blur) && landingWindow.scroll === "hidden", `the window is modal: the page behind is dimmed, blurred and doesn't scroll (${JSON.stringify(landingWindow)})`);
-    await visitorSite.locator(".close").focus();
+    const again = await until(async () => cardOn(), 10000);
+    if (again) await again.waitForFunction(() => document.querySelector("[data-call]").dataset.state === "menu", null, { timeout: 10000 });
     await visitorSite.keyboard.press("Escape");
     check(await until(async () => visitorSite.frames().length === 1), "Esc closes it when no call is on");
   } else {
@@ -1101,10 +1103,8 @@ try {
   await noCorner.mouse.wheel(0, -1700);
   await noCorner.waitForTimeout(400);
   check(await noCorner.locator("[data-minivoip] .btn").isHidden(), "even when the site's own link is off screen");
-  const noCornerWindow = noCorner.context().waitForEvent("page", { timeout: 5000 });
   await noCorner.locator("#own-link").click();
-  const noCornerCall = await noCornerWindow;
-  check(noCornerCall.url().includes(`/call/${LINE}`), "and the site's own link still opens the call window");
+  check(!!(await until(async () => noCorner.frames().find((f) => f.url().includes(`/call/${LINE}?card`)), 10000)), "and the site's own link still opens the call card");
   await noCorner.context().close();
   await setAvail(owner, "off");
   await biz.reload();
@@ -1120,33 +1120,36 @@ try {
   check(await until(async () => (await awayPage.evaluate(() => document.querySelector("[data-call]").dataset.here)) === "true", 40000),
     "an open call page sees the owner come back, without a reload");
   await awayPage.context().close();
-  // A computer, on another site: the call opens in its own window, so the
-  // microphone permission is ours and never the website's, and a real call
-  // works in it. The site can't reach that window.
+  // On another site: one click, the page blurs behind our card and the menu
+  // plays by itself; a real call works in it, as a bar at the bottom of the
+  // website (2026-12-25).
   await biz.reload();
   await until(async () => (await btnState(biz)) === "true");
-  const [panel] = await Promise.all([biz.context().waitForEvent("page"), biz.click(".btn")]);
-  panel.on("pageerror", (e) => consoleErrors.push(`${step}: ${e}`));
-  await panel.waitForLoadState();
-  check(panel.url().includes(`/call/${LINE}`) && biz.frames().length === 1, "a click opens the call page in its own window, not inside the website");
-  check(await panel.evaluate(() => window.opener === null), "the website has no hold on that window");
-  await panel.waitForSelector('[data-action="call"]:visible');
-  await panel.screenshot({ path: `${SHOTS}/button-window.png` });
-  await panel.click('[data-action="call"]:visible');
-  await panel.waitForSelector('[data-key="1"]:visible');
+  const bizCard = () => biz.frames().find((f) => f.url().includes(`/call/${LINE}?card`));
+  await biz.click(".btn");
+  const panel = await until(async () => bizCard(), 10000);
+  check(!!panel && biz.context().pages().length === 1, "a click opens the call card on the website itself, no new window");
+  await panel.waitForFunction(() => document.querySelector("[data-call]").dataset.state === "menu", null, { timeout: 10000 });
+  check(true, "the menu starts by itself, no second click");
+  await biz.waitForTimeout(800);
+  await biz.screenshot({ path: `${SHOTS}/button-card.png` });
   await panel.click('[data-key="1"]');
   await owner.waitForSelector('[data-action="accept"]:visible', { timeout: 15000 });
   await owner.click('[data-action="accept"]');
   check(await until(async () => (await panel.evaluate(() => document.querySelector("[data-call]").dataset.state)) === "talking", 15000),
     "a call from the website's button connects");
-  await panel.click('[data-action="hangup"]:visible');
+  const asBar = await biz.evaluate(() => { const r = document.querySelector("[data-minivoip]").shadowRoot; return r.querySelector(".call").classList.contains("bar") && r.querySelector(".veil").hidden; });
+  check(asBar, "on the line, the card is a bar and the website is usable");
+  await biz.screenshot({ path: `${SHOTS}/button-bar.png` });
+  await panel.click('[data-bar] [data-action="hangup"]');
   await owner.waitForSelector("[data-call-screen]", { state: "hidden", timeout: 10000 });
-  await panel.close();
-  // Another site can't put the call window in a frame of its own.
-  await biz.evaluate((src) => { const f = document.createElement("iframe"); f.id = "steal"; f.src = src; document.body.append(f); }, `${BASE}/call/${LINE}`);
+  await panel.click('[data-action="close"]');
+  check(await until(async () => !bizCard()), "× closes the card after the call");
+  // Any site may put the call page in a frame (the card); no other page.
+  await biz.evaluate((src) => { const f = document.createElement("iframe"); f.id = "steal"; f.src = src; document.body.append(f); }, `${BASE}/login`);
   await biz.waitForTimeout(800);
   const stolen = biz.frames().find((f) => f !== biz.mainFrame());
-  check(!stolen || !(await stolen.url()).includes("/call/") || !(await stolen.$("[data-call]").catch(() => null)), "another site can't frame the call window");
+  check(!stolen || !(await stolen.$("input[type=password]").catch(() => null)), "another site can't frame any page but the call page");
   await biz.evaluate(() => document.getElementById("steal").remove());
   // The site's own link opens it too, and the corner button steps aside
   // while that link is on screen.
@@ -1154,21 +1157,28 @@ try {
   check(!(await aside()), "the corner button shows while the site's own call link is off screen");
   await biz.locator("#own-link").scrollIntoViewIfNeeded();
   check(await until(async () => (await aside()) && !(await biz.locator(".btn").isVisible())), "and steps aside while the link is on screen");
-  const [ownWindow] = await Promise.all([biz.context().waitForEvent("page"), biz.click("#own-link")]);
-  await ownWindow.waitForLoadState();
-  check(ownWindow.url().includes(`/call/${LINE}`), "the site's own Call us link opens the same window");
-  await ownWindow.close();
+  await biz.click("#own-link");
+  const ownCard = await until(async () => bizCard(), 10000);
+  check(!!ownCard, "the site's own Call us link opens the same card");
+  if (ownCard) {
+    await ownCard.waitForFunction(() => document.querySelector("[data-call]").dataset.state === "menu", null, { timeout: 10000 });
+    await ownCard.click('[data-action="close"]');
+    await until(async () => !bizCard());
+  }
   await biz.evaluate(() => window.scrollTo(0, 0));
   check(await until(async () => !(await aside())), "the corner button comes back once the link is scrolled away");
   await biz.context().close();
-  // A phone: the call page takes the whole screen.
+  // A phone: the same card, as a sheet at the bottom of the website.
   const bizPhone = await newPage(390, 844);
   await bizPhone.goto(BIZ);
   await until(async () => (await btnState(bizPhone)) === "true");
   await bizPhone.screenshot({ path: `${SHOTS}/button-phone.png` });
   await bizPhone.click(".btn");
-  await bizPhone.waitForURL(new RegExp(`/call/${LINE}`));
-  check(true, "on a phone, the button opens the call page full screen");
+  const phoneCard = await until(async () => bizPhone.frames().find((f) => f.url().includes(`/call/${LINE}?card`)), 10000);
+  check(!!phoneCard && bizPhone.url() === BIZ, "on a phone, the button opens the card over the website");
+  if (phoneCard) await phoneCard.waitForFunction(() => document.querySelector("[data-call]").dataset.state === "menu", null, { timeout: 10000 });
+  await bizPhone.waitForTimeout(800);
+  await bizPhone.screenshot({ path: `${SHOTS}/button-phone-card.png` });
   await bizPhone.context().close();
   bizSite.close();
 
@@ -1733,7 +1743,10 @@ try {
   step = "security headers";
   const headers = (await owner.request.get(BASE + "/dashboard")).headers();
   check(headers["x-content-type-options"] === "nosniff" && headers["x-frame-options"] === "DENY" && /frame-ancestors 'none'/.test(headers["content-security-policy"] || ""), "pages carry the browser's security rules");
-  check((await owner.request.get(BASE + `/call/${LINE}`)).headers()["x-frame-options"] === "SAMEORIGIN", "the call window only sits in our own pages");
+  {
+    const ch = (await owner.request.get(BASE + `/call/${LINE}`)).headers();
+    check(!ch["x-frame-options"] && /frame-ancestors \*/.test(ch["content-security-policy"] || ""), "only the call page may sit in a website's frame (the Call button's card)");
+  }
   check(/script-src 'self';/.test(headers["content-security-policy"] || ""), "scripts only come from this site, none inline");
   const anonICE = await (await browser.newContext()).request.get(BASE + "/api/ice");
   check(!(await anonICE.text()).includes("credential"), "a stranger gets no relay login");

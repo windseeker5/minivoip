@@ -24,20 +24,26 @@
     $$("[data-back]").forEach(function (a) { a.href = document.referrer; a.hidden = false; });
   }
 
-  // Inside the Call button's window on our landing page (w.js): Back
-  // closes the window, the window grows while the stage is on, and it knows
-  // when a call is on (then Esc or a click beside it doesn't close it).
+  // Inside the Call button's window on a website (w.js, ?card): the card
+  // look, dark, sized to what it shows. Back closes the window, it becomes
+  // a slim bar while ringing and talking, it takes the whole page while the
+  // stage is on, and it knows when a call is on (then Esc or a click beside
+  // it doesn't close it). The messages say nothing private, so any page
+  // that put us in a frame may have them: w.js checks they come from us.
   var embedded = window.parent !== window, stageWas = false, busyWas = false;
+  var card = embedded && /[?&]card\b/.test(location.search), small = true;
   var BUSY = ["ringing", "connecting", "talking", "voicemail", "recording", "sending"];
   function tellPage(m) {
     if (!embedded) return;
     m.minivoip = true;
-    window.parent.postMessage(m, location.origin);
+    window.parent.postMessage(m, card ? "*" : location.origin);
   }
+  if (card) document.documentElement.dataset.look = "card";
   if (embedded) {
     $$("[data-back]").forEach(function (a) {
       // The window has its own × in that corner, so no back arrow there.
       a.hidden = a.classList.contains("cw-icon-btn");
+      if (card && !a.hidden) a.textContent = "Close";
       a.addEventListener("click", function (e) { e.preventDefault(); tellPage({ type: "close" }); });
     });
   }
@@ -61,6 +67,7 @@
     root.dataset.state = p;
     var busy = BUSY.indexOf(p) !== -1;
     if (busy !== busyWas) { busyWas = busy; tellPage({ type: "busy", on: busy }); }
+    if (p === "ringing") small = true;
     var view;
     $$("[data-show]").forEach(function (el) {
       el.hidden = el.dataset.show.split(" ").indexOf(p) === -1;
@@ -68,7 +75,30 @@
     });
     var f = view && view.querySelector("[data-focus]");
     if (f && !view.contains(document.activeElement)) f.focus({ preventScroll: true });
+    shape();
   }
+
+  // shape tells the website's window what to look like: "card" (the menu, a
+  // message, the end; the page behind is blurred), "bar" (ringing and
+  // talking, the page behind usable) or "big" (a camera, a screen or the
+  // whiteboard), and how tall the card's content is.
+  var shapeWas = "", heightWas = 0;
+  function shape() {
+    if (!card) return;
+    var calling = /^(ringing|connecting|talking)$/.test(phase);
+    var s = stageWas ? "big" : calling && small ? "bar" : "card";
+    var html = document.documentElement;
+    html.dataset.shape = s;
+    $("[data-corner]").hidden = s !== "card";
+    $('[data-action="collapse"]').hidden = !calling;
+    $('[data-action="close"]').hidden = BUSY.indexOf(phase) !== -1;
+    var h = Math.ceil(root.getBoundingClientRect().height);
+    if (s === shapeWas && Math.abs(h - heightWas) < 2) return;
+    shapeWas = s;
+    heightWas = h;
+    tellPage({ type: "shape", shape: s, height: h });
+  }
+  if (card && window.ResizeObserver) new ResizeObserver(function () { shape(); }).observe(root);
   function status(t) { $("[data-status]").textContent = t; }
   function menuStatus(t) { $("[data-menu-status]").textContent = t; }
   function clock(s) { return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
@@ -326,6 +356,7 @@
   }
 
   function dial(s, o) {
+    $("[data-bar-choice]").textContent = o.label;
     show("ringing");
     $("[data-ring-title]").textContent = "Ringing " + line.owner + "…";
     $("[data-ring-choice]").textContent = "You chose: " + o.label;
@@ -560,6 +591,7 @@
       stageWas = on;
       tellPage({ type: "stage", on: on });
       if (!on) leaveFull();
+      shape();
     }
     pressed("camera", !!m.cam);
     pressed("screen", !!m.scr);
@@ -632,11 +664,17 @@
     });
   }
 
+  // Mute is on the call screen and on the bar: both say the same.
+  function muted(on) {
+    $$('[data-action="mute"]').forEach(function (b) {
+      b.setAttribute("aria-pressed", String(on));
+      if (b.classList.contains("cw-round")) b.lastElementChild.textContent = on ? "Muted" : "Mute";
+      else b.setAttribute("aria-label", on ? "Unmute" : "Mute");
+    });
+  }
   function mute() {
-    var b = $('[data-action="mute"]');
-    var on = b.getAttribute("aria-pressed") !== "true";
-    b.setAttribute("aria-pressed", String(on));
-    b.lastElementChild.textContent = on ? "Muted" : "Mute";
+    var on = $('[data-action="mute"]').getAttribute("aria-pressed") !== "true";
+    muted(on);
     if (meet) meet.mute(on);
     else if (mic) mic.getTracks().forEach(function (t) { t.enabled = !on; });
   }
@@ -664,9 +702,7 @@
     if (mic) { mic.getTracks().forEach(function (t) { t.stop(); }); mic = null; }
     callId = null;
     if (kind !== "unsent") unsent = null;
-    var m = $('[data-action="mute"]');
-    m.setAttribute("aria-pressed", "false");
-    m.lastElementChild.textContent = "Mute";
+    muted(false);
     $("[data-end-kind]").dataset.endKind = kind;
     $("[data-end-title]").textContent = title;
     $("[data-end-text]").textContent = text || "";
@@ -720,12 +756,28 @@
       case "send-message": if (recorder && recorder.state === "recording") recorder.stop(); break;
       case "restart-message": restart(); break;
       case "retry-send": retrySend(); break;
+      case "expand": small = false; shape(); break;
+      case "collapse": small = true; shape(); break;
+      case "close": hush(); tellPage({ type: "close" }); break;
     }
   });
   document.addEventListener("keydown", function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (/^[0-9*#]$/.test(e.key)) press(e.key);
     // With a picture or the whiteboard up, Escape is for leaving full screen, never the call.
+    // On a website, Escape before a call closes the card.
+    else if (e.key === "Escape" && card && BUSY.indexOf(phase) === -1) { hush(); tellPage({ type: "close" }); }
     else if (e.key === "Escape" && !stageWas && /^(menu|ringing|connecting|talking)$/.test(phase)) hangup();
   });
+
+  // On a website, the visitor's click on its Call button is enough: the menu
+  // starts by itself. A browser that won't play sound yet (an iPhone) keeps
+  // the start screen, so its Call us button starts it.
+  if (card) {
+    var a = audio(), went = false;
+    var go = function () { if (!went && phase === "idle" && a.state === "running") { went = true; start(); } };
+    a.addEventListener("statechange", go);
+    go();
+    if (!went) shape();
+  }
 })();

@@ -22,12 +22,10 @@ func (s *Server) Secured(next http.Handler) http.Handler {
 		if secure(r) {
 			h.Set("Strict-Transport-Security", "max-age=31536000")
 		}
-		// Only the call window sits in a frame, on our own landing page (w.js);
-		// on other sites it opens in its own window.
+		// Only the call window sits in a frame: the Call button's card, on any
+		// business's website (w.js, 2026-12-25). Every other page refuses it.
 		framed := strings.HasPrefix(r.URL.Path, "/call/")
-		if framed {
-			h.Set("X-Frame-Options", "SAMEORIGIN")
-		} else {
+		if !framed {
 			h.Set("X-Frame-Options", "DENY")
 		}
 		h.Set("Content-Security-Policy", s.policy(r, framed))
@@ -43,7 +41,7 @@ func (s *Server) Secured(next http.Handler) http.Handler {
 func (s *Server) policy(r *http.Request, framed bool) string {
 	ancestors := "'none'"
 	if framed {
-		ancestors = "'self'"
+		ancestors = "*"
 	}
 	connect := "'self' blob: wss://" + r.Host // blob: the logo cropper reads its own picture
 	if s.Dev {

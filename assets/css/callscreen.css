@@ -301,6 +301,102 @@
 .cw-screen.is-idle[data-fill="on"] .cw-notice i { width: .5625rem; height: .5625rem; background: #ff4d3d; transform: none; }
 .cw-screen.is-idle[data-fill="on"] .cw-notice span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* ------------------------------------------------------------ the card look, on a website */
+
+/* The call bar and the card's corner buttons only exist in the card look. */
+.cw-bar, .cw-corner { display: none; }
+
+/* On a business's website (w.js puts the call page in a frame with ?card):
+   one dark card at the bottom of their page, sized to what it shows, that
+   becomes a slim bar while ringing and talking (DESIGN.md "Call on a
+   website"). call.js sets data-look and data-shape on <html>. */
+html[data-look="card"], html[data-look="card"] body { margin: 0; background: #0c0c0d; }
+html[data-look="card"] .cw {
+  --cw-bg: #0c0c0d; --cw-ink: #ffffff; --cw-muted: #a9a9ae; --cw-soft: #1d1d20; --cw-line: #2e2e33; --cw-faint: #3a3a40;
+  --cw-next: #85858b; --cw-end-soft: #3a1a17;
+  color-scheme: dark; display: block; min-height: 0; padding: 0; background: var(--cw-bg);
+}
+html[data-look="card"] .cw-screen { position: relative; width: auto; min-height: 0; padding: 1.125rem 1.25rem 1.25rem; border-radius: 0; background: none; box-shadow: none; }
+html[data-look="card"] .cw-view { flex: none; }
+html[data-look="card"] .cw ::selection { color: #0c0c0d; }
+
+/* × (or "make small" during a call) in the top right corner. */
+html[data-look="card"] .cw-corner { position: absolute; z-index: 2; top: .875rem; right: .875rem; display: flex; gap: .25rem; }
+html[data-look="card"] .cw-corner[hidden] { display: none; }
+html[data-look="card"] .cw-corner .cw-icon-btn { width: 2.25rem; height: 2.25rem; margin: 0; background: var(--cw-soft); color: var(--cw-muted); }
+html[data-look="card"] .cw-corner .cw-icon-btn:hover { background: #2a2a2e; color: #fff; }
+html[data-look="card"] .cw-corner svg { width: 1.125rem; height: 1.125rem; }
+html[data-look="card"] .cw-head, html[data-look="card"] .cw-top { padding-right: 3rem; }
+
+/* Light on dark: the business's initials, buttons and boxes. */
+html[data-look="card"] .cw-badge:not(.has-logo) { background: #fff; color: #0c0c0d; }
+html[data-look="card"] .cw-text { color: #c9c9ce; }
+html[data-look="card"] .cw-btn.is-primary, html[data-look="card"] .cw-dial-btn { background: #fff; color: #0c0c0d; box-shadow: none; }
+html[data-look="card"] .cw-btn.is-primary:hover { background: #e7e7ea; }
+html[data-look="card"] .cw-screen:not([data-here="true"]) .cw-dial-btn { background: transparent; color: #fff; box-shadow: inset 0 0 0 1.5px #fff; }
+html[data-look="card"] .cw-btn.is-quiet { background: var(--cw-soft); box-shadow: none; color: #ff8a7d; }
+html[data-look="card"] .cw-btn.is-quiet:hover { background: #2a1d1c; }
+html[data-look="card"] .cw-choice:hover { background: #26262a; }
+html[data-look="card"] .cw-choice.is-now, html[data-look="card"] .cw-choice.is-chosen { background: #fff; box-shadow: none; color: #0c0c0d; }
+html[data-look="card"] .cw-choice.is-now :is(b, small), html[data-look="card"] .cw-choice.is-chosen :is(b, small) { color: #66666c; }
+html[data-look="card"] .cw-words span.now { color: #0c0c0d; }
+html[data-look="card"] .cw-presence { background: #12301f; color: #7fd8a5; }
+html[data-look="card"] .cw-presence i { background: #2fc072; }
+html[data-look="card"] .cw-screen:not([data-here="true"]) .cw-presence { color: #c9c9ce; }
+html[data-look="card"] .cw-help p + p { color: #e3c3bf; }
+html[data-look="card"] .cw-meter { background: #2e2e33; }
+html[data-look="card"] .cw-rings::before { box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .16); }
+html[data-look="card"] .cw-rings::after { box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .28); }
+html[data-look="card"] .cw-round[aria-pressed="true"] > span:first-child { background: #fff; color: #0c0c0d; }
+
+/* Tighter than the full page: the card sits over the website, not on its own. */
+html[data-look="card"] .cw-center { flex: none; padding: 1.25rem 0 .75rem; }
+html[data-look="card"] .cw-stage { flex: none; gap: 1rem; padding: 1rem 0 1.125rem; }
+html[data-look="card"] .cw-wave { height: 3.5rem; }
+html[data-look="card"] .cw-words { min-height: 2.8em; font-size: 1.25rem; }
+html[data-look="card"] .cw-choice { min-height: 4.5rem; }
+html[data-look="card"] .cw-rings { width: 10rem; height: 10rem; }
+html[data-look="card"] .cw-rings::after { inset: 1.5rem; }
+html[data-look="card"] .cw-badge.is-round { width: 4.75rem; height: 4.75rem; font-size: 1.625rem; }
+html[data-look="card"] .cw-timer { margin-top: 1rem; font-size: 2.25rem; }
+html[data-look="card"] .cw-vm { flex: none; gap: 1.125rem; padding: .5rem 0 1rem; }
+html[data-look="card"] .cw-dial { margin-top: 1.25rem; }
+html[data-look="card"] .cw-dial-btn { width: 5rem; height: 5rem; }
+html[data-look="card"] .cw-dial-btn svg { width: 2rem; height: 2rem; }
+html[data-look="card"] .cw-note { margin-top: 1.25rem; }
+html[data-look="card"] .cw-foot { margin-top: .75rem; }
+
+/* A camera, a screen or the whiteboard: the frame has the whole page, as on our own call page. */
+html[data-shape="big"] .cw-screen { position: fixed; inset: 0; display: flex; padding: max(1rem, env(safe-area-inset-top)) 1.375rem max(1.25rem, env(safe-area-inset-bottom)); }
+html[data-shape="big"] .cw-screen[data-fill="on"] { padding: 0; }
+html[data-shape="big"] .cw-view:not([hidden]) { flex: 1; }
+html[data-look="card"] .cw-screen[data-fill="on"], html[data-look="card"] .cw-screen[data-fill="on"] .mv-main > .mv-tile:not(.is-pip) { background: #0c0c0d; }
+html[data-look="card"] .cw-screen[data-fill="on"] .cw-meet-note { color: #fff; }
+
+/* The bar: the whole frame is the bar, one row. */
+html[data-shape="bar"] .cw-screen { padding: .5rem .5rem .5rem .625rem; }
+html[data-shape="bar"] .cw-view { display: none !important; }
+html[data-shape="bar"] .cw-bar { display: flex; align-items: center; gap: .625rem; height: 3.5rem; }
+.cw-badge.is-bar { width: 2.75rem; height: 2.75rem; border-radius: 50%; font-size: 1rem; }
+[data-state="ringing"] .cw-badge.is-bar, [data-state="connecting"] .cw-badge.is-bar { box-shadow: 0 0 0 3px #0c0c0d, 0 0 0 5px rgb(47 192 114 / .7); animation: cw-bar-ring 1.6s ease-in-out infinite; }
+@keyframes cw-bar-ring { 50% { box-shadow: 0 0 0 3px #0c0c0d, 0 0 0 5px rgb(47 192 114 / .2); } }
+.cw-bar-text { flex: 1; min-width: 0; line-height: 1.25; }
+.cw-bar-text p { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cw-bar-title { font-weight: 600; }
+.cw-bar-sub { color: var(--cw-muted); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.cw-bar-rec { flex: none; width: .5rem; height: .5rem; border-radius: 50%; background: #ff4d3d; }
+.cw-bar-live { display: flex; align-items: center; gap: .1875rem; height: 1.75rem; }
+.cw-bar-live > i { display: block; width: .1875rem; height: 100%; border-radius: 2px; background: var(--c); }
+.cw-bar-btn { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: #2a2a2e; color: #fff; }
+.cw-bar-btn:hover { background: #38383d; }
+.cw-bar-btn svg { width: 1.25rem; height: 1.25rem; }
+.cw-bar-btn[aria-pressed="true"] { background: #fff; color: #0c0c0d; }
+.cw-bar-btn.is-end { background: var(--cw-end); }
+.cw-bar-btn.is-end:hover { background: #b8301f; }
+.cw-screen:not([data-state="talking"]) .cw-if-talking, .cw-screen[data-state="talking"] .cw-if-ringing { display: none; }
+/* A narrow phone: the voice bars go first. */
+@media (max-width: 22rem) { .cw-bar-live { display: none; } }
+
 @media (prefers-reduced-motion: reduce) {
   .cw *, .cw *::before, .cw *::after { animation: none !important; transition: none !important; }
 }

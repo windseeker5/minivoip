@@ -128,12 +128,14 @@ B&B and may become a SaaS.
 - The Call button for a business's website: `assets/js/w.js`, served at `/w.js` (`main.go`); the dashboard shows
   the line to paste. It reads `GET /api/status/<line>` (`web/status.go`: `here` = Available, a ringing choice, and an
   open app or a push device; `pages.Presence`), and so does the call page (`data-here`, `cw-if-here`/`cw-if-away`).
-  On a computer, on another site, the call page opens in its own window, so the microphone permission is ours and not
-  that website's. On our own landing page it opens in a modal `<dialog>` with an iframe (dimmed, blurred page behind); call.js
-  tells it to close, grow, or that a call is on (`postMessage` "close", "stage", "busy"). Links with
-  `data-minivoip-call` open it too: the landing page loads `/w.js` for Ken's line. Tested by `site.mjs` ("website
-  button": a fake business site on another port, a real call from the window; "landing": the window opens, Call is
-  never pressed).
+  A click opens the call card over the page, on any site and on phones (2026-12-25): the page blurs, the call page
+  sits in a frame (`/call/<line>?card`, the card look in `callscreen.css`, `html[data-look="card"]`), the menu starts
+  by itself, and while ringing and talking it shrinks to a bar (`callBar` in `pages/call.templ`). call.js tells w.js
+  its shape and height, to close, or that a call is on (`postMessage` "shape", "close", "busy"). Only `/call/` may be
+  framed by other sites (`web/secure.go`). A site that forbids the microphone gets the old separate window. Links with
+  `data-minivoip-call` open it too: the landing page loads `/w.js` for Ken's line. Tested by `call.mjs` (a fake site on
+  another address, every shape) and `site.mjs` ("website button": a real call from the card; "landing": the card
+  opens and the menu plays, no choice is ever pressed).
 - Landing page "Call us now" buttons call a real line: `MINIVOIP_CALL_LINE`, default `ken` (Ken's own account);
   hidden if that line doesn't exist (so is the questions' "Press Call and ask me"). Tests must never press Call on it:
   it rings Ken's phone. The page's words live in `docs/landing-copy.md` (change them there first).

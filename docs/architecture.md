@@ -93,7 +93,7 @@ Joe pastes this one line into the website, just before `</body>`:
 <script src="https://minivoip.example/w.js" data-line="joesbnb" async></script>
 ```
 - The dashboard shows this line with Copy. It adds a button in the corner that says whether Joe is here ("Talk to us now") or away ("Leave us a message"), read from `GET /api/status/<line>` (open to any website) every minute. Here means: the Available switch is on, a choice rings, and a phone can ring (an open app, or one that gets pushes).
-- On another site, the call opens in its own browser window (security review, 2026-11-02: a permission given inside a frame belongs to the website around it). On our own landing page it opens in a window over the page (a modal `<dialog>` with an `<iframe>` from **our** domain, allowed the microphone and camera), so the website never touches the microphone and needs nothing else installed. The page behind is dimmed and blurred. On a phone it opens our call page full screen. The site's own links with `data-minivoip-call` open the same window; the minivoip landing page uses that for "Call us now".
+- On any site (since 2026-12-25), the call opens over the page: a dark card at the bottom, an `<iframe>` of our call page (`?card`) from **our** domain, allowed the microphone, camera, autoplay and full screen, so the menu starts on the website's own click and the website needs nothing else installed. The page behind is dimmed and blurred; while ringing and talking the card is a slim bar and the page is usable; it takes the whole page for a picture. The call page tells w.js its shape and height by `postMessage` (any parent may read those messages: they hold nothing private; w.js only listens to its own frame). A site whose Permissions-Policy forbids the microphone gets the call page in a window of its own instead. The site's own links with `data-minivoip-call` open the same card; the minivoip landing page uses that for "Call us now".
 - Website builders all have a place for it: WordPress ("Custom HTML" block), Wix ("Embed code"), Squarespace ("Code" block), Shopify (theme code).
 - **Joe can't edit the website?** Use the call link `minivoip.example/joesbnb` instead, as a normal link, a QR code or a Google Maps "website" link.
 
@@ -284,12 +284,15 @@ for the summary, and hours are counted only then.
 - **Text** has limits: business 100, choice name 80, spoken message 2000, web address 2000, email 254, so one customer
   can't make the public call page huge.
 - **Every response** has the browser rules (`web/secure.go`): scripts only from this site and none inline, `nosniff`, HSTS
-  over HTTPS, no framing, except `/call/` on our own pages. Requests are capped at 16 MB, plain forms at 64 KB. Sockets
+  over HTTPS, no framing, except `/call/`, which any website may frame (the Call button's card). Requests are capped at 16 MB, plain forms at 64 KB. Sockets
   write through their own queue and close without waiting (`calls/conn.go`), so a stuck browser can't hold anyone up; a
   socket sending over 300 messages in 10 seconds is closed.
-- **The Call button on another site** opens the call in its own window (`w.js`), so the microphone permission belongs to
-  minivoip and never to that website, which has no hold on the window. Only our own landing page uses the window over the
-  page.
+- **The Call button on another site** opens the call in a frame over that website (`w.js`, 2026-12-25, Ken's choice for
+  one click and a menu that starts by itself). The cost, accepted: the browser asks the microphone in the website's
+  name, and Chrome keeps that answer for the website, so a website that a visitor allowed could later ask for the
+  microphone without a new question. The website still can't reach into our frame: it never sees the call, the voice
+  or the relay login. Before, the call opened in its own window (security review, 2026-11-02); that stays the fallback
+  where the website forbids the microphone in frames.
 - **In a call,** everything from the other person's browser is checked (`Link.receive`, `Board.receive` in `meet.js`). On a
   Basic line, video, screens and the whiteboard are ignored on both sides. A guest's name comes from the server, and a
   caller can't rename themselves.

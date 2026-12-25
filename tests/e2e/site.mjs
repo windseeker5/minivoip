@@ -525,7 +525,7 @@ try {
   await vmCaller.click('[data-action="call"]:visible');
   await vmCaller.waitForSelector('[data-key="4"]:visible');
   await vmCaller.click('[data-key="4"]');
-  await vmCaller.waitForSelector("[data-vm-words]:visible");
+  await vmCaller.waitForSelector('[data-call][data-state="voicemail"], [data-call][data-state="recording"]', { state: "attached" });
   await vmCaller.waitForFunction((f) => performance.getEntriesByType("resource").some((e) => e.name.includes(f)), voicemailFile, { timeout: 10000 });
   check(vmHeard.includes(voicemailFile), "a caller leaving a message hears the recorded voicemail greeting");
   await vmCaller.context().close();
@@ -541,7 +541,7 @@ try {
   await vmWords.click('[data-action="call"]:visible');
   await vmWords.waitForSelector('[data-key="4"]:visible');
   await vmWords.click('[data-key="4"]');
-  await vmWords.waitForSelector("[data-vm-words]:visible");
+  await vmWords.waitForSelector('[data-call][data-state="voicemail"], [data-call][data-state="recording"]', { state: "attached" });
   check(/Sorry we missed you/.test(await vmWords.textContent("[data-vm-words]")), "the caller gets the owner's voicemail words");
   await vmWords.context().close();
 
@@ -857,11 +857,11 @@ try {
   await owner.waitForSelector('[data-action="decline"]:visible', { timeout: 30000 });
   const beforeDecline = pushes.length;
   await owner.click('[data-action="decline"]');
-  await caller.waitForSelector('[data-action="send-message"]:enabled', { timeout: 20000 });
+  await caller.waitForSelector('[data-call][data-state="recording"]', { timeout: 20000 });
   check(true, "declining sends the caller to voicemail");
   await caller.waitForTimeout(2500);
   await caller.screenshot({ path: `${SHOTS}/voicemail-recording.png` });
-  await caller.click('[data-action="send-message"]');
+  await caller.click("[data-vm-hangup]");
   await caller.waitForSelector("text=Message sent", { timeout: 10000 });
   check(true, "the caller's message is sent");
   await caller.waitForTimeout(1000);
@@ -875,9 +875,9 @@ try {
   await caller.click('[data-action="call"]:visible');
   await caller.waitForSelector('[data-key="4"]:visible');
   await caller.click('[data-key="4"]');
-  await caller.waitForSelector('[data-action="send-message"]:enabled', { timeout: 20000 });
+  await caller.waitForSelector('[data-call][data-state="recording"]', { timeout: 20000 });
   await caller.waitForTimeout(2500);
-  await caller.click('[data-action="send-message"]');
+  await caller.click("[data-vm-hangup]");
   await caller.waitForSelector("text=Message sent", { timeout: 10000 });
   check(true, "a 'take a voicemail' choice records, and Send my message sends it");
 
@@ -1062,10 +1062,10 @@ try {
   await caller.click('[data-action="call"]:visible');
   await caller.waitForSelector('[data-key="1"]:visible');
   await caller.click('[data-key="1"]');
-  await caller.waitForSelector('[data-action="send-message"]:enabled', { timeout: 20000 });
+  await caller.waitForSelector('[data-call][data-state="recording"]', { timeout: 20000 });
   check(await owner.isHidden("[data-call-screen]"), "Off: a call goes straight to voicemail and the app doesn't ring");
   await caller.waitForTimeout(1500);
-  await caller.click('[data-action="send-message"]');
+  await caller.click("[data-vm-hangup]");
   await caller.waitForSelector("text=Message sent", { timeout: 10000 });
   const callDB = new DatabaseSync(DB, { readOnly: true });
   const outcomes = callDB.prepare(`SELECT c.outcome FROM call_log c JOIN line l ON l.id = c.line_id WHERE l.name = ? ORDER BY c.id`).all(LINE).map((r) => r.outcome);

@@ -211,13 +211,17 @@ voice in the middle, B answers first, C like a text conversation).
 - **Phone:** the whole screen. **Computer:** one 400px white panel on the grey ground, the size of the call window it
   becomes on a business's website.
 - **Steps, one view each:** Start (name, big ink "Call us" button, a line that the browser will ask for the
-  microphone) → the menu (wave, the words written out as they're said, the choices as big buttons that light up
-  when the voice names them, a quiet Hang up; a "play" answer is written out and the menu stays) → Ringing (rings
-  around the owner's initial, "You chose: …", the countdown to voicemail, "Leave a message now", red Hang up) →
-  On the line (timer, a wave that moves with the owner's voice, Mute and Hang up: Mute exists only here) → Leave a
-  message (the prompt written out, asks for a name and phone number, time "0:12 of 2:00", Send my message, Start
-  over) → the end (a check for "Message sent", an "Open the page" button for a link choice, "Try sending again"
-  when the upload fails, "Back to the website" when a page sent the visitor here, "Call again").
+  microphone) → the menu, like a phone's call screen (Ken, 2026-12-25: "people should understand this is a phone"):
+  the business's face, its name and the call's time from the first second, "Choose an option" over the choices as
+  big buttons that light up when the voice names them, a round red Hang up. No voice wave and no words written out
+  or lit up (Ken found them glitchy and confusing). A "play" answer is only heard and the menu stays; a "link" choice
+  opens its page at once from the press and the call goes on (an "Open the page" button only if the browser blocked
+  it) → Ringing (rings around the owner's initial, "You chose: …", the countdown to voicemail, "Leave a message now",
+  red Hang up) → On the line (timer, a wave that moves with the owner's voice, Mute and Hang up: Mute exists only
+  here) → Leave a message (the same call screen, the greeting heard, not written; after the tone "Recording 0:12 of
+  2:00" and a round red Hang up, which sends the message, like a phone; no Send or Start over) → the end (a check for
+  "Message sent", "Try sending again" when the upload fails, "Back to the website" when a page sent the visitor here,
+  "Call again"; on a website the card closes by itself after 4 seconds).
 - **Microphone blocked:** a red-tinted note under the choices says how to allow it, with Try again.
 - **Video, screen and whiteboard (2026-10-25):** on the line, five round buttons: Mute, Camera, Screen (computers
   only), Whiteboard, Hang up. While a camera, a screen or the whiteboard is on, the stage (below) takes the place of
@@ -272,9 +276,8 @@ The call page inside the Call button's card (`/call/<line>?card` in w.js's frame
 the screen that changes shape:
 
 - **Dark:** ground #0c0c0d, white text, choices on #1d1d20, the choice being named (and the chosen one) white with ink
-  text, white primary buttons, the business's initials on white. The voice wave keeps the logo's colours, the word
-  being said stays on peach.
-- **The card:** the menu starts by itself (the website's click counts; a browser that still won't play sound, like an
+  text, white primary buttons, the business's initials on white, Hang up red.
+- **The card:** the call screen's face, name and clock at the top; the menu starts by itself (the website's click counts; a browser that still won't play sound, like an
   iPhone, shows the start screen and its Call us button). × in the top right closes it before a call; during a call
   that corner holds "make small" instead. The last screen's "Back to the website" reads "Close".
 - **The bar** (ringing and talking, `callBar` in `pages/call.templ`): the owner's face (a green ring pulses while

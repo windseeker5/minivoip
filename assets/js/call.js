@@ -1,5 +1,5 @@
 // Visitor's call window (/call/<line>), look A (DESIGN.md "Call window").
-// Plays the menu in the browser and writes its words out as they're said,
+// Plays the menu in the browser (looking like a phone call: the face, the name, the call's time),
 // then for a "ring" choice opens the call socket and a direct WebRTC call to
 // the owner's phone app. Ported from the Python proof of concept's widget.js.
 (function () {
@@ -11,7 +11,7 @@
 
   var phase = "idle"; // idle, menu, ringing, connecting, talking, voicemail, recording, sending, ended
   var seq = 0;        // bumps on every new call or hang-up, so old callbacks stop
-  var ws, pc, mic, callId, choice, stopRing, timerIv, countIv, ac, recorder, vmToken, stopMeter, unsent, meet, link;
+  var ws, pc, mic, callId, choice, stopRing, timerIv, countIv, ac, recorder, vmToken, stopMeter, unsent, meet, link, callIv, closeT;
   var MAX_MESSAGE_MS = 120000;
   var waveBars = $$("[data-wave] i"), liveBars = $$("[data-live] i"), recBars = $$("[data-rec-wave] i");
 
@@ -105,8 +105,8 @@
 
   // ----------------------------------------------------------- the words
 
-  // writeOut puts text in el, one span per word, and returns a function that
-  // lights the words up to p (0 to 1) like the landing page: said, now, next.
+  // writeOut follows the voice word by word in a hidden copy of its words,
+  // so the choice being named lights up (the words themselves are not shown).
   function writeOut(el, text, onWord) {
     el.textContent = "";
     var total = 0;
@@ -264,6 +264,18 @@
     return function () { stopped = true; clearInterval(iv); };
   }
 
+  // The call's time, from the first second, like a phone (the menu and the voicemail show it).
+  function callClock() {
+    var start = Date.now(), els = $$("[data-call-time]");
+    function tick() {
+      var t = clock(Math.floor((Date.now() - start) / 1000));
+      els.forEach(function (el) { el.textContent = t; });
+    }
+    clearInterval(callIv);
+    tick();
+    callIv = setInterval(tick, 500);
+  }
+
   function startTimer() {
     var start = Date.now(), els = $$("[data-timer]");
     function tick() {
@@ -283,16 +295,17 @@
     choice = null;
     $$(".cw-choice").forEach(function (b) { b.classList.remove("is-now", "is-chosen"); });
     $("[data-mic-help]").hidden = true;
+    $("[data-open-link]").hidden = true;
+    clearTimeout(closeT);
+    callClock();
     show("menu");
-    menuStatus("Playing the menu");
+    menuStatus("Choose an option");
     status("Playing " + line.business + "'s menu. You can pick a choice at any time.");
     var text = [line.greeting, line.menu].filter(Boolean).join(" ");
     var parts = line.greetingAudio ? [{ text: text, audio: line.greetingAudio }]
       : [{ text: line.greeting }, { text: line.menu }].filter(function (x) { return x.text; });
     var lit = writeOut($("[data-words]"), text, lightChoice);
-    play(s, parts, function (p) { if (s === seq) { lit(p); lightWave(p); } }).then(function () {
-      if (s === seq && phase === "menu") menuStatus("Pick a choice");
-    });
+    play(s, parts, function (p) { if (s === seq) { lit(p); lightWave(p); } });
   }
 
   function press(key) {
@@ -311,12 +324,19 @@
     menuStatus(o.label);
     if (o.action === "ring") return ring(s, o);
     if (o.action === "voicemail") return askVoicemail(s, o);
-    // "play" and "link": say the owner's words, written out.
+    // "link": the page opens at once, from this very press, and the call goes
+    // on. A browser that blocks it gets an "Open the page" button instead.
+    if (o.action === "link") {
+      var a = $("[data-open-link]"), w = window.open(o.url, "_blank");
+      if (w) w.opener = null;
+      a.href = o.url;
+      a.hidden = !!w;
+    }
+    // "play" and "link": say the owner's words.
     status(o.label + ". " + (o.say || ""));
     var lit = writeOut($("[data-words]"), o.say || "");
     say(o.say || "", o.sayAudio, function (p) { if (s === seq) { lit(p); lightWave(p); } }).then(function () {
       if (s !== seq) return;
-      if (o.action === "link") return end("link", o.label, "", o.url);
       $$(".cw-choice").forEach(function (b) { b.classList.remove("is-chosen"); });
       menuStatus("Anything else?");
     });
@@ -472,7 +492,7 @@
     rec.start(1000);
     show("recording");
     buttons(true);
-    status("Recording. Say your name and phone number, then send your message.");
+    status("Recording. Say your name and phone number, then hang up to send your message.");
     recBars.forEach(function (b) { b.classList.add("on"); });
     stopMeter = meter(mic, recBars);
     clearInterval(timerIv);
@@ -486,24 +506,13 @@
     timerIv = setInterval(tick, 500);
   }
 
-  // Start over: drop what was recorded and record again.
-  function restart() {
-    if (phase !== "recording" || !recorder) return;
-    var rec = recorder;
-    recorder = null;
-    rec.stop();
-    clearInterval(timerIv);
-    if (stopMeter) { stopMeter(); stopMeter = null; }
-    record(seq);
-  }
-
   function recState(what, time) {
     $("[data-rec-state]").textContent = what;
     $("[data-rec-time]").textContent = time;
   }
+  // While the message goes up, Hang up waits.
   function buttons(on) {
-    $('[data-action="send-message"]').disabled = !on;
-    $('[data-action="restart-message"]').disabled = !on;
+    $("[data-vm-hangup]").disabled = phase === "sending";
   }
 
   function upload(s, token, blob, ms) {
@@ -679,7 +688,10 @@
     else if (mic) mic.getTracks().forEach(function (t) { t.enabled = !on; });
   }
 
+  // Hang up, like a phone: while recording a message, it sends the message.
   function hangup() {
+    if (phase === "sending") return;
+    if (phase === "recording" && recorder && recorder.state === "recording") { recorder.stop(); return; }
     send({ type: "hangup" });
     end("ended", "Call ended", "Thanks for calling " + line.business + ".");
   }
@@ -695,6 +707,7 @@
     if (stopMeter) { stopMeter(); stopMeter = null; }
     clearInterval(timerIv);
     clearInterval(countIv);
+    clearInterval(callIv);
     if (ws) { ws.onclose = null; ws.close(); ws = null; }
     if (meet) { meet.end(); meet = null; link = null; }
     meetNote("");
@@ -712,6 +725,13 @@
     $('[data-action="retry-send"]').hidden = kind !== "unsent";
     status(title + ". " + (text || ""));
     show("ended");
+    // On a website, the end shows a few seconds and the card goes, like a
+    // phone's call screen; a message that didn't go up stays to be resent.
+    clearTimeout(closeT);
+    if (card && kind !== "unsent") {
+      var at = seq;
+      closeT = setTimeout(function () { if (seq === at && phase === "ended") tellPage({ type: "close" }); }, 4000);
+    }
   }
 
   function retrySend() {
@@ -753,8 +773,6 @@
       case "hangup": hangup(); break;
       case "leave-message": leaveNow(); break;
       case "retry-mic": if (choice) press(choice.key); break;
-      case "send-message": if (recorder && recorder.state === "recording") recorder.stop(); break;
-      case "restart-message": restart(); break;
       case "retry-send": retrySend(); break;
       case "expand": small = false; shape(); break;
       case "collapse": small = true; shape(); break;

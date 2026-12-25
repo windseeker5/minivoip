@@ -215,15 +215,14 @@ templ noticeLine(text, lang string) {
 	}
 }
 
-// callHead is the top of the window while a call is on.
-templ callHead(l lines.Line, status string, attrs templ.Attributes) {
-	<header class="cw-head">
-		@faceBadge(l, l.Business, "cw-badge")
-		<div>
-			<p class="cw-head-name" tabindex="-1" data-focus>{ l.Business }</p>
-			<p class="cw-head-status" { attrs... }>{ status }</p>
-		</div>
-	</header>
+// callPhone is the top of the call, like a phone's call screen: the
+// business's face, its name, and the call's time since the first second.
+templ callPhone(l lines.Line, name string) {
+	<div class="cw-phone">
+		@faceBadge(l, name, "cw-badge is-call")
+		<h2 class="cw-call-name" tabindex="-1" data-focus>{ name }</h2>
+		<p class="cw-call-status"><i aria-hidden="true"></i><span data-call-time>0:00</span></p>
+	</div>
 }
 
 templ callFoot() {
@@ -290,15 +289,9 @@ templ Call(l lines.Line, ringSeconds int, here bool) {
 					@callFoot()
 				</section>
 				<section class="cw-view" data-show="menu" hidden aria-label="Menu">
-					@callHead(l, "Playing the menu", templ.Attributes{"data-menu-status": true})
-					<div class="cw-stage">
-						<div class="cw-wave" data-wave aria-hidden="true">
-							for _, b := range voiceWave(30, 7, 1) {
-								<i style={ b.style() }></i>
-							}
-						</div>
-						<p class="cw-words" data-words></p>
-					</div>
+					@callPhone(l, l.Business)
+					<p class="cw-words" data-words hidden></p>
+					<p class="cw-menu-label" data-menu-status>Choose an option</p>
 					<ul class="cw-choices" aria-label="Choices">
 						for _, o := range l.Options {
 							<li>
@@ -319,11 +312,16 @@ templ Call(l lines.Line, ringSeconds int, here bool) {
 						<p>To allow it, tap the lock or settings icon next to the web address, then Microphone. On an iPhone: tap aA, then Website Settings.</p>
 						<button type="button" class="cw-link-btn" data-action="retry-mic">Try again</button>
 					</div>
+					<a class="cw-btn is-primary cw-open-link" data-open-link hidden target="_blank" rel="noopener">Open the page</a>
 					@noticeLine(notice.Call, notice.Lang)
-					<button type="button" class="cw-btn is-quiet" data-action="hangup">
-						@iconHangup()
-						Hang up
-					</button>
+					<div class="cw-round-row">
+						<button type="button" class="cw-round is-end" data-action="hangup">
+							<span>
+								@iconHangup()
+							</span>
+							<span>Hang up</span>
+						</button>
+					</div>
 				</section>
 				<section class="cw-view" data-show="ringing connecting" hidden aria-label="Ringing">
 					<div class="cw-center">
@@ -410,11 +408,9 @@ templ Call(l lines.Line, ringSeconds int, here bool) {
 					</div>
 				</section>
 				<section class="cw-view" data-show="voicemail recording sending" hidden aria-label="Leave a message">
+					@callPhone(l, l.Business)
+					<p class="cw-words" data-vm-words hidden></p>
 					<div class="cw-vm">
-						<div>
-							<h2 class="cw-title" tabindex="-1" data-focus>Leave a message for { owner }</h2>
-							<p class="cw-words" data-vm-words></p>
-						</div>
 						<div class="cw-rec">
 							<div class="cw-rec-top">
 								<span class="cw-dot" aria-hidden="true"></span>
@@ -428,11 +424,17 @@ templ Call(l lines.Line, ringSeconds int, here bool) {
 							</div>
 							<div class="cw-meter" aria-hidden="true"><span data-rec-bar></span></div>
 						</div>
-						<p class="cw-rec-tip">Say your name and phone number so { owner } can call you back.</p>
+						<p class="cw-rec-tip">Say your name and phone number so { owner } can call you back. Hang up when you're done: your message is sent.</p>
 						@noticeLine(notice.Message, notice.Lang)
 					</div>
-					<button type="button" class="cw-btn is-primary" data-action="send-message" disabled>Send my message</button>
-					<button type="button" class="cw-btn is-plain" data-action="restart-message" disabled>Start over</button>
+					<div class="cw-round-row">
+						<button type="button" class="cw-round is-end" data-action="hangup" data-vm-hangup>
+							<span>
+								@iconHangup()
+							</span>
+							<span>Hang up</span>
+						</button>
+					</div>
 				</section>
 				<section class="cw-view" data-show="ended" hidden data-end-kind="ended" aria-label="Call ended">
 					<div class="cw-center">

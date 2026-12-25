@@ -126,10 +126,10 @@ for (const [name, w, h] of [["phone", 390, 844], ["desk", 1280, 860]]) {
   await page.click('[data-action="call"]:visible');
   await waitState(page, "menu");
   await page.waitForTimeout(1500);
-  const words = await page.locator("[data-words] span").count();
-  check(words > 10, `${name}: the menu's words are written out (${words} words)`);
-  check(await page.isVisible("[data-wave]") && await page.isVisible("[data-words]"), `${name}: the menu shows its wave and its words`);
-  check(await page.locator("[data-words] span.said").count() > 0, `${name}: words light up as the voice goes`);
+  // Like a phone's call screen: who, and the call's time; no words lighting up.
+  check(await page.isVisible('[data-show="menu"] .cw-call-name') && /^0:0[12]$/.test(await page.textContent('[data-show="menu"] [data-call-time]')), `${name}: the menu reads as a call: the name and the call's time (${await page.textContent('[data-show="menu"] [data-call-time]')})`);
+  check(!(await page.isVisible("[data-words]")) && !(await page.locator("[data-wave]").count()), `${name}: no wave and no words lighting up`);
+  check(await page.isVisible('[data-show="menu"] [data-action="hangup"]'), `${name}: a round red Hang up from the start`);
   check(!(await visibleMute(page)), `${name}: no Mute before the call`);
   check(!(await page.isVisible("text=Connected")), `${name}: the menu doesn't claim someone answered`);
   await settle(page);
@@ -138,7 +138,6 @@ for (const [name, w, h] of [["phone", 390, 844], ["desk", 1280, 860]]) {
   // A "play" choice: its answer is written out, then the menu stays.
   await page.click('[data-key="2"]');
   check(/Hours and directions/.test(await page.textContent("[data-menu-status]")), `${name}: the chosen answer's name shows`);
-  check(/chemin du Lac/.test(await page.textContent("[data-words]")), `${name}: the answer is written out`);
   await page.waitForFunction(() => /Anything else/.test(document.querySelector("[data-menu-status]").textContent), null, { timeout: 15000 });
   check(await state(page) === "menu", `${name}: after an answer, the menu stays for another choice`);
   await settle(page);
@@ -160,33 +159,33 @@ for (const [name, w, h] of [["phone", 390, 844], ["desk", 1280, 860]]) {
   await waitState(page, "voicemail");
   const after = sock.sent.slice(-2).map((m) => m.type).join(",");
   check(after === "hangup,voicemail", `${name}: "Leave a message now" stops the ringing and asks for voicemail (${after})`);
-  check(/name and phone number/.test(await page.textContent("[data-vm-words]")), `${name}: the voicemail asks for a name and number`);
-  check(await page.isDisabled('[data-action="send-message"]'), `${name}: Send waits for the recording`);
+  check(/name and phone number/.test(await page.textContent(".cw-rec-tip")) && !(await page.isVisible("[data-vm-words]")), `${name}: the voicemail asks for a name and number, its words not lit up`);
+  check(await page.isVisible("[data-vm-hangup]") && !(await page.locator('[data-action="send-message"], [data-action="restart-message"]').count()), `${name}: the message has Hang up, no Send or Start over`);
   await waitState(page, "recording", 15000);
   await page.waitForTimeout(2200);
   check(/^0:0[12] of 2:00$/.test(await page.textContent("[data-rec-time]")), `${name}: the recording shows its time and the 2 minute limit (${await page.textContent("[data-rec-time]")})`);
   await settle(page);
   await page.screenshot({ path: `${SHOTS}/call-${name}-5-recording.png` });
-  await page.click('[data-action="restart-message"]');
-  await page.waitForTimeout(300);
-  check(await state(page) === "recording" && /^0:00/.test(await page.textContent("[data-rec-time]")), `${name}: Start over records again from 0:00`);
-  await page.waitForTimeout(1200);
-  await page.click('[data-action="send-message"]');
+  await page.click("[data-vm-hangup]");
   await waitState(page, "ended", 10000);
-  check(/Message sent to Marie/.test(await page.textContent("[data-end-title]")), `${name}: the end says the message was sent`);
+  check(/Message sent to Marie/.test(await page.textContent("[data-end-title]")), `${name}: hanging up sends the message, like a phone`);
   check(uploads.length > 0 && uploads[uploads.length - 1].status === 204, `${name}: the message was uploaded`);
   check(await page.isVisible('[data-show="ended"] [data-back]'), `${name}: the end offers "Back to the website"`);
   await settle(page);
   await page.screenshot({ path: `${SHOTS}/call-${name}-6-sent.png` });
 
-  // A page to open: a real link, so no popup blocker stops it.
+  // A page to open: it opens at once, from the press itself, and the call goes on.
   await page.click('[data-action="call"]:visible');
   await waitState(page, "menu");
-  await page.click('[data-key="3"]');
-  await waitState(page, "ended", 15000);
-  check(await page.getAttribute("[data-end-link]", "href") === "https://example.com/rooms" && await page.isVisible("[data-end-link]"), `${name}: a link choice ends with an "Open the page" button`);
+  const [opened] = await Promise.all([ctx.waitForEvent("page", { timeout: 5000 }), page.click('[data-key="3"]')]);
+  check(opened.url().startsWith("https://example.com/rooms") || (await opened.evaluate(() => location.href).catch(() => "")).includes("example.com"), `${name}: a link choice opens the page at once (${opened.url()})`);
+  await opened.close();
+  await page.waitForFunction(() => /Anything else/.test(document.querySelector("[data-menu-status]").textContent), null, { timeout: 15000 });
+  check(await state(page) === "menu" && !(await page.isVisible("[data-open-link]")), `${name}: and the call goes on, no extra button`);
   await settle(page);
   await page.screenshot({ path: `${SHOTS}/call-${name}-7-link.png` });
+  await page.click('[data-show="menu"] [data-action="hangup"]');
+  await waitState(page, "ended");
 
   // No answer: straight to voicemail; a failed send keeps the message.
   await page.click('[data-action="call"]:visible');
@@ -195,11 +194,11 @@ for (const [name, w, h] of [["phone", 390, 844], ["desk", 1280, 860]]) {
   await waitState(page, "ringing");
   sock.ws.send(JSON.stringify({ type: "no-answer", id: "c1", token: "t2" }));
   await waitState(page, "voicemail");
-  check(/can't answer right now/.test(await page.textContent("[data-vm-words]")), `${name}: no answer says so and offers a message`);
+  check(/can't answer right now/.test(await page.textContent("[data-vm-words]")), `${name}: no answer plays the voicemail words`);
   await waitState(page, "recording", 15000);
   await page.waitForTimeout(1200);
   vmStatus = 500;
-  await page.click('[data-action="send-message"]');
+  await page.click("[data-vm-hangup]");
   await waitState(page, "ended", 10000);
   check(await page.isVisible('[data-action="retry-send"]') && /wasn't sent/.test(await page.textContent("[data-end-title]")), `${name}: a failed send says so and offers to try again`);
   await settle(page);
@@ -225,7 +224,7 @@ for (const [name, w, h] of [["phone", 390, 844], ["desk", 1280, 860]]) {
   await waitState(page, "recording", 15000);
   await page.waitForTimeout(1200);
   vmStatus = 429;
-  await page.click('[data-action="send-message"]');
+  await page.click("[data-vm-hangup]");
   await waitState(page, "ended", 10000);
   check(/try again later/.test(await page.textContent("[data-end-title]")) && !(await page.isVisible('[data-action="retry-send"]')),
     `${name}: a message refused by the limit says to try later, without "Try sending again"`);
@@ -381,7 +380,7 @@ for (const [name, w, h] of [["phone", 390, 844], ["small", 320, 568], ["desk", 1
   check((await page.locator("[data-notice]:visible").textContent()).includes(FR_MESSAGE), "the voicemail step keeps the line in sight");
   await settle(page);
   await page.screenshot({ path: `${SHOTS}/call-notes-voicemail.png` });
-  check(await page.getAttribute('[data-action="send-message"]', "disabled") !== null, "nothing is recording yet");
+  check(await state(page) === "voicemail", "nothing is recording yet");
   await waitState(page, "recording");
   check(!(await said(page)).some((u) => u.text.includes(FR_MESSAGE)), "no voice says it before the tone");
   check((await page.locator("[data-notice]:visible").textContent()).includes(FR_MESSAGE), "recording keeps the line in sight");
@@ -489,6 +488,14 @@ for (const [name, w, h] of [["desk", 1280, 860], ["phone", 390, 844]]) {
   await cardFrame(page).waitForFunction(() => document.querySelector("[data-call]").dataset.state === "menu");
   await page.mouse.click(10, 10);
   check(await until(() => !cardFrame(page)), `${name} website: a click on the blurred page closes it before a call`);
+  // Hang up from the menu: "Call ended" shows a moment, then the card goes by itself.
+  await page.click("[data-minivoip] .btn");
+  await until(() => cardFrame(page), 5000);
+  await cardFrame(page).waitForFunction(() => document.querySelector("[data-call]").dataset.state === "menu");
+  await cardFrame(page).click('[data-show="menu"] [data-action="hangup"]');
+  await page.waitForTimeout(1000);
+  const stillThere = !!cardFrame(page);
+  check(stillThere && await until(() => !cardFrame(page), 6000), `${name} website: after Hang up, "Call ended" shows a moment and the card closes by itself`);
   await ctx.close();
 }
 {

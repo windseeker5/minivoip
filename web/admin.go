@@ -24,7 +24,18 @@ func (s *Server) admin(next func(http.ResponseWriter, *http.Request, store.User)
 }
 
 func (s *Server) promoPage(w http.ResponseWriter, r *http.Request, u store.User) {
-	s.renderPromo(w, r, u, pages.PromoForm{}, s.savedNote(r))
+	f := pages.PromoForm{}
+	if q := r.URL.Query(); q.Get("saved") == "ready" {
+		// Only a code that exists: the address can't put words in the page.
+		if list, err := s.Store.PromoCodes(); err == nil {
+			for _, p := range list {
+				if p.Code == q.Get("code") {
+					f.Fresh = p.Code
+				}
+			}
+		}
+	}
+	s.renderPromo(w, r, u, f, s.savedNote(r))
 }
 
 // savedNote says what was just done. The address only names it, and the words
@@ -44,7 +55,7 @@ func (s *Server) savedNote(r *http.Request) string {
 			}
 			switch q.Get("saved") {
 			case "ready":
-				return code + " is ready: it gives " + p.Plan.Name() + ". Share it with the people you choose."
+				return code + " is ready: it gives " + p.Plan.Name() + ". Copy the invite below and paste it to the person."
 			case "revoked":
 				return code + " is revoked: nobody can sign up with it, and its accounts are no longer free forever."
 			}
@@ -87,7 +98,7 @@ func (s *Server) renderPromo(w http.ResponseWriter, r *http.Request, u store.Use
 	if f.Error != "" {
 		w.WriteHeader(http.StatusUnprocessableEntity)
 	}
-	render(w, r, pages.PromoPage(u.Email, list, accounts, asked, f, saved))
+	render(w, r, pages.PromoPage(baseURL(r), u.Email, list, accounts, asked, f, saved))
 }
 
 func (s *Server) createPromo(w http.ResponseWriter, r *http.Request, u store.User) {

@@ -663,11 +663,11 @@ templ phoneSheet(email string) {
 			<div>
 				<p class="font-semibold">Android</p>
 				<p class="mt-1 text-muted-foreground" data-phone-words>{ "Scan this with your phone's camera. You always get " + latestApp(version) }</p>
-				<p class="mt-2 text-sm text-muted-foreground">Your phone may ask you to allow the install.</p>
+				<p class="mt-2 text-sm text-muted-foreground">It opens Google Play. While minivoip is in testing, Google lets you in once Ken has your phone's Gmail address.</p>
 			</div>
 		</div>
 		<div class="sm:hidden">
-			<p class="mt-2 text-muted-foreground">{ "You get " + latestApp(version) + " Your phone may ask you to allow the install." }</p>
+			<p class="mt-2 text-muted-foreground">{ "You get " + latestApp(version) + " It opens Google Play. While minivoip is in testing, Google lets you in once Ken has your phone's Gmail address." }</p>
 			@button.Button(button.Props{Href: "/download/minivoip.apk", Class: "mt-4 w-full " + pill, Attributes: templ.Attributes{"data-phone-download": ""}}) {
 				Download for Android
 			}
@@ -679,6 +679,7 @@ templ phoneSheet(email string) {
 				<a href="/app" class="font-medium text-foreground underline underline-offset-4" data-phone-web>Open the web app</a><span class="max-sm:hidden wrap-anywhere">{ ", or go to " + viewer(ctx).Host + "/app on your iPhone" }</span>.
 			</p>
 			<p class="mt-5 text-sm text-muted-foreground">Then log in with { email } and turn on notifications.</p>
+			<p class="mt-3 text-sm"><a href="/install" class="font-medium underline underline-offset-4" data-phone-guide>The setup guide, step by step</a></p>
 		</div>
 	}
 }

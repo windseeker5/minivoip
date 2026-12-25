@@ -282,6 +282,12 @@ try {
   await visitorSite.locator("#steps > div").screenshot({ path: `${SHOTS}/landing-qr.png` });
   const qrSvg = await visitorSite.request.get(BASE + "/qr/android.svg");
   check(qrSvg.ok() && /image\/svg\+xml/.test(qrSvg.headers()["content-type"]) && (await qrSvg.text()).startsWith("<svg"), "the QR code is a picture anyone can load");
+  // The testers' setup guide, from the landing page's footer.
+  check(await visitorSite.locator('footer a[href="/install"]').count() === 1, "the landing page's footer links to the setup guide");
+  for (const [path, words] of [["/install", "Set up minivoip, step by step"], ["/install?lang=fr", "Installer minivoip, étape par étape"]]) {
+    const guide = await visitorSite.request.get(BASE + path);
+    check(guide.ok() && (await guide.text()).includes(words), `${path} is the setup guide`);
+  }
   const appFile = await visitorSite.request.get(BASE + "/download/minivoip.apk", { maxRedirects: 0 });
   check(appFile.status() === 302 && appFile.headers()["location"].startsWith("https://play.google.com/"), "the address it holds leads to the app on Google Play");
   const landingPhone = await newPage(390, 844);
@@ -1405,6 +1411,8 @@ try {
   await owner.waitForSelector(`text=${CODE} is ready`);
   check(await owner.isVisible(`[data-promo="${CODE}"] >> text=0 of 1 used`), "the new code is listed, unused");
   check(await owner.isVisible(`[data-promo="${CODE}"] [data-plan-badge="premium"]`), "the code says it gives Premium");
+  const invite = await owner.getAttribute(`#invite-en-${CODE}`, "data-value");
+  check(await owner.isVisible(`[data-fresh-invite="${CODE}"]`) && invite.includes(`${BASE}/signup?code=${CODE}`) && invite.includes(`${BASE}/install`), "the new code's invite is ready to copy, with the sign up link and the setup guide");
   await owner.fill("#code", CODE);
   await owner.click("main button[type=submit]");
   check(await owner.waitForSelector("text=already exists", { timeout: 5000 }).then(() => true, () => false), "the same code can't be made twice");
@@ -1412,7 +1420,8 @@ try {
   step = "friend signs up with the code";
   const friend = await newPage();
   const FRIEND = `e2e-${stamp}-friend@example.com`;
-  await friend.goto(BASE + "/signup");
+  await friend.goto(`${BASE}/signup?code=${CODE}`);
+  check(await friend.inputValue("#promo") === CODE, "the invite's sign up link fills in the code");
   await friend.fill("#email", FRIEND);
   await friend.fill("#password", "e2e-password");
   await friend.fill("#promo", CODE.toLowerCase());

@@ -1986,7 +1986,7 @@ func Phone(d AppData) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 125, " notifications on. This device: <span data-conn>connecting…</span></p></div><h2 class=\"ap-day\">Install</h2><div class=\"ap-card ap-setting\" data-install><p class=\"ap-setting-title\" data-install-title>Put minivoip on this device</p><p class=\"ap-muted\" data-install-text>Install the app to open it from your home screen or dock, in its own window.</p><div class=\"ap-actions\"><button type=\"button\" class=\"ap-btn is-ink\" data-install-btn hidden>Install minivoip</button> <a class=\"ap-btn is-ink\" href=\"/download/minivoip.apk\" data-android-get hidden>Get the Android app</a> <a class=\"ap-btn is-ink\" href=\"/download/minivoip.apk\" data-android-update hidden>Update the app</a></div></div><form method=\"post\" action=\"/logout\" class=\"ap-logout\"><input type=\"hidden\" name=\"next\" value=\"/app\"> <button type=\"submit\" class=\"ap-btn\">Log out</button></form></section><aside class=\"ap-detail\" aria-label=\"Details\"><div class=\"ap-detail-idle\" data-detail-idle><span class=\"ap-empty-ico\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 125, " notifications on. This device: <span data-conn>connecting…</span></p></div><h2 class=\"ap-day\">Install</h2><div class=\"ap-card ap-setting\" data-install><p class=\"ap-setting-title\" data-install-title>Put minivoip on this device</p><p class=\"ap-muted\" data-install-text>Install the app to open it from your home screen or dock, in its own window.</p><div class=\"ap-actions\"><button type=\"button\" class=\"ap-btn is-ink\" data-install-btn hidden>Install minivoip</button> <a class=\"ap-btn is-ink\" href=\"/download/minivoip.apk\" data-android-get hidden>Get the Android app</a> <a class=\"ap-btn is-ink\" href=\"/download/minivoip.apk\" data-android-update hidden>Update the app</a></div><p class=\"ap-muted ap-small\"><a href=\"/install\" target=\"_blank\" rel=\"noopener\" data-install-guide>The setup guide, step by step</a>: computer and Android phone.</p></div><form method=\"post\" action=\"/logout\" class=\"ap-logout\"><input type=\"hidden\" name=\"next\" value=\"/app\"> <button type=\"submit\" class=\"ap-btn\">Log out</button></form></section><aside class=\"ap-detail\" aria-label=\"Details\"><div class=\"ap-detail-idle\" data-detail-idle><span class=\"ap-empty-ico\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -2001,7 +2001,7 @@ func Phone(d AppData) templ.Component {
 			var templ_7745c5c3_Var83 string
 			templ_7745c5c3_Var83, templ_7745c5c3_Err = templ.JoinStringErrs(d.CallURL)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/app.templ`, Line: 596, Col: 50}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/app.templ`, Line: 597, Col: 50}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var83))
 			if templ_7745c5c3_Err != nil {
@@ -2014,7 +2014,7 @@ func Phone(d AppData) templ.Component {
 			var templ_7745c5c3_Var84 string
 			templ_7745c5c3_Var84, templ_7745c5c3_Err = templ.JoinStringErrs(strconv.Itoa(d.RingSeconds))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/app.templ`, Line: 597, Col: 61}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/app.templ`, Line: 598, Col: 61}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var84))
 			if templ_7745c5c3_Err != nil {

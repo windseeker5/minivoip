@@ -76,6 +76,7 @@ body:has(> .ap), html:has(.ap) { background: #f6f6f7; color-scheme: light; }
 .ap-head + .ap-day { margin-top: 4px; }
 .ap-muted { color: var(--ap-muted); }
 .ap-small { font-size: 13px; }
+.ap-setting .ap-small a { color: var(--ap-ink, inherit); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 .ap-note { margin: 16px 4px 0; color: var(--ap-muted); font-size: 13px; }
 .ap-box { margin-top: 16px; }
 

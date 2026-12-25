@@ -128,7 +128,7 @@ for (const [name, w, h] of [["phone", 390, 844], ["desk", 1280, 860]]) {
   await page.waitForTimeout(1500);
   // Like a phone's call screen: who, and the call's time; no words lighting up.
   check(await page.isVisible('[data-show="menu"] .cw-call-name') && /^0:0[12]$/.test(await page.textContent('[data-show="menu"] [data-call-time]')), `${name}: the menu reads as a call: the name and the call's time (${await page.textContent('[data-show="menu"] [data-call-time]')})`);
-  check(!(await page.isVisible("[data-words]")) && !(await page.locator("[data-wave]").count()), `${name}: no wave and no words lighting up`);
+  check(await page.isVisible("[data-words]") && /reached Auberge/.test(await page.textContent("[data-words]")) && !(await page.locator("[data-words] span[class]").count()) && !(await page.locator("[data-wave]").count()), `${name}: the welcome is written out, still: no word lights up, no wave`);
   check(await page.isVisible('[data-show="menu"] [data-action="hangup"]'), `${name}: a round red Hang up from the start`);
   check(!(await visibleMute(page)), `${name}: no Mute before the call`);
   check(!(await page.isVisible("text=Connected")), `${name}: the menu doesn't claim someone answered`);
@@ -159,7 +159,7 @@ for (const [name, w, h] of [["phone", 390, 844], ["desk", 1280, 860]]) {
   await waitState(page, "voicemail");
   const after = sock.sent.slice(-2).map((m) => m.type).join(",");
   check(after === "hangup,voicemail", `${name}: "Leave a message now" stops the ringing and asks for voicemail (${after})`);
-  check(/name and phone number/.test(await page.textContent(".cw-rec-tip")) && !(await page.isVisible("[data-vm-words]")), `${name}: the voicemail asks for a name and number, its words not lit up`);
+  check(/name and phone number/.test(await page.textContent(".cw-rec-tip")) && await page.isVisible("[data-vm-words]") && !(await page.locator("[data-vm-words] span[class]").count()), `${name}: the voicemail greeting is written out, still`);
   check(await page.isVisible("[data-vm-hangup]") && !(await page.locator('[data-action="send-message"], [data-action="restart-message"]').count()), `${name}: the message has Hang up, no Send or Start over`);
   await waitState(page, "recording", 15000);
   await page.waitForTimeout(2200);

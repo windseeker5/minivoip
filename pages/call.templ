@@ -290,7 +290,7 @@ templ Call(l lines.Line, ringSeconds int, here bool) {
 				</section>
 				<section class="cw-view" data-show="menu" hidden aria-label="Menu">
 					@callPhone(l, l.Business)
-					<p class="cw-words" data-words hidden></p>
+					<p class="cw-words" data-words></p>
 					<p class="cw-menu-label" data-menu-status>Choose an option</p>
 					<ul class="cw-choices" aria-label="Choices">
 						for _, o := range l.Options {
@@ -409,7 +409,7 @@ templ Call(l lines.Line, ringSeconds int, here bool) {
 				</section>
 				<section class="cw-view" data-show="voicemail recording sending" hidden aria-label="Leave a message">
 					@callPhone(l, l.Business)
-					<p class="cw-words" data-vm-words hidden></p>
+					<p class="cw-words" data-vm-words></p>
 					<div class="cw-vm">
 						<div class="cw-rec">
 							<div class="cw-rec-top">

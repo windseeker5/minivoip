@@ -213,12 +213,14 @@ voice in the middle, B answers first, C like a text conversation).
 - **Steps, one view each:** Start (name, big ink "Call us" button, a line that the browser will ask for the
   microphone) → the menu, like a phone's call screen (Ken, 2026-12-25: "people should understand this is a phone"):
   the business's face, its name and the call's time from the first second, "Choose an option" over the choices as
-  big buttons that light up when the voice names them, a round red Hang up. No voice wave and no words written out
-  or lit up (Ken found them glitchy and confusing). A "play" answer is only heard and the menu stays; a "link" choice
+  big buttons that light up when the voice names them, a round red Hang up. What the voice says is written once
+  under the name, plain grey, like a caption (for a phone on silent, a muted laptop, someone hard of hearing);
+  nothing moves in it and no word lights up (Ken found the word-by-word highlight glitchy), and no voice wave. A
+  "play" answer's words replace the welcome and the menu stays; a "link" choice
   opens its page at once from the press and the call goes on (an "Open the page" button only if the browser blocked
   it) → Ringing (rings around the owner's initial, "You chose: …", the countdown to voicemail, "Leave a message now",
   red Hang up) → On the line (timer, a wave that moves with the owner's voice, Mute and Hang up: Mute exists only
-  here) → Leave a message (the same call screen, the greeting heard, not written; after the tone "Recording 0:12 of
+  here) → Leave a message (the same call screen, the greeting written out the same way; after the tone "Recording 0:12 of
   2:00" and a round red Hang up, which sends the message, like a phone; no Send or Start over) → the end (a check for
   "Message sent", "Try sending again" when the upload fails, "Back to the website" when a page sent the visitor here,
   "Call again"). On a website there is no end screen (Ken, 2026-12-25: "extra step for nothing"): the card shrinks

@@ -1009,7 +1009,7 @@ func Call(l lines.Line, ringSeconds int, here bool) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "<p class=\"cw-words\" data-words hidden></p><p class=\"cw-menu-label\" data-menu-status>Choose an option</p><ul class=\"cw-choices\" aria-label=\"Choices\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "<p class=\"cw-words\" data-words></p><p class=\"cw-menu-label\" data-menu-status>Choose an option</p><ul class=\"cw-choices\" aria-label=\"Choices\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -1322,7 +1322,7 @@ func Call(l lines.Line, ringSeconds int, here bool) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 91, "<p class=\"cw-words\" data-vm-words hidden></p><div class=\"cw-vm\"><div class=\"cw-rec\"><div class=\"cw-rec-top\"><span class=\"cw-dot\" aria-hidden=\"true\"></span> <span data-rec-state>Recording starts after the tone</span> <span data-rec-time>2:00</span></div><div class=\"cw-wave is-small\" data-rec-wave aria-hidden=\"true\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 91, "<p class=\"cw-words\" data-vm-words></p><div class=\"cw-vm\"><div class=\"cw-rec\"><div class=\"cw-rec-top\"><span class=\"cw-dot\" aria-hidden=\"true\"></span> <span data-rec-state>Recording starts after the tone</span> <span data-rec-time>2:00</span></div><div class=\"cw-wave is-small\" data-rec-wave aria-hidden=\"true\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

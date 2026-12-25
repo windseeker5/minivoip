@@ -107,8 +107,10 @@
 
   // ----------------------------------------------------------- the words
 
-  // writeOut follows the voice word by word in a hidden copy of its words,
-  // so the choice being named lights up (the words themselves are not shown).
+  // writeOut writes out what the voice says, once and still, like a caption
+  // (for a phone on silent, a muted laptop, someone hard of hearing), and
+  // follows the voice word by word so the choice being named lights up. The
+  // words themselves never light up (Ken, 2026-12-25).
   function writeOut(el, text, onWord) {
     el.textContent = "";
     var total = 0;
@@ -123,7 +125,6 @@
     var ends = spans.map(function (s) { n += s.textContent.length - 1; return n / (total || 1); });
     return function (p) {
       var now = p >= 1 ? -1 : ends.findIndex(function (e) { return p < e; });
-      spans.forEach(function (s, i) { s.className = now === -1 || i < now ? "said" : i === now ? "now" : ""; });
       if (onWord) onWord(now === -1 ? spans.length : now, spans);
     };
   }

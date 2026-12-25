@@ -221,7 +221,9 @@ voice in the middle, B answers first, C like a text conversation).
   here) → Leave a message (the same call screen, the greeting heard, not written; after the tone "Recording 0:12 of
   2:00" and a round red Hang up, which sends the message, like a phone; no Send or Start over) → the end (a check for
   "Message sent", "Try sending again" when the upload fails, "Back to the website" when a page sent the visitor here,
-  "Call again"; on a website the card closes by itself after 4 seconds).
+  "Call again"). On a website there is no end screen (Ken, 2026-12-25: "extra step for nothing"): the card shrinks
+  into the bar with "Call ended" or "✓ Message sent to Marie" for 2 seconds and goes; only a message that didn't go
+  up keeps a card, with "Try sending again" as its one button (× gives up).
 - **Microphone blocked:** a red-tinted note under the choices says how to allow it, with Try again.
 - **Video, screen and whiteboard (2026-10-25):** on the line, five round buttons: Mute, Camera, Screen (computers
   only), Whiteboard, Hang up. While a camera, a screen or the whiteboard is on, the stage (below) takes the place of
@@ -279,7 +281,7 @@ the screen that changes shape:
   text, white primary buttons, the business's initials on white, Hang up red.
 - **The card:** the call screen's face, name and clock at the top; the menu starts by itself (the website's click counts; a browser that still won't play sound, like an
   iPhone, shows the start screen and its Call us button). × in the top right closes it before a call; during a call
-  that corner holds "make small" instead. The last screen's "Back to the website" reads "Close".
+  that corner holds "make small" instead.
 - **The bar** (ringing and talking, `callBar` in `pages/call.templ`): the owner's face (a green ring pulses while
   ringing), "Ringing Marie…" and the choice, or "Marie" and the time, the recording's red dot when notes are on,
   voice bars on the line, then round buttons: the arrow (opens the whole call as a card, with "Leave a message now",

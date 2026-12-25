@@ -86,7 +86,9 @@
   function shape() {
     if (!card) return;
     var calling = /^(ringing|connecting|talking)$/.test(phase);
-    var s = stageWas ? "big" : calling && small ? "bar" : "card";
+    // The end is a bar too for a moment, except a message that didn't go up.
+    var over = phase === "ended" && $("[data-end-kind]").dataset.endKind !== "unsent";
+    var s = stageWas ? "big" : (calling && small) || over ? "bar" : "card";
     var html = document.documentElement;
     html.dataset.shape = s;
     $("[data-corner]").hidden = s !== "card";
@@ -719,18 +721,20 @@
     $("[data-end-kind]").dataset.endKind = kind;
     $("[data-end-title]").textContent = title;
     $("[data-end-text]").textContent = text || "";
+    $("[data-bar-end]").textContent = (kind === "sent" ? "✓ " : "") + title;
+    $("[data-bar-end-text]").textContent = kind === "sent" ? "" : text || "";
     var a = $("[data-end-link]");
     a.hidden = !url;
     if (url) a.href = url;
     $('[data-action="retry-send"]').hidden = kind !== "unsent";
     status(title + ". " + (text || ""));
     show("ended");
-    // On a website, the end shows a few seconds and the card goes, like a
+    // On a website, the end shows in the bar for 2 seconds and goes, like a
     // phone's call screen; a message that didn't go up stays to be resent.
     clearTimeout(closeT);
     if (card && kind !== "unsent") {
       var at = seq;
-      closeT = setTimeout(function () { if (seq === at && phase === "ended") tellPage({ type: "close" }); }, 4000);
+      closeT = setTimeout(function () { if (seq === at && phase === "ended") tellPage({ type: "close" }); }, 2000);
     }
   }
 

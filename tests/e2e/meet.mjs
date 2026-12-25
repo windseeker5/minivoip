@@ -359,7 +359,7 @@ await owner.context().close();
   await v.waitForTimeout(500);
   await v.screenshot({ path: `${SHOTS}/meet-landing-window.png` });
   await o.click('[data-action="hangup"]');
-  check(await until(async () => !(await card()).cls.includes("big") && await f.isVisible('[data-action="close"]')), "website card: back to a card with × after the call");
+  check(await until(async () => (await card()).cls.includes("bar") && await f.isVisible("text=Call ended")), "website card: after the call, \"Call ended\" in the bar");
   await v.context().close();
   await o.context().close();
 }

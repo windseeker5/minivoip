@@ -1143,8 +1143,7 @@ try {
   await biz.screenshot({ path: `${SHOTS}/button-bar.png` });
   await panel.click('[data-bar] [data-action="hangup"]');
   await owner.waitForSelector("[data-call-screen]", { state: "hidden", timeout: 10000 });
-  await panel.click('[data-action="close"]');
-  check(await until(async () => !bizCard()), "× closes the card after the call");
+  check(await until(async () => !bizCard(), 8000), "after the call, the card goes by itself");
   // Any site may put the call page in a frame (the card); no other page.
   await biz.evaluate((src) => { const f = document.createElement("iframe"); f.id = "steal"; f.src = src; document.body.append(f); }, `${BASE}/login`);
   await biz.waitForTimeout(800);

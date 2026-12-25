@@ -172,8 +172,8 @@ templ callBar(l lines.Line, owner, during string) {
 	<div class="cw-bar" data-bar role="group" aria-label={ "Call with " + owner }>
 		@faceBadge(l, owner, "cw-badge is-bar")
 		<div class="cw-bar-text">
-			<p class="cw-bar-title"><span class="cw-if-ringing">Ringing { owner }…</span><span class="cw-if-talking">{ owner }</span></p>
-			<p class="cw-bar-sub"><span class="cw-if-ringing" data-bar-choice></span><span class="cw-if-talking" data-timer>0:00</span></p>
+			<p class="cw-bar-title"><span class="cw-if-ringing">Ringing { owner }…</span><span class="cw-if-talking">{ owner }</span><span class="cw-if-ended" data-bar-end>Call ended</span></p>
+			<p class="cw-bar-sub"><span class="cw-if-ringing" data-bar-choice></span><span class="cw-if-talking" data-timer>0:00</span><span class="cw-if-ended" data-bar-end-text></span></p>
 		</div>
 		if during != "" {
 			<i class="cw-bar-rec" title={ during }><span class="cw-sr">{ during }</span></i>
@@ -183,13 +183,13 @@ templ callBar(l lines.Line, owner, during string) {
 				<i style={ b.style() }></i>
 			}
 		</div>
-		<button type="button" class="cw-bar-btn" data-action="expand" aria-label="Show the whole call">
+		<button type="button" class="cw-bar-btn cw-if-live" data-action="expand" aria-label="Show the whole call">
 			@iconChevron("M6 15l6-6 6 6")
 		</button>
 		<button type="button" class="cw-bar-btn cw-if-talking" data-action="mute" aria-pressed="false" aria-label="Mute">
 			@iconMic()
 		</button>
-		<button type="button" class="cw-bar-btn is-end" data-action="hangup" aria-label="Hang up">
+		<button type="button" class="cw-bar-btn is-end cw-if-live" data-action="hangup" aria-label="Hang up">
 			@iconHangup()
 		</button>
 	</div>

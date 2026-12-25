@@ -473,15 +473,46 @@ for (const [name, w, h] of [["desk", 1280, 860], ["phone", 390, 844]]) {
   await frame.evaluate(() => { document.querySelector("[data-call]").dataset.state = "ringing"; });
   await frame.click('[data-bar] [data-action="hangup"]');
   await frame.waitForFunction(() => document.querySelector("[data-call]").dataset.state === "ended");
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(400);
   box = await cardBox(page);
-  check(!box.bar && box.veil && sock.sent.some((m) => m.type === "hangup"), `${name} website: Hang up ends it and shows the end as a card`);
+  check(box.bar && !box.veil && sock.sent.some((m) => m.type === "hangup") && await frame.isVisible("text=Call ended") && !(await frame.isVisible('[data-bar] [data-action="hangup"]')), `${name} website: Hang up ends it: "Call ended" in the bar, no buttons`);
   await page.screenshot({ path: `${SHOTS}/card-${name}-5-ended.png` });
-  await frame.click('[data-action="close"]');
-  const gone = await until(() => !cardFrame(page));
+  const gone = await until(() => !cardFrame(page), 4000);
   await page.waitForTimeout(300);
   const back = { gone, scroll: (await cardBox(page)).scroll, btn: await page.isVisible("[data-minivoip] .btn") };
-  check(back.gone && back.scroll === "" && back.btn, `${name} website: × closes it and the page is back (${JSON.stringify(back)})`);
+  check(back.gone && back.scroll === "" && back.btn, `${name} website: 2 seconds later it's gone and the page is back (${JSON.stringify(back)})`);
+  // A message: Hang up sends it, "✓ Message sent" in the bar, then gone.
+  await page.click("[data-minivoip] .btn");
+  await until(() => cardFrame(page), 5000);
+  let vm = cardFrame(page);
+  await vm.waitForFunction(() => document.querySelector("[data-call]").dataset.state === "menu");
+  await vm.click('[data-key="4"]');
+  await vm.waitForFunction(() => document.querySelector("[data-call]").dataset.state === "recording", null, { timeout: 15000 });
+  await page.waitForTimeout(1200);
+  await vm.click("[data-vm-hangup]");
+  await vm.waitForFunction(() => document.querySelector("[data-call]").dataset.state === "ended", null, { timeout: 10000 });
+  await page.waitForTimeout(400);
+  check((await cardBox(page)).bar && /✓ Message sent/.test(await vm.textContent("[data-bar-end]")), `${name} website: a message ends as "✓ Message sent" in the bar`);
+  await page.screenshot({ path: `${SHOTS}/card-${name}-6-sent.png` });
+  check(await until(() => !cardFrame(page), 4000), `${name} website: then the card goes by itself`);
+  // A message that didn't go up: a card with only "Try sending again".
+  await page.click("[data-minivoip] .btn");
+  await until(() => cardFrame(page), 5000);
+  vm = cardFrame(page);
+  await vm.waitForFunction(() => document.querySelector("[data-call]").dataset.state === "menu");
+  await vm.click('[data-key="4"]');
+  await vm.waitForFunction(() => document.querySelector("[data-call]").dataset.state === "recording", null, { timeout: 15000 });
+  await page.waitForTimeout(1200);
+  vmStatus = 500;
+  await vm.click("[data-vm-hangup]");
+  await vm.waitForFunction(() => document.querySelector("[data-call]").dataset.endKind === "unsent" || document.querySelector("[data-end-kind]").dataset.endKind === "unsent", null, { timeout: 10000 });
+  await page.waitForTimeout(2600);
+  const unsent = { card: !(await cardBox(page)).bar && !!cardFrame(page), retry: await vm.isVisible('[data-action="retry-send"]'), again: await vm.isVisible('[data-show="ended"] [data-action="call"]'), close: await vm.isVisible('[data-show="ended"] [data-back]') };
+  check(unsent.card && unsent.retry && !unsent.again && !unsent.close, `${name} website: a failed message keeps a card with only "Try sending again" (${JSON.stringify(unsent)})`);
+  await page.screenshot({ path: `${SHOTS}/card-${name}-7-unsent.png` });
+  vmStatus = 204;
+  await vm.click('[data-action="retry-send"]');
+  check(await until(() => !cardFrame(page), 6000), `${name} website: sent again, it goes`);
   // A click beside the card closes it while the menu plays (no call on).
   await page.click("[data-minivoip] .btn");
   await until(() => cardFrame(page), 5000);
@@ -495,7 +526,7 @@ for (const [name, w, h] of [["desk", 1280, 860], ["phone", 390, 844]]) {
   await cardFrame(page).click('[data-show="menu"] [data-action="hangup"]');
   await page.waitForTimeout(1000);
   const stillThere = !!cardFrame(page);
-  check(stillThere && await until(() => !cardFrame(page), 6000), `${name} website: after Hang up, "Call ended" shows a moment and the card closes by itself`);
+  check(stillThere && await until(() => !cardFrame(page), 4000), `${name} website: after Hang up, "Call ended" shows a moment and the card closes by itself`);
   await ctx.close();
 }
 {

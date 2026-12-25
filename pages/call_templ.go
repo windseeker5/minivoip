@@ -457,7 +457,7 @@ func callBar(l lines.Line, owner, during string) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "</span></p><p class=\"cw-bar-sub\"><span class=\"cw-if-ringing\" data-bar-choice></span><span class=\"cw-if-talking\" data-timer>0:00</span></p></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "</span><span class=\"cw-if-ended\" data-bar-end>Call ended</span></p><p class=\"cw-bar-sub\"><span class=\"cw-if-ringing\" data-bar-choice></span><span class=\"cw-if-talking\" data-timer>0:00</span><span class=\"cw-if-ended\" data-bar-end-text></span></p></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -516,7 +516,7 @@ func callBar(l lines.Line, owner, during string) templ.Component {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "</div><button type=\"button\" class=\"cw-bar-btn\" data-action=\"expand\" aria-label=\"Show the whole call\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "</div><button type=\"button\" class=\"cw-bar-btn cw-if-live\" data-action=\"expand\" aria-label=\"Show the whole call\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -532,7 +532,7 @@ func callBar(l lines.Line, owner, during string) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</button> <button type=\"button\" class=\"cw-bar-btn is-end\" data-action=\"hangup\" aria-label=\"Hang up\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</button> <button type=\"button\" class=\"cw-bar-btn is-end cw-if-live\" data-action=\"hangup\" aria-label=\"Hang up\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

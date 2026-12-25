@@ -409,7 +409,12 @@ html[data-shape="bar"] .cw-bar { display: flex; align-items: center; gap: .625re
 .cw-bar-btn[aria-pressed="true"] { background: #fff; color: #0c0c0d; }
 .cw-bar-btn.is-end { background: var(--cw-end); }
 .cw-bar-btn.is-end:hover { background: #b8301f; }
-.cw-screen:not([data-state="talking"]) .cw-if-talking, .cw-screen[data-state="talking"] .cw-if-ringing { display: none; }
+.cw-screen:not([data-state="talking"]) .cw-if-talking,
+.cw-screen:not([data-state="ringing"]):not([data-state="connecting"]) .cw-if-ringing,
+.cw-screen:not([data-state="ended"]) .cw-if-ended,
+.cw-screen[data-state="ended"] .cw-if-live { display: none; }
+/* On a website, a message that didn't go up keeps a card with only "Try sending again" (× gives up). */
+html[data-look="card"] [data-show="ended"] :is([data-action="call"], [data-back], .cw-foot) { display: none; }
 /* A narrow phone: the voice bars go first. */
 @media (max-width: 22rem) { .cw-bar-live { display: none; } }
 

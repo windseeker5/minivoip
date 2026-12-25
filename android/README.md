@@ -30,7 +30,8 @@ echo 0.6 > ../data/android/version   # the versionName you just built
 ```
 
 Every "Get the Android app" button and the QR code use `/download/minivoip.apk`, which now sends people to
-Google Play (`MINIVOIP_PLAY_URL` in `.env`: Play's invite link for testers; empty, the app's Play page). The
+Google Play (`MINIVOIP_PLAY_URL` in `.env`: Play's invite link for testers; empty, the app's Play page). Internal
+testing lets in only the Gmail addresses on its testers list: Ken adds each tester's (`docs/admin-cheat-sheet.md`). The
 address never changes, so QR codes already shared keep working. In the app, "Update the app" opens Google
 Play's update screen (`PlayStoreUpdate`). Bump `versionCode` and `versionName` in `app/build.gradle.kts` for each
 new build: Google Play refuses a versionCode it has already seen.

@@ -152,6 +152,14 @@ B&B and may become a SaaS.
 - Admin: `/admin/promo` (`web/admin.go`, `pages/admin.templ`), admins only (others get 404; linked from the account menu, never a tab): users with
   `is_admin` (Ken's account has it). Promo codes (each gives a plan; an empty field makes a random one) and the
   Accounts list, where Ken moves an account between Basic and Premium, and "Asked for Premium" (the landing page's emails).
+  Its "Invite a tester" steps and the "Copy invite" buttons (French, English) give the message Ken pastes himself
+  (`pages.InviteMessage`; minivoip sends no email): the sign up link with the code filled in (`/signup?code=`) and the
+  setup guide. Ken's steps: `docs/admin-cheat-sheet.md`.
+- Testers' setup guide: `/install` (`?lang=fr` for French; `pages/guide.templ`, `gd-` styles in `assets/css/dash.css`,
+  a Paper page with "Save as PDF"): the account, the computer (Windows, Linux), the Android phone, a first call. Linked
+  from the landing page's footer, the app's Install card and the dashboard's phone window. `node tests/e2e/guide.mjs`
+  checks it and the admin invites without the server, takes its pictures (`assets/guide/`) and prints the PDFs
+  (`docs/tester-guide/`).
 - Fonts are served from this site: `assets/fonts/` and `assets/css/fonts.css`, never from Google.
 - Security rules (what is allowed and why, from the 2026-11-02 review): `docs/architecture.md` "Security rules";
   `web/secure.go` (headers on every page, body limit), `web/limits.go`.

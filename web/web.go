@@ -101,6 +101,7 @@ func (s *Server) Routes(mux *http.ServeMux) {
 
 	mux.HandleFunc("GET /{$}", s.home)
 	mux.HandleFunc("GET /signup", s.signupPage)
+	mux.HandleFunc("GET /install", s.guide)
 	mux.HandleFunc("POST /signup", s.signup)
 	mux.HandleFunc("GET /login", s.loginPage)
 	mux.HandleFunc("POST /login", s.login)
@@ -320,13 +321,27 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 
 // ------------------------------------------------------------- sign up, log in
 
+// guide is the testers' setup guide (pages.Guide): English, or French with ?lang=fr.
+func (s *Server) guide(w http.ResponseWriter, r *http.Request) {
+	l := store.English
+	if r.URL.Query().Get("lang") == "fr" {
+		l = store.French
+	}
+	render(w, r, pages.Guide(baseURL(r), l))
+}
+
 func (s *Server) signupPage(w http.ResponseWriter, r *http.Request) {
 	// Already logged in: say so, instead of a silent jump to the dashboard.
 	if u, ok := s.user(r); ok {
 		render(w, r, pages.SignupLoggedIn(u.Email))
 		return
 	}
-	render(w, r, pages.Signup(pages.AccountForm{}))
+	// The invite's link fills in the code (pages.InviteMessage).
+	code := strings.ToUpper(strings.TrimSpace(r.URL.Query().Get("code")))
+	if len(code) > 40 {
+		code = ""
+	}
+	render(w, r, pages.Signup(pages.AccountForm{Promo: code}))
 }
 
 func (s *Server) signup(w http.ResponseWriter, r *http.Request) {

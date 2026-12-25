@@ -243,3 +243,61 @@ button.dh-ic:not([aria-expanded="true"]) > :last-child, button.dh-ic[aria-expand
 }
 .np-page, .np-page * { box-sizing: border-box; }
 .np .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* The testers' setup guide (pages/guide.templ, /install): a Paper page, printed to PDF. */
+.gd-home { display: inline-flex; align-items: center; min-height: 44px; }
+.gd-home img { display: block; height: 24px; width: auto; }
+.gd-bar-end { display: flex; gap: 8px; }
+.gd { --soft: #f4f4f5; --peach: #fff4ec; }
+.gd code { font: 500 14px/1.5 "JetBrains Mono", ui-monospace, monospace; overflow-wrap: anywhere; }
+.gd-kicker { color: var(--muted-foreground); font-size: 14px; font-weight: 500; }
+.gd .gd-kicker + h1 { margin-top: 6px; }
+.gd h1 { font-size: 34px; }
+.gd .dh-lead { max-width: 60ch; font-size: 18px; line-height: 1.5; }
+.gd-step { margin-top: 40px !important; padding-top: 32px; border-top: 1px solid var(--border); break-inside: avoid; }
+.gd-h { display: flex; align-items: center; gap: 14px; font-size: 22px; line-height: 1.2; font-weight: 600; letter-spacing: -.02em; }
+.gd-h span { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: #0c0c0d; color: #fff; font: 600 16px/1 "Funnel Sans", sans-serif; letter-spacing: 0; }
+.gd-note { margin-top: 14px !important; max-width: 64ch; color: var(--muted-foreground); }
+.gd-note.is-key { padding: 12px 16px !important; border-radius: 12px; background: var(--peach); color: #0c0c0d; }
+.gd-cols { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; align-items: start; margin-top: 18px; }
+.gd-list { margin: 0; padding: 0 !important; list-style: none; counter-reset: gd; display: flex; flex-direction: column; gap: 12px; }
+.gd-step > .gd-list { margin-top: 18px; }
+.gd-list li { position: relative; padding-left: 32px; counter-increment: gd; max-width: 62ch; }
+.gd-list li::before { content: counter(gd); position: absolute; left: 0; top: 2px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--soft); font-size: 13px; font-weight: 600; }
+.gd-list b { font-weight: 600; }
+.gd-mut { color: var(--muted-foreground); }
+.gd-shot { margin: 0; overflow: hidden; border-radius: 12px; box-shadow: 0 0 0 1px var(--border), 0 12px 32px -18px rgb(0 0 0 / .35); }
+.gd-shot img { display: block; width: 100%; height: auto; }
+.gd-shot.is-phone { width: 150px; border-radius: 22px; }
+.gd-shot.is-card { width: 240px; justify-self: end; }
+.gd-phone { display: flex; align-items: flex-start; justify-content: flex-end; gap: 16px; }
+.gd-qr { flex: none; width: 128px; height: 128px; padding: 8px; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px var(--border); }
+.gd-help { margin-top: 40px !important; padding: 20px 24px !important; border-radius: 14px; background: var(--soft); break-inside: avoid; }
+.gd-help h2 { font-size: 18px; font-weight: 600; letter-spacing: -.015em; }
+.gd-help p { margin-top: 6px !important; }
+@media screen and (max-width: 720px) {
+  .np.gd { padding: 32px 20px 40px; }
+  .gd h1 { font-size: 28px; }
+  .gd-cols { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .gd-phone { justify-content: flex-start; }
+  .gd-shot.is-card { justify-self: start; }
+  .gd-bar-end .dh-btn { padding-inline: 12px; }
+}
+@media (max-width: 400px) { .gd-home img { height: 20px; } .gd-bar-end { gap: 6px; } .gd-bar-end .dh-btn { padding-inline: 10px; font-size: 14px; } }
+.gd-print-logo { display: none; }
+@media print {
+  .gd-print-logo { display: block; height: 20px; width: auto; margin-bottom: 18px; }
+  .gd h1 { font-size: 26pt; }
+  .gd .dh-lead { font-size: 12.5pt; }
+  .gd-step { margin-top: 16px !important; padding-top: 14px; }
+  .gd .dh-lead { margin-top: 12px; }
+  .gd-note { margin-top: 10px !important; }
+  .gd-list li { line-height: 1.45; }
+  .gd-cols { grid-template-columns: minmax(0, 1fr) 210px; gap: 24px; margin-top: 14px; }
+  .gd-list { gap: 8px; }
+  .gd-shot.is-card { width: 170px; }
+  .gd-shot.is-phone { width: 110px; border-radius: 16px; }
+  .gd-qr { width: 92px; height: 92px; padding: 4px; }
+  .gd-phone { gap: 8px; }
+  .gd-help { margin-top: 24px !important; }
+}

@@ -1,0 +1,95 @@
+package pages
+
+import (
+	"minivoip/layouts"
+	"minivoip/store"
+)
+
+// Guide is the setup guide for a tester who got a promo code (/install,
+// /install?lang=fr): make the account, install minivoip on a Windows or Linux
+// computer and an Android phone, try a call. A clean page, printed to PDF with
+// its button (paper.js); the invite from the admin page links to it.
+// base is the site's address, as the tester types it.
+templ Guide(base string, l store.Language) {
+	@layouts.Paper(say(l, "Installer minivoip", "Set up minivoip"), string(l)) {
+		<div class="np-bar">
+			<a href="/" class="gd-home" aria-label="minivoip"><img src="/assets/brand/logo-minivoip.svg" alt="minivoip" height="24"/></a>
+			<span class="gd-bar-end">
+				if l == store.English {
+					<a href="/install?lang=fr" class="dh-btn" hreflang="fr" lang="fr">Français</a>
+				} else {
+					<a href="/install" class="dh-btn" hreflang="en" lang="en">English</a>
+				}
+				<button type="button" class="dh-btn is-ink" data-print>{ say(l, "Enregistrer en PDF", "Save as PDF") }</button>
+			</span>
+		</div>
+		<main class="np gd">
+			<img src="/assets/brand/logo-minivoip.svg" alt="minivoip" class="gd-print-logo"/>
+			<p class="gd-kicker">{ say(l, "Pour les testeurs", "For testers") }</p>
+			<h1>{ say(l, "Installer minivoip, étape par étape", "Set up minivoip, step by step") }</h1>
+			<p class="dh-lead">{ say(l, "Environ 10 minutes. Il te faut le code que Ken t'a envoyé. À la fin, ton ordi et ton téléphone sonnent quand quelqu'un clique sur ton bouton Appeler.", "About 10 minutes. You need the code Ken sent you. At the end, your computer and your phone ring when someone presses your Call button.") }</p>
+			<section class="gd-step" data-guide-step="account">
+				@guideHead("1", say(l, "Crée ton compte", "Make your account"))
+				<div class="gd-cols">
+					<ol class="gd-list">
+						<li>{ say(l, "Ouvre le lien dans le message de Ken. Le code est déjà rempli.", "Open the link in Ken's message. The code is already filled in.") } <span class="gd-mut">{ say(l, "Sinon :", "Or go to") } <code>{ base }/signup</code></span></li>
+						<li>{ say(l, "Écris ton courriel et un mot de passe, puis « Create my account ».", "Type your email and a password, then “Create my account”.") }</li>
+						<li>{ say(l, "Donne un nom à ta ligne, par exemple le nom de ton entreprise. Ton lien d'appel devient", "Name your line, for example your business name. Your call link becomes") } <code>{ base }/call/{ say(l, "ton-nom", "your-name") }</code></li>
+						<li>{ say(l, "Dans le tableau de bord, ouvre « What callers hear » : enregistre un court message d'accueil, ou garde la voix de l'ordi.", "On the dashboard, open “What callers hear”: record a short welcome, or keep the computer voice.") }</li>
+					</ol>
+					<figure class="gd-shot is-card"><img src="/assets/guide/signup.png" alt={ say(l, "La page pour créer ton compte, avec le code rempli", "The sign up page, with the code filled in") } width="496" height="760"/></figure>
+				</div>
+			</section>
+			<section class="gd-step" data-guide-step="computer">
+				@guideHead("2", say(l, "Ton ordi : Windows ou Linux", "Your computer: Windows or Linux"))
+				<p class="gd-note">{ say(l, "Prends Google Chrome ou Microsoft Edge. Sur Linux : Chrome, Chromium ou Brave. Firefox marche dans un onglet, mais ne peut pas l'installer.", "Use Google Chrome or Microsoft Edge. On Linux: Chrome, Chromium or Brave. Firefox works in a tab, but can't install it.") }</p>
+				<div class="gd-cols">
+					<ol class="gd-list">
+						<li>{ say(l, "Ouvre", "Open") } <code>{ base }/app</code> { say(l, "et connecte-toi.", "and log in.") }</li>
+						<li>
+							<b>{ say(l, "Installe-le.", "Install it.") }</b>
+							{ say(l, "Chrome : l'icône d'installation au bout de la barre d'adresse, ou le menu ⋮, puis « Caster, enregistrer et partager », puis « Installer minivoip ». Edge : le menu …, puis « Applications », puis « Installer minivoip ».", "Chrome: the install icon at the end of the address bar, or the ⋮ menu, then “Cast, save and share”, then “Install minivoip”. Edge: the … menu, then “Apps”, then “Install minivoip”.") }
+						</li>
+						<li>{ say(l, "minivoip s'ouvre dans sa propre fenêtre. Épingle-le à la barre des tâches (Windows) ou au dock (Linux).", "minivoip opens in its own window. Pin it to the taskbar (Windows) or the dock (Linux).") }</li>
+						<li>{ say(l, "Accepte les notifications et le micro quand on te le demande.", "Allow notifications and the microphone when asked.") }</li>
+						<li><b>{ say(l, "Laisse la fenêtre ouverte", "Leave the window open") }</b> { say(l, "(réduite, c'est correct) : c'est elle qui sonne.", "(minimised is fine): it's what rings.") }</li>
+					</ol>
+					<figure class="gd-shot is-desk"><img src="/assets/guide/computer.png" alt={ say(l, "L'app minivoip dans sa fenêtre sur l'ordi", "The minivoip app in its own window on a computer") } width="1200" height="800"/></figure>
+				</div>
+			</section>
+			<section class="gd-step" data-guide-step="android">
+				@guideHead("3", say(l, "Ton téléphone Android", "Your Android phone"))
+				<p class="gd-note is-key"><b>{ say(l, "D'abord :", "First:") }</b> { say(l, "envoie à Ken l'adresse Gmail de ton téléphone. Il t'ajoute au test sur Google Play : sans ça, Google Play dit que l'app n'est pas disponible.", "send Ken the Gmail address you use on your phone. He adds you to the test on Google Play: without it, Google Play says the app isn't available.") }</p>
+				<div class="gd-cols">
+					<ol class="gd-list">
+						<li>{ say(l, "Sur ton téléphone, scanne ce code avec l'appareil photo, ou ouvre", "On your phone, scan this code with the camera, or open") } <code>{ base }/download/minivoip.apk</code></li>
+						<li>{ say(l, "Touche « Devenir testeur », puis « télécharger sur Google Play », puis Installer.", "Tap “Become a tester”, then “download it on Google Play”, then Install.") }</li>
+						<li>{ say(l, "Ouvre minivoip et connecte-toi avec le même courriel et le même mot de passe.", "Open minivoip and log in with the same email and password.") }</li>
+						<li>{ say(l, "Accepte les notifications, le micro et la caméra. Si Android demande d'afficher les appels par-dessus l'écran verrouillé, accepte aussi : c'est comme ça qu'il sonne comme un vrai appel.", "Allow notifications, the microphone and the camera. If Android asks to show calls over the lock screen, allow that too: it's how it rings like a real call.") }</li>
+					</ol>
+					<div class="gd-phone">
+						<img src="/qr/android.svg" alt={ say(l, "Code QR pour télécharger l'app Android", "QR code to get the Android app") } width="148" height="148" class="gd-qr"/>
+						<figure class="gd-shot is-phone"><img src="/assets/guide/phone.png" alt={ say(l, "L'app minivoip sur un téléphone Android", "The minivoip app on an Android phone") } width="390" height="844"/></figure>
+					</div>
+				</div>
+			</section>
+			<section class="gd-step" data-guide-step="try">
+				@guideHead("4", say(l, "Essaie un appel", "Try a call"))
+				<ol class="gd-list">
+					<li>{ say(l, "Sur un autre appareil (ou demande à un ami), ouvre ton lien d'appel", "On another device (or ask a friend), open your call link") } <code>{ base }/call/{ say(l, "ton-nom", "your-name") }</code> { say(l, "et appuie sur Appeler.", "and press Call.") }</li>
+					<li>{ say(l, "Ton ordi et ton téléphone sonnent. Réponds, parle, raccroche.", "Your computer and your phone ring. Answer, talk, hang up.") }</li>
+					<li>{ say(l, "Essaie aussi de laisser un message : il arrive dans Messages.", "Try leaving a message too: it shows up in Messages.") }</li>
+				</ol>
+			</section>
+			<section class="gd-help">
+				<h2>{ say(l, "Quelque chose de bizarre?", "Something odd?") }</h2>
+				<p>{ say(l, "Écris à Ken, avec une capture d'écran si tu peux. Tout ce qui te mêle l'aide à améliorer minivoip. Sur iPhone, il n'y a pas encore d'app : utilise Safari, Partager, puis « Sur l'écran d'accueil ».", "Write to Ken, with a screenshot if you can. Anything that confuses you helps him make minivoip better. On iPhone there's no app yet: use Safari, Share, then “Add to Home Screen”.") }</p>
+			</section>
+		</main>
+		<script src="/assets/js/paper.js" defer></script>
+	}
+}
+
+templ guideHead(n, title string) {
+	<h2 class="gd-h"><span aria-hidden="true">{ n }</span>{ title }</h2>
+}

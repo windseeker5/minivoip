@@ -80,7 +80,7 @@ Only the worries a first visitor really has (Ken, 2026-10-31). Real questions wi
 - Heading: Let your customers reach a real person.
 - Body: $2 a month. Set it up from your browser.
 - CTA: Get my line · Call us now
-- Footer: minivoip, part of the mini family, with minipass and minicrm. Get the Android app. Contact: kdresdell@minipass.me
+- Footer: minivoip, part of the mini family, with minipass and minicrm. Get the Android app. Setup guide (`/install`). Contact: kdresdell@minipass.me
 
 ## Sign up page
 - Title: Get your line · Sub: You need a promo code to get a line for now. No code yet? Write to kdresdell@minipass.me.

@@ -20,23 +20,26 @@ ring like a phone call (ringtone until answered, call screen over the lock scree
 
 ## Build and publish
 
-The app comes only from **Google Play** (Internal testing: family and friends). Use `/deploy`
+The app comes from two places with the same signature: **Google Play** (Internal testing, for Gmail
+addresses on its list) and **the website** (`/download/minivoip.apk`, anyone, since 2026-12-25). Use `/deploy`
 (`.claude/skills/deploy/SKILL.md`). By hand:
 
 ```
 cd android
 ANDROID_HOME=~/Android/Sdk JAVA_HOME=/opt/android-studio/jbr ./gradlew bundleRelease
-# 1. upload app/build/outputs/bundle/release/app-release.aab to Google Play (Internal testing), wait until it's available
-# 2. then tell the app pages a new version is out ("Update to …"):
-echo 0.6 > ../data/android/version   # the versionName you just built
+# 1. upload app/build/outputs/bundle/release/app-release.aab to Google Play (Internal testing), Save and publish
+# 2. Play Console, App bundle explorer, the new version, Downloads: "Signed, universal APK"
+#    (signed with Google's app signing key, the same as Play installs); put it at ../data/android/minivoip.apk
+# 3. then tell the app pages a new version is out ("Update to …"):
+echo 0.7 > ../data/android/version   # the versionName you just built
 ```
 
-Every "Get the Android app" button and the QR code use `/download/minivoip.apk`, which now sends people to
-Google Play (`MINIVOIP_PLAY_URL` in `.env`: Play's invite link for testers; empty, the app's Play page). Internal
-testing lets in only the Gmail addresses on its testers list: Ken adds each tester's (`docs/admin-cheat-sheet.md`). The
-address never changes, so QR codes already shared keep working. In the app, "Update the app" opens Google
-Play's update screen (`PlayStoreUpdate`). Bump `versionCode` and `versionName` in `app/build.gradle.kts` for each
-new build: Google Play refuses a versionCode it has already seen.
+Every "Get the Android app" button and the QR code use `/download/minivoip.apk`: the server hands out
+`data/android/minivoip.apk` (without it, it sends people to Google Play, `MINIVOIP_PLAY_URL` in `.env`). Android
+asks once to allow installs from the browser. The address never changes, so QR codes already shared keep working.
+In the app, "Update the app" opens Google Play's update screen when Play installed it (`PlayStoreUpdate`), else
+downloads the file again in the browser (`fromPlay` in `MainActivity`, since 0.7). Bump `versionCode` and
+`versionName` in `app/build.gradle.kts` for each new build: Google Play refuses a versionCode it has already seen.
 
 **Signing key:** `android/release-keystore.jks`, passwords in `android/local.properties` (both gitignored). Back them
 up: it is the upload key for Google Play. The server address is `SERVER` in

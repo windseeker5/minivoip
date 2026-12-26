@@ -172,7 +172,7 @@ B&B and may become a SaaS.
 - `android/`: the Android app (Kotlin, no Compose; see `android/README.md`): a web view on `/app` (the page finds it
   as `window.MinivoipAndroid` in `phone.js`), a service that keeps the microphone open when the screen locks during a call (`CallAlive`), plus a native ring (`CallService` gets the Firebase push, `Ring` shows a
   call notification with the ringtone and `RingActivity` over the lock screen; Answer opens `/app?answer=<call>`,
-  Decline posts `/app/calls/{id}/decline`). Served to phones at `/download/minivoip.apk` from `data/android/`; its
+  Decline posts `/app/calls/{id}/decline`). Served to phones at `/download/minivoip.apk` from `data/android/minivoip.apk` (the Google-signed APK from Play Console, the same app as Google Play's internal test, so testers need no Gmail on a list; `web/push.go` `androidAPK`); its
   version is in `data/android/version`. `/qr/android.svg` (`web/appqr.go`) is the QR code of that download, on the landing page's "Get the app" and in the dashboard's phone window (`phoneSheet`, `assets/js/phonewindow.js`: the menus' Phone app, on every dashboard page; a button instead on a phone). The app's account page shows the installed version (`MinivoipAndroid.version()`)
   with "Update to …" when a newer one is published.
 - `relay/`: built-in TURN relay (pion/turn) on 3478 UDP+TCP, voice on 49160-49200 UDP (the ports the router

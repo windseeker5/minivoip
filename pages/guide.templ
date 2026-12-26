@@ -59,11 +59,11 @@ templ Guide(base string, l store.Language) {
 			</section>
 			<section class="gd-step" data-guide-step="android">
 				@guideHead("3", say(l, "Ton téléphone Android", "Your Android phone"))
-				<p class="gd-note is-key"><b>{ say(l, "D'abord :", "First:") }</b> { say(l, "envoie à Ken l'adresse Gmail de ton téléphone. Il t'ajoute au test sur Google Play : sans ça, Google Play dit que l'app n'est pas disponible.", "send Ken the Gmail address you use on your phone. He adds you to the test on Google Play: without it, Google Play says the app isn't available.") }</p>
 				<div class="gd-cols">
 					<ol class="gd-list">
 						<li>{ say(l, "Sur ton téléphone, scanne ce code avec l'appareil photo, ou ouvre", "On your phone, scan this code with the camera, or open") } <code>{ base }/download/minivoip.apk</code></li>
-						<li>{ say(l, "Touche « Devenir testeur », puis « télécharger sur Google Play », puis Installer.", "Tap “Become a tester”, then “download it on Google Play”, then Install.") }</li>
+						<li>{ say(l, "Le téléphone télécharge minivoip. Touche le fichier, puis Installer.", "The phone downloads minivoip. Tap the file, then Install.") }</li>
+						<li>{ say(l, "La première fois, Android demande d'autoriser les installations depuis ton navigateur : touche Paramètres, active « Autoriser », reviens, puis Installer. C'est normal pour une app qui ne vient pas de Google Play.", "The first time, Android asks to allow installs from your browser: tap Settings, turn on “Allow”, come back, then Install. That's normal for an app that doesn't come from Google Play.") }</li>
 						<li>{ say(l, "Ouvre minivoip et connecte-toi avec le même courriel et le même mot de passe.", "Open minivoip and log in with the same email and password.") }</li>
 						<li>{ say(l, "Accepte les notifications, le micro et la caméra. Si Android demande d'afficher les appels par-dessus l'écran verrouillé, accepte aussi : c'est comme ça qu'il sonne comme un vrai appel.", "Allow notifications, the microphone and the camera. If Android asks to show calls over the lock screen, allow that too: it's how it rings like a real call.") }</li>
 					</ol>

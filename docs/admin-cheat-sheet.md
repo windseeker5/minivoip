@@ -24,24 +24,18 @@ Salut! Voici ton code pour essayer minivoip : AB12CD34
 1. Crée ton compte (le code est déjà rempli) :
 https://voip.dresdell.com/signup?code=AB12CD34
 
-2. Pour l'installer sur ton ordi et ton téléphone Android, étape par étape :
+2. Pour l'installer sur ton ordi Windows ou Linux et ton téléphone Android, étape par étape :
 https://voip.dresdell.com/install?lang=fr
-
-Pour l'app Android, envoie-moi l'adresse Gmail de ton téléphone, pour que je t'ajoute au test sur Google Play.
 
 Merci d'essayer! Dis-moi tout ce qui te semble bizarre.
 ```
 
-## 3. Android: add their Gmail to Google Play
+## 3. Android: nothing to do
 
-The Android app is in Google Play's **Internal testing**: Google only lets in the Gmail addresses
-on its list. Anyone else sees "app not available".
-
-- When they send their Gmail address: **https://play.google.com/console**, then minivoip,
-  **Test and release**, **Testing**, **Internal testing**, the **Testers** tab, open the email list, add
-  the address, **Save**.
-- Then they open https://voip.dresdell.com/download/minivoip.apk on their phone (or scan the QR code
-  in the guide), tap **Become a tester**, then install from Google Play.
+Since 2026-12-25 the guide downloads the app straight from https://voip.dresdell.com/download/minivoip.apk:
+no Gmail address, no Google Play list. The first time, Android asks them to allow installs from their
+browser (the guide says so). It's the same app, signed by Google Play, so a phone that has it from Play
+updates either way.
 
 ## The setup guide they get
 

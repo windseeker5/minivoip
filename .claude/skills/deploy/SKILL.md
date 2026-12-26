@@ -1,6 +1,6 @@
 ---
 name: deploy
-description: Release minivoip - the Android app (Google Play internal testing only) and/or the server container - then git. Only when Ken types /deploy.
+description: Release minivoip - the Android app (Google Play internal testing and the website download) and/or the server container - then git. Only when Ken types /deploy.
 disable-model-invocation: true
 ---
 
@@ -18,21 +18,21 @@ Talk to Ken in short plain English; stop only where a step says "Ken".
 If on `main`, make a branch (CLAUDE.md: every change on its own branch). Commit the work.
 
 ## 2. Android app (skip if not shipping it)
-The app comes only from Google Play (no APK on the server; `/download/minivoip.apk` redirects to Play).
+The app comes from Google Play's internal test and from the website (`/download/minivoip.apk` serves `data/android/minivoip.apk`, the same Google-signed app, for testers with no Gmail on Play's list).
 1. In `android/app/build.gradle.kts`: `versionCode` +1, `versionName` +0.1 (0.5 -> 0.6). Google Play refuses a versionCode it has already seen.
 2. Build, always with Android Studio's Java (the system JDK breaks the build):
    ```
    cd android && ANDROID_HOME=~/Android/Sdk JAVA_HOME=/opt/android-studio/jbr ./gradlew bundleRelease
    ```
    Output: `android/app/build/outputs/bundle/release/app-release.aab`
-3. **Google Play FIRST.** Upload the `.aab` to the **Internal testing** track of `com.kdresdell.minivoip` in Play Console, with 1-2 plain sentences of release notes.
-   Until the upload script exists: open Play Console in the browser, fill in what you can, tell Ken exactly which file to drop where; Ken clicks "Start rollout".
+3. **Google Play FIRST.** Do it yourself in Chrome (Claude in Chrome; Ken is logged in): Play Console, minivoip, Internal testing, Create new release, put the `.aab` in the file input (`file_upload`), 1-2 plain sentences of release notes in `<en-US>…</en-US>`, Next, Save and publish, confirm. Never ask Ken to upload it.
    Wait until it says **available to internal testers**.
-4. Then turn on "Update to …" in the app pages (live server folder, no restart needed):
+4. The website's copy: Play Console, App bundle explorer, the new version, Downloads, **Signed, universal APK** (lands in `~/Downloads/<versionCode>.apk`). Check its signature matches (`apksigner verify --print-certs`), then `cp` it to `data/android/minivoip.apk`.
+5. Then turn on "Update to …" in the app pages (live server folder, no restart needed):
    ```
    echo <versionName> > data/android/version
    ```
-   Why this order: that button opens Google Play, so Google must already have the new version.
+   Why this order: that button opens Google Play or downloads the file, so both must already have the new version.
 
 ## 3. Git second part (Ken asked /deploy to do this too)
 Push the branch, open a PR with `gh`, `gh pr merge --squash --delete-branch`, back to an up-to-date `main`.

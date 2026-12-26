@@ -14,12 +14,12 @@ import (
 func TestInviteMessage(t *testing.T) {
 	base := "https://voip.example.com"
 	fr, en := InviteMessage(base, "JOE2026", false), InviteMessage(base, "JOE2026", true)
-	for _, want := range []string{"JOE2026", base + "/signup?code=JOE2026", base + "/install?lang=fr", "Gmail"} {
+	for _, want := range []string{"JOE2026", base + "/signup?code=JOE2026", base + "/install?lang=fr"} {
 		if !strings.Contains(fr, want) {
 			t.Errorf("French invite lacks %q:\n%s", want, fr)
 		}
 	}
-	for _, want := range []string{"JOE2026", base + "/signup?code=JOE2026", base + "/install\n", "Gmail"} {
+	for _, want := range []string{"JOE2026", base + "/signup?code=JOE2026", base + "/install\n"} {
 		if !strings.Contains(en, want) {
 			t.Errorf("English invite lacks %q:\n%s", want, en)
 		}
@@ -33,7 +33,10 @@ func TestGuideRenders(t *testing.T) {
 	base := "https://voip.example.com"
 	en, fr := render(t, Guide(base, store.English)), render(t, Guide(base, store.French))
 	for _, page := range []string{en, fr} {
-		for _, want := range []string{base + "/signup", base + "/app", base + "/download/minivoip.apk", "/qr/android.svg", "Gmail", "data-print", `data-guide-step="android"`} {
+		if strings.Contains(page, "Gmail") {
+			t.Error("the guide still asks for a Gmail address")
+		}
+		for _, want := range []string{base + "/signup", base + "/app", base + "/download/minivoip.apk", "/qr/android.svg", "Google Play", "data-print", `data-guide-step="android"`} {
 			if !strings.Contains(page, want) {
 				t.Errorf("guide lacks %q", want)
 			}

@@ -49,10 +49,11 @@
   function online(on) {
     root.dataset.online = String(on);
     $("[data-conn]").textContent = on ? "online" : "offline, reconnecting…";
-    // A short drop (a page reload, a network switch) shouldn't flash the banner.
+    // The band on top of the calls turns grey and says so. A short drop (a
+    // page reload, a network switch) shouldn't flash it.
     clearTimeout(offlineTimer);
-    if (on) $("[data-offline]").hidden = true;
-    else offlineTimer = setTimeout(function () { $("[data-offline]").hidden = false; }, 2500);
+    if (on) delete root.dataset.offline;
+    else offlineTimer = setTimeout(function () { root.dataset.offline = "true"; }, 2500);
   }
 
   // ----------------------------------------------------------- socket
@@ -87,7 +88,7 @@
       } else if (m.type === "offer") answer(m);
       else if (m.type === "ice" && pc && m.candidate) pc.addIceCandidate(m.candidate).catch(function () {});
       else if (m.type === "hangup" && m.id === liveId) endCall();
-      else if (m.type === "voicemail") { refreshVoicemail(); refreshCalls(); }
+      else if (m.type === "voicemail") refreshCalls();
       else if (m.type === "room") roomWaiting(m.names || []);
     };
   }
@@ -96,22 +97,52 @@
 
   // ----------------------------------------------------------- lists
 
-  // Reload a list from the server, unless a message in it is playing.
-  function refresh(url, box) {
-    fetch(url).then(function (r) { return r.ok ? r.text() : null; }).then(function (html) {
-      if (!html || box.querySelector(".ap-play.is-playing")) return;
-      box.innerHTML = html;
-      newCount();
+  // Reload the call list from the server, unless a message in it is playing.
+  function refreshCalls() {
+    fetch("/app/calls").then(function (r) { return r.ok ? r.text() : null; }).then(function (html) {
+      if (html && !$("[data-calls-box] .ap-play.is-playing")) putCalls(html);
     });
   }
-  function refreshCalls() { refresh("/app/calls", $("[data-calls-box]")); }
-  function refreshVoicemail() { refresh("/app/voicemails", $("[data-voicemail-box]")); }
+  function putCalls(html) {
+    $("[data-calls-box]").innerHTML = html;
+    newCount();
+    filter();
+  }
 
-  // The count on the Messages tab: messages not played yet.
+  // The counts on the Calls tab and the Messages chip: messages not played yet.
   function newCount() {
-    var n = root.querySelectorAll("[data-voicemail-box] [data-new]").length, c = $("[data-vm-count]");
-    c.textContent = n;
-    c.hidden = !n;
+    var n = root.querySelectorAll("[data-calls-box] [data-new]").length;
+    root.querySelectorAll("[data-vm-count], [data-vm-chip]").forEach(function (c) {
+      c.textContent = n;
+      c.hidden = !n;
+    });
+  }
+
+  // The chips above the calls: All, Messages or Missed. A day with nothing
+  // to show hides its heading.
+  var FILTER_EMPTY = { voicemail: "No messages. When nobody answers, callers can leave one.", missed: "No missed calls." };
+  function filter(kind) {
+    var box = $("[data-calls-box]");
+    kind = kind || box.dataset.showKind || "all";
+    box.dataset.showKind = kind;
+    root.querySelectorAll("[data-filter]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.filter === kind)); });
+    var any = false;
+    box.querySelectorAll(".ap-group").forEach(function (g) {
+      var seen = 0;
+      g.querySelectorAll(".ap-row").forEach(function (r) {
+        var show = kind === "all" || r.dataset.kind === kind;
+        r.hidden = !show;
+        if (show) seen++;
+      });
+      g.hidden = !seen;
+      var day = g.previousElementSibling;
+      if (day && day.classList.contains("ap-day")) day.hidden = !seen;
+      if (seen) any = true;
+    });
+    var list = box.querySelector(".ap-list"), none = $("[data-filter-empty]");
+    if (list) list.hidden = !any;
+    none.hidden = any || !list;
+    none.textContent = FILTER_EMPTY[kind] || "";
   }
 
   // Play buttons: one message at a time; the audio element sits next to its
@@ -144,18 +175,53 @@
 
   // On a computer, a message opens on the right with a bigger player and its
   // voice drawn as a wave, played part in the logo's colours.
+  // On a phone the same details slide up in a sheet; Back closes it.
   var vmAudio = null, vmRow = null;
   function vmTitle(row) {
     return (row.querySelector("[data-new]") ? "New message" : "Message") + " · " + row.dataset.len;
   }
-  function openVoicemail(row) {
+  function openDetail(row, part) {
     root.querySelectorAll(".ap-row.is-open").forEach(function (r) { r.classList.remove("is-open"); });
     row.classList.add("is-open");
     if (vmAudio) vmAudio.pause();
+    vmRow = vmAudio = null;
+    ["[data-detail-idle]", "[data-detail-vm]", "[data-detail-call]"].forEach(function (p) { $(p).hidden = p !== part; });
+    if (!wide.matches && !root.classList.contains("has-detail")) {
+      history.pushState({ detail: true }, "");
+      root.classList.add("has-detail");
+      $("[data-detail-close]:not(.ap-scrim)").focus({ preventScroll: true });
+    }
+  }
+  function closeDetail(fromBack) {
+    if (vmAudio) vmAudio.pause();
+    root.querySelectorAll(".ap-row.is-open").forEach(function (r) { r.classList.remove("is-open"); });
+    ["[data-detail-vm]", "[data-detail-call]"].forEach(function (p) { $(p).hidden = true; });
+    $("[data-detail-idle]").hidden = false;
+    vmRow = vmAudio = null;
+    if (!root.classList.contains("has-detail")) return;
+    root.classList.remove("has-detail");
+    if (!fromBack && history.state && history.state.detail) history.back();
+  }
+  window.addEventListener("popstate", function () { closeDetail(true); });
+  function openCall(btn) {
+    openDetail(btn.closest(".ap-row"), "[data-detail-call]");
+    $("[data-call-when]").textContent = btn.dataset.when;
+    $("[data-call-what]").textContent = btn.dataset.title + (btn.dataset.len ? " · " + btn.dataset.len : "");
+    var opt = $("[data-call-option]");
+    opt.textContent = "";
+    if (btn.dataset.option) {
+      opt.append("The caller chose ");
+      var mk = document.createElement("mark");
+      mk.textContent = btn.dataset.option;
+      opt.append(mk);
+    } else {
+      opt.textContent = "From your website";
+    }
+  }
+  function openVoicemail(row) {
+    openDetail(row, "[data-detail-vm]");
     vmRow = row;
     vmAudio = row.querySelector("audio");
-    $("[data-detail-idle]").hidden = true;
-    $("[data-detail-vm]").hidden = false;
     $("[data-vm-when]").textContent = row.dataset.when;
     $("[data-vm-title]").textContent = vmTitle(row);
     $("[data-vm-len]").textContent = row.dataset.len;
@@ -210,17 +276,18 @@
 
   // ----------------------------------------------------------- tabs
 
-  // Four tabs, and the account ("me", from the round letter). Old links
-  // (#voicemail) open Messages.
-  var tabs = ["calls", "messages", "menu", "room", "me"];
+  // The tabs are the panels on the page (no Room on Basic). Old links
+  // (#messages, #voicemail) open the calls showing the messages.
+  var tabs = [].map.call(root.querySelectorAll("[data-panel]"), function (p) { return p.dataset.panel; });
   function openTab(name) {
-    if (name === "voicemail") name = "messages";
+    if (name === "voicemail" || name === "messages") { name = "calls"; filter("voicemail"); }
     if (tabs.indexOf(name) === -1) name = "calls";
+    if (root.classList.contains("has-detail")) closeDetail();
     root.dataset.view = name;
     root.querySelectorAll('[role="tab"][data-tab]').forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.tab === name)); });
     root.querySelectorAll('[data-tab="me"]').forEach(function (b) { b.setAttribute("aria-current", String(name === "me")); });
     root.querySelectorAll("[data-panel]").forEach(function (p) { p.hidden = p.dataset.panel !== name; });
-    if (history.replaceState) history.replaceState(null, "", name === "calls" ? location.pathname + location.search : "#" + name);
+    if (history.replaceState) history.replaceState(history.state, "", name === "calls" ? location.pathname + location.search : "#" + name);
     if (!wide.matches) window.scrollTo(0, 0);
   }
   openTab(location.hash.slice(1));
@@ -533,10 +600,14 @@
     var open = t.closest("[data-open]");
     if (open) {
       var row = open.closest("[data-voicemail]");
-      if (wide.matches) return openVoicemail(row);
-      var a = row.querySelector("audio");
-      return playPause(a.previousElementSibling, a);
+      return row ? openVoicemail(row) : openCall(open);
     }
+    if (t.closest("[data-detail-close]")) return closeDetail();
+    var chip = t.closest("[data-filter]");
+    if (chip) { closeDetail(); return filter(chip.dataset.filter); }
+    if (t.closest("[data-undo]")) return undo();
+    var pick = t.closest("[data-logo-pick]");
+    if (pick) return document.getElementById(pick.dataset.logoPick).click();
     if (t.closest("[data-copy]")) return copyLink(t.closest("[data-copy]"));
     if (t.closest("[data-copy-room]")) return copyRoom(t.closest("[data-copy-room]"));
     if (t.closest("[data-install-btn]")) return install();
@@ -582,7 +653,10 @@
     for (var i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
     return out;
   }
+  // state: on, off, none (this browser can't) or busy. The band on top of
+  // the calls says it too: amber when this device won't ring with the app closed.
   function pushUI(state, text) {
+    if (state !== "busy") root.dataset.pushed = String(state === "on");
     box.querySelector("[data-push-state]").textContent = text;
     box.querySelector("[data-push-on]").hidden = state !== "off";
     box.querySelector("[data-push-test]").hidden = state !== "on";
@@ -731,6 +805,11 @@
     var update = $("[data-android-update]"), latest = root.dataset.androidLatest || "";
     var mine = android && android.version ? android.version() : "";
     update.hidden = !android || !latest || !newer(latest, mine);
+    // In the Android app the card only shows for an update; the version is
+    // at the foot of the account.
+    $("[data-install-box]").hidden = android && update.hidden;
+    $("[data-install-guide-line]").hidden = !!android;
+    if (android) $("[data-app-version]").textContent = " · minivoip for Android " + (mine || "0.2 or older");
     if (android && !update.hidden) {
       text.textContent = "You have minivoip for Android " + (mine || "0.2 or older") + ". Version " + latest + " is ready on Google Play.";
       update.textContent = "Update to " + latest;
@@ -763,6 +842,111 @@
   }
   installState();
 
+  // ----------------------------------------------------------- delete, Undo
+
+  // Delete in a message's details: it goes at once, with Undo for a few
+  // seconds (the server keeps deleted messages; Undo puts it back).
+  var toastT = null, undoId = null;
+  function toast(text, id) {
+    clearTimeout(toastT);
+    undoId = id || null;
+    $("[data-toast-text]").textContent = text;
+    $("[data-undo]").hidden = !undoId;
+    $("[data-toast]").hidden = false;
+    toastT = setTimeout(function () { $("[data-toast]").hidden = true; undoId = null; }, 6000);
+  }
+  function postForm(url, data) {
+    return fetch(url, { method: "POST", body: data }).then(function (r) {
+      if (!r.ok) throw new Error("save");
+      return r;
+    });
+  }
+  function backToCalls(id, url) {
+    var f = new FormData();
+    f.append("back", "/app/calls");
+    return postForm(url, f).then(function (r) { return r.text(); }).then(putCalls);
+  }
+  var delForm = $("[data-vm-delete]");
+  delForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var id = vmRow && vmRow.dataset.voicemail;
+    if (!id) return;
+    closeDetail();
+    var row = $('[data-calls-box] [data-voicemail="' + id + '"]');
+    if (row) row.hidden = true;
+    backToCalls(id, "/voicemail/" + id + "/delete").then(function () { toast("Message deleted", id); }, function () {
+      if (row) row.hidden = false;
+      toast("The message couldn't be deleted. Try again.");
+    });
+  });
+  function undo() {
+    var id = undoId;
+    if (!id) return;
+    $("[data-toast]").hidden = true;
+    undoId = null;
+    backToCalls(id, "/voicemail/" + id + "/restore").then(function () { toast("Message back"); }, function () { toast("Undo failed. Try again."); });
+  }
+
+  // ----------------------------------------------------------- account
+
+  // The business name, your name and the language, saved without leaving.
+  var account = $("[data-app-account]");
+  account.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var note = $("[data-account-note]"), btn = account.querySelector('[type="submit"]');
+    btn.disabled = true;
+    note.textContent = "Saving…";
+    fetch(account.action, { method: "POST", body: new FormData(account) }).then(function (r) {
+      if (r.ok) return "";
+      return r.status === 422 ? r.text() : "Saving failed. Try again.";
+    }, function () { return "Saving failed. Check the connection and try again."; }).then(function (why) {
+      btn.disabled = false;
+      note.textContent = why ? why.trim() : "Saved.";
+      if (why) return;
+      var name = account.elements.business.value.trim();
+      root.dataset.business = name;
+      root.querySelectorAll("[data-business-name]").forEach(function (b) { b.textContent = name; });
+    });
+  });
+
+  account.addEventListener("input", function () {
+    $("[data-owner-hint]").textContent = account.elements.owner.value.trim() || account.elements.business.value.trim();
+  });
+
+  // A new logo: logo.js frames it in the crop window, then submits this
+  // form; it goes up here and every round picture in the app changes.
+  var logoForm = $("[data-app-logo]");
+  logoForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var err = $("[data-logo-error]"), note = $("[data-logo-note]");
+    err.hidden = true;
+    note.textContent = "Saving your logo…";
+    fetch(logoForm.action, { method: "POST", body: new FormData(logoForm) }).then(function (r) {
+      var json = /json/.test(r.headers.get("Content-Type") || "");
+      if (r.ok && json) return r.json();
+      return (r.status === 422 ? r.text() : Promise.resolve("That picture couldn't be saved. Try another one.")).then(function (t) { throw new Error(t); });
+    }).then(function (j) {
+      root.dataset.meLogo = j.logo;
+      root.querySelectorAll(".ap-avatar, .ap-face-badge").forEach(function (b) {
+        b.classList.add("has-logo");
+        b.textContent = "";
+        var img = document.createElement("img");
+        img.src = j.logo;
+        img.alt = "";
+        b.append(img);
+      });
+      note.textContent = "Saved. Callers see your new logo.";
+    }, function (x) {
+      note.textContent = "Tap the picture to change it. Callers see it when they call.";
+      err.textContent = x.message && x.message !== "Failed to fetch" ? x.message.trim() : "Saving failed. Check the connection and try again.";
+      err.hidden = false;
+    }).finally(function () { logoForm.querySelector("[data-logo-input]").value = ""; });
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && root.classList.contains("has-detail")) closeDetail();
+  });
+
   // Answering here: clear the ringing notifications.
   function clearNotifications() {
     if (android) android.clearRing();
@@ -770,5 +954,6 @@
   }
 
   newCount();
+  filter();
   connectWs();
 })();

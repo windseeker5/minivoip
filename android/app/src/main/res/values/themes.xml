@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Look C (DESIGN.md "Owner app"): warm light ground. -->
+    <!-- The app's light grey ground (DESIGN.md "Owner app"), behind the status and navigation bars. -->
     <style name="Theme.Minivoip" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/ground</item>
         <item name="android:statusBarColor">@color/ground</item>

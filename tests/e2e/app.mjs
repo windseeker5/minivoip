@@ -44,7 +44,13 @@ const server = createServer((req, res) => {
     if (u.pathname === "/app") return pre(u.searchParams.has("empty") ? "app-empty.html" : u.searchParams.has("basic") ? "app-basic.html" : "app.html");
     if (u.pathname === "/app/calls") return pre("calls.html");
     if (u.pathname === "/login") return pre("login.html");
-    if (u.pathname === "/app/voicemails") return pre("voicemails.html");
+    if (/^\/voicemail\/\d+\/(delete|restore)$/.test(u.pathname)) { res.writeHead(303, { Location: "/app/calls" }); return res.end(); }
+    if (u.pathname === "/app/account") {
+      const f = new URLSearchParams(body.includes("Content-Disposition") ? "" : body);
+      if (body.includes('name="business"\r\n\r\n\r\n')) return send(422, "text/plain", "Write your business name.");
+      res.writeHead(204); return res.end();
+    }
+    if (u.pathname === "/dashboard/logo") return send(200, "application/json", '{"logo":"/assets/brand/app-icon-192.png"}');
     if (u.pathname === "/app/available") return pre("avail-" + new URLSearchParams(body).get("mode") + ".html");
     if (/^\/voicemail\/\d+\/audio$/.test(u.pathname)) return send(200, "audio/wav", wav());
     if (/^\/voicemail\/\d+\/listened$/.test(u.pathname)) { res.writeHead(204); return res.end(); }
@@ -95,9 +101,21 @@ const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth - 
   const { page, sock } = await open(390, 844);
   check(await overflow(page) <= 0, "phone: no sideways scroll");
   check(await page.isVisible("text=Missed while you were away") && await page.isVisible("text=Yesterday"), "phone: calls grouped by day, in plain words");
-  check((await page.textContent("[data-vm-count]")).trim() === "1", "phone: the Messages tab counts 1 new message");
-  check(/You're available/.test(await page.innerText("[data-avail-state]")) && await page.isVisible("[data-avail-btn]") && await page.isHidden("[data-avail-seg]"), "phone: the green band says calls ring, with Change");
+  check((await page.textContent('[data-tab="calls"] [data-vm-count]')).trim() === "1" && (await page.textContent("[data-vm-chip]")).trim() === "1", "phone: the Calls tab and the Messages chip count 1 new message");
+  check(await page.locator('.ap-tabs [role="tab"]').count() === 4 && /Greeting/.test(await page.innerText(".ap-tabs")) && /Account/.test(await page.innerText(".ap-tabs")), "phone: four tabs, Calls, Greeting, Room, Account");
+  check(await page.isVisible(".ap-top .ap-avatar") && (await page.textContent(".ap-top .ap-avatar")).trim() === "JB", "phone: the business's initials sit top right (no logo yet)");
+  // Headless Chromium can't get notifications: the band is honest about it.
+  check((await page.evaluate(() => document.querySelector("[data-phone]").dataset.pushed)) === "false" && /Rings only while the app is open/.test(await page.innerText("[data-avail-state]")), "phone: no notifications here, so the band says it rings only while open");
+  await page.screenshot({ path: `${SHOTS}/app-phone-band-amber.png` });
+  await page.evaluate(() => { document.querySelector("[data-phone]").dataset.pushed = "true"; });
+  check(/This phone rings/.test(await page.innerText("[data-avail-state]")) && await page.isVisible("[data-avail-btn]") && await page.isHidden("[data-avail-seg]"), "phone: with ringing on, the green band says this phone rings, with Change");
   await page.screenshot({ path: `${SHOTS}/app-phone-calls.png` });
+
+  // Touch sizes: every button on the Calls screen is at least 44 px.
+  const small = await page.evaluate(() => [...document.querySelectorAll('[data-panel="calls"] button, .ap-tabs button, .ap-top button')]
+    .filter((b) => b.offsetParent).map((b) => [b.textContent.trim().slice(0, 20) || b.className, b.getBoundingClientRect()])
+    .filter(([, r]) => r.height < 44 || r.width < 44).map(([n, r]) => `${n} ${Math.round(r.width)}x${Math.round(r.height)}`));
+  check(small.length === 0, `phone: buttons are 44 px or more (${small.join(", ") || "all"})`);
 
   // Play the new voicemail from the call list.
   await page.click('[data-panel="calls"] [data-voicemail="3"] [data-play]');
@@ -108,13 +126,68 @@ const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth - 
   check(await page.locator('[data-voicemail="3"] [data-new]').count() === 0 && await page.isHidden("[data-vm-count]"), "phone: “New message” and the tab's count clear");
   await page.click('[data-panel="calls"] [data-voicemail="3"] [data-play]');
 
-  for (const tab of ["messages", "menu", "room", "me"]) {
-    await page.click(tab === "me" ? '.ap-top [data-tab="me"]' : `[role="tab"][data-tab="${tab}"]`);
+  // The chips: Messages, Missed, All.
+  await page.click('[data-filter="voicemail"]');
+  check(await page.locator('[data-calls-box] .ap-row:visible').count() === 3 && await page.locator('[data-calls-box] .ap-row[data-kind="voicemail"]:visible').count() === 3, "phone: Messages shows the 3 messages only");
+  await page.screenshot({ path: `${SHOTS}/app-phone-messages.png` });
+  await page.click('[data-filter="missed"]');
+  check(await page.locator('[data-calls-box] .ap-row:visible').count() === 2, "phone: Missed shows the missed calls");
+  await page.click('[data-filter="all"]');
+  check(await page.locator('[data-calls-box] .ap-row:visible').count() === 6, "phone: All shows everything again");
+
+  // Every row opens: a call, then a message in a sheet; Back closes it.
+  await page.click('[data-calls-box] .ap-row[data-kind="answered"] [data-open]');
+  await page.waitForSelector("[data-detail-call]:visible");
+  check(/You talked/.test(await page.textContent("[data-call-what]")) && /Book a room/.test(await page.textContent("[data-call-option]")), "phone: a call opens its details in a sheet");
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${SHOTS}/app-phone-call-sheet.png` });
+  await page.goBack();
+  await page.waitForSelector("[data-detail]", { state: "hidden" });
+  check(true, "phone: Back closes the sheet");
+  await page.click('[data-calls-box] [data-voicemail="2"] [data-open]');
+  await page.waitForSelector("[data-detail-vm]:visible");
+  check(/Message · 0:19/.test(await page.textContent("[data-vm-title]")) && await page.isVisible("[data-vm-play]"), "phone: a message opens with a big player");
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${SHOTS}/app-phone-message-sheet.png` });
+
+  // Delete, then Undo.
+  await page.click('[data-vm-delete] button[type="submit"]');
+  await page.waitForSelector("[data-toast]:visible");
+  check(hits.includes("POST /voicemail/2/delete") && /Message deleted/.test(await page.textContent("[data-toast]")) && await page.isHidden("[data-detail]"), "phone: Delete closes the sheet and offers Undo");
+  await page.screenshot({ path: `${SHOTS}/app-phone-deleted.png` });
+  await page.click("[data-undo]");
+  await page.waitForFunction(() => /Message back/.test(document.querySelector("[data-toast]").textContent));
+  check(hits.includes("POST /voicemail/2/restore"), "phone: Undo puts the message back");
+
+  for (const tab of ["menu", "room", "me"]) {
+    await page.click(`[role="tab"][data-tab="${tab}"]`);
     check(await page.isVisible(`[data-panel="${tab}"]`) && (await page.evaluate(() => location.hash)) === "#" + tab, `phone: ${tab} tab opens`);
     await page.screenshot({ path: `${SHOTS}/app-phone-${tab}.png`, fullPage: true });
   }
-  check(await page.isVisible("text=Log out"), "phone: the account (round letter) has Log out");
+  check(await page.isHidden(".ap-top"), "phone: the corner logo is only on Calls");
+  check(await page.isVisible("text=Log out") && await page.isVisible('[data-logo-pick] .ap-avatar.is-big'), "phone: the account has the big logo and Log out");
   check(await page.getAttribute('[data-panel="room"] [data-room-open]', "href") === "https://voip.example.com/room/joesbnb", "phone: the Room tab opens the meeting room");
+
+  // Account: save the names; a new logo replaces the initials everywhere.
+  await page.fill("#me-owner", "Joe");
+  await page.click('[data-app-account] [type="submit"]');
+  await page.waitForFunction(() => document.querySelector("[data-account-note]").textContent === "Saved.");
+  check(hits.includes("POST /app/account"), "phone: the account saves without leaving");
+  await page.fill("#me-business", "");
+  await page.evaluate(() => document.querySelector("#me-business").removeAttribute("required"));
+  await page.click('[data-app-account] [type="submit"]');
+  await page.waitForFunction(() => /business name/.test(document.querySelector("[data-account-note]").textContent));
+  check(true, "phone: an empty business name is refused in plain words");
+  await page.fill("#me-business", "Joe's B&B");
+  const png = readFileSync(join(REPO, "assets/brand/app-icon-192.png"));
+  await page.setInputFiles("#app-logo", { name: "logo.png", mimeType: "image/png", buffer: png });
+  await page.waitForSelector("[data-logo-crop][open]");
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${SHOTS}/app-phone-logo-crop.png` });
+  await page.click('[data-crop="use"]');
+  await page.waitForFunction(() => document.querySelectorAll(".ap-avatar.has-logo img").length >= 3);
+  check(hits.includes("POST /dashboard/logo") && await page.locator(".ap-tabs .ap-avatar.has-logo img").count() === 1, "phone: a new logo goes up and shows in the tab and the account");
+  await page.screenshot({ path: `${SHOTS}/app-phone-me-logo.png`, fullPage: true });
 
   // Someone waits in the meeting room: an alert with Join, on every tab.
   check(await page.isHidden("[data-room-alert]"), "phone: no meeting room alert while nobody waits");
@@ -131,7 +204,18 @@ const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth - 
   await page.reload();
   await page.waitForFunction(() => document.querySelector("[data-phone]").dataset.online === "true");
   check(await page.isVisible('[data-panel="me"]'), "phone: the tab survives a reload (#me)");
+  await page.goto(BASE + "/app?old#messages");
+  await page.waitForFunction(() => document.querySelector("[data-phone]").dataset.online === "true");
+  check(await page.isVisible('[data-panel="calls"]') && (await page.getAttribute('[data-filter="voicemail"]', "aria-pressed")) === "true", "phone: old #messages links open the calls showing messages");
+  await page.click('[data-filter="all"]');
+
+  // Honest band: amber when this phone won't ring with the app closed.
+  await page.evaluate(() => { document.querySelector("[data-phone]").dataset.pushed = "false"; });
+  check(/Rings only while the app is open/.test(await page.innerText("[data-avail-state]")) && await page.isVisible('[data-avail-state] [data-tab="me"]'), "phone: the band turns amber when ringing is off, with a way to fix it");
+  await page.click('[data-avail-state] [data-tab="me"]');
+  check(await page.isVisible('[data-panel="me"]'), "phone: “Turn on ringing” opens the account");
   await page.click('[role="tab"][data-tab="calls"]');
+  await page.evaluate(() => { document.querySelector("[data-phone]").dataset.pushed = "true"; });
 
   // Available switch.
   await page.click("[data-avail-btn]");
@@ -171,15 +255,15 @@ const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth - 
   await page.waitForSelector("[data-call-screen]", { state: "hidden" });
   check(true, "phone: the caller hanging up closes the call screen");
 
-  // The socket drops: banner after a moment.
+  // The socket drops: the band goes grey after a moment.
   sock.refuse = true;
   await sock.ws.close();
-  await page.waitForSelector("[data-offline]:visible", { timeout: 6000 });
-  check(true, "phone: offline banner when the connection drops");
+  await page.waitForFunction(() => document.querySelector("[data-phone]").dataset.offline === "true", null, { timeout: 6000 });
+  check(/Offline/.test(await page.innerText("[data-avail-state]")) && await page.isHidden("[data-avail-btn]"), "phone: the band says offline when the connection drops");
   await page.screenshot({ path: `${SHOTS}/app-phone-offline.png` });
   sock.refuse = false;
   await page.waitForFunction(() => document.querySelector("[data-phone]").dataset.online === "true", null, { timeout: 8000 });
-  check(await page.isHidden("[data-offline]"), "phone: reconnects and hides the banner");
+  check(!/Offline/.test(await page.innerText("[data-avail-state]")), "phone: reconnects and the band is back");
   await page.context().close();
 }
 
@@ -243,13 +327,14 @@ for (const [w, h, name] of [[390, 844, "phone"], [1280, 800, "desk"]]) {
   await page.screenshot({ path: `${SHOTS}/app-desk-talking.png` });
   await page.click('[data-action="hangup"]');
   check(sock.sent.some((m) => m.type === "hangup"), "computer: Hang up tells the server");
-  await page.click('[role="tab"][data-tab="messages"]');
-  check(await page.isVisible('[data-panel="messages"]') && await page.isVisible(".ap-detail"), "computer: Messages keeps the detail on the right");
+  await page.click('[data-filter="voicemail"]');
+  check(await page.locator('[data-calls-box] .ap-row:visible').count() === 3 && await page.isVisible(".ap-detail"), "computer: Messages keeps the detail on the right");
   await page.screenshot({ path: `${SHOTS}/app-desk-messages.png` });
   await page.click('[role="tab"][data-tab="menu"]');
   check(await page.isHidden(".ap-detail"), "computer: what callers hear takes the page");
   check(await page.isVisible('[name="voicemail_audio"] ~ .hr-head [data-rec-start]') && await page.isVisible('[data-choice] summary'), "computer: the app can change what callers hear");
   await page.screenshot({ path: `${SHOTS}/app-desk-menu.png` });
+  check(await page.isHidden(".ap-tab-me") && await page.isHidden(".ap-top"), "computer: the account stays at the bottom of the menu, not in the tabs");
   await page.click(".ap-acct");
   check(await page.isVisible('[data-panel="me"]') && await page.isVisible("text=Log out"), "computer: the account opens from the bottom of the menu");
   await page.screenshot({ path: `${SHOTS}/app-desk-me.png` });
@@ -258,7 +343,7 @@ for (const [w, h, name] of [[390, 844, "phone"], [1280, 800, "desk"]]) {
 
 for (const e of errors) failures.push("browser error: " + e);
 // --- The Android app: its version, and Update when a newer one is ready ---
-for (const [mine, want, update] of [["0.3", "minivoip for Android 0.3, the latest version", false], ["", "Version 0.3 is ready", true]]) {
+for (const [mine, want, update] of [["0.3", "", false], ["", "Version 0.3 is ready", true]]) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await ctx.addInitScript((v) => {
     window.MinivoipAndroid = { start() {}, settings() {}, clearRing() {} };
@@ -267,10 +352,14 @@ for (const [mine, want, update] of [["0.3", "minivoip for Android 0.3, the lates
   await ctx.routeWebSocket(/\/ws/, () => {});
   const page = await ctx.newPage();
   await page.goto(BASE + "/app#me");
-  const text = await page.textContent("[data-install-text]");
-  check(text.includes(want) && (await page.isVisible("[data-android-update]")) === update,
-    `android ${mine || "0.2"}: the account page says “${text.trim()}”${update ? " with Update to 0.3" : ""}`);
-  if (update) await page.screenshot({ path: `${SHOTS}/app-phone-update.png` });
+  if (update) {
+    const text = await page.textContent("[data-install-text]");
+    check(text.includes(want) && await page.isVisible("[data-android-update]"), `android ${mine || "0.2"}: the account says “${text.trim()}” with Update to 0.3`);
+    await page.screenshot({ path: `${SHOTS}/app-phone-update.png` });
+  } else {
+    check(await page.isHidden("[data-install-box]") && /minivoip for Android 0\.3/.test(await page.textContent("[data-app-version]")), "android 0.3, the latest: no Install card, the version at the foot");
+    await page.screenshot({ path: `${SHOTS}/app-android-me.png`, fullPage: true });
+  }
   await ctx.close();
 }
 
@@ -325,11 +414,12 @@ for (const [kind, bridge, url, answered] of [
   await ctx.close();
 }
 
-// --- Basic plan: no video tools, the Room tab says what Premium adds ------
+// --- Basic plan: no video tools, no Room tab ------------------------------
 {
   const { page } = await open(390, 844, "/app?basic");
-  await page.click('[data-tab="room"]');
-  check(await page.isVisible("[data-room-locked]") && await page.locator("[data-room-open]").count() === 0, "basic: the Room tab says the meeting room comes with Premium");
+  check(await page.locator('[data-tab="room"]').count() === 0 && await page.locator('.ap-tabs [role="tab"]').count() === 3, "basic: three tabs, no Room");
+  await page.goto(BASE + "/app?basic#room");
+  check(await page.isVisible('[data-panel="calls"]'), "basic: a #room link opens the calls");
   check(await page.locator('[data-call-screen] [data-action="camera"], [data-call-screen] [data-action="board"]').count() === 0, "basic: calls have no Camera or Whiteboard");
   check(await overflow(page) <= 0, "basic: no sideways scroll");
   await page.waitForTimeout(400);

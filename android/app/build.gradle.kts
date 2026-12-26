@@ -19,8 +19,8 @@ android {
         applicationId = "com.kdresdell.minivoip"
         minSdk = 26
         targetSdk = 36 // Google Play requires Android 16 (API 36) since Aug 31 2026
-        versionCode = 5
-        versionName = "0.5"
+        versionCode = 6
+        versionName = "0.6"
         // The minivoip server this app is the phone for.
         buildConfigField("String", "SERVER", "\"${localProperties.getProperty("SERVER", "https://voip.dresdell.com")}\"")
     }

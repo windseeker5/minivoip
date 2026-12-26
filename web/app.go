@@ -32,7 +32,7 @@ func (s *Server) phoneApp(w http.ResponseWriter, r *http.Request, u store.User) 
 		serverError(w, r, err)
 		return
 	}
-	list, err := s.Store.Voicemails(u.AccountID)
+	lang, err := s.Store.Language(u.AccountID)
 	if err != nil {
 		serverError(w, r, err)
 		return
@@ -45,7 +45,7 @@ func (s *Server) phoneApp(w http.ResponseWriter, r *http.Request, u store.User) 
 		Line:        l,
 		Email:       u.Email,
 		History:     history,
-		Voicemails:  list,
+		Language:    lang,
 		VapidKey:    key,
 		CallURL:     strings.TrimPrefix(strings.TrimPrefix(baseURL(r), "https://"), "http://") + "/call/" + l.Name,
 		RoomURL:     baseURL(r) + "/room/" + l.Name,
@@ -99,4 +99,47 @@ func (s *Server) logCall(line string, c calls.Record) {
 			log.Printf("call %s: note: %v", c.ID, err)
 		}
 	}
+}
+
+// saveAccount is the app's Account screen: the business name, the owner's
+// name (callers see it: "Joe is on another call") and, on Premium, the
+// language of the notes. phone.js sends it without leaving the page: 204, or
+// 422 with what's wrong in plain words.
+func (s *Server) saveAccount(w http.ResponseWriter, r *http.Request, u store.User) {
+	r.Body = http.MaxBytesReader(w, r.Body, maxFormBody)
+	l, err := s.Store.LineForAccount(u.AccountID)
+	if err != nil {
+		serverError(w, r, err)
+		return
+	}
+	business := strings.TrimSpace(r.FormValue("business"))
+	owner := strings.TrimSpace(r.FormValue("owner"))
+	lang := store.Language(r.FormValue("language"))
+	refuse := func(why string) { http.Error(w, why, http.StatusUnprocessableEntity) }
+	switch {
+	case business == "":
+		refuse("Write your business name.")
+		return
+	case len(business) > maxBusiness || len(owner) > maxBusiness:
+		refuse("Keep each name under 100 characters.")
+		return
+	case lang != "" && !lang.Valid():
+		refuse("Choose French or English.")
+		return
+	}
+	if owner == "" {
+		owner = business
+	}
+	rename(&l, business, owner)
+	if err := s.Store.SaveMenu(u.AccountID, l); err != nil {
+		serverError(w, r, err)
+		return
+	}
+	if lang != "" {
+		if err := s.Store.SetLanguage(u.AccountID, lang); err != nil {
+			serverError(w, r, err)
+			return
+		}
+	}
+	w.WriteHeader(http.StatusNoContent)
 }

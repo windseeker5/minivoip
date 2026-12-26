@@ -14,6 +14,9 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.view.View
+import android.view.WindowInsets
+import android.webkit.ValueCallback
+import android.widget.FrameLayout
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
@@ -34,6 +37,7 @@ class MainActivity : Activity() {
     private var loaded = false
     private var overLock = false
     private var pendingAnswer: String? = null
+    private var pendingFiles: ValueCallback<Array<Uri>>? = null
     private val handler = Handler(Looper.getMainLooper())
     // Over the lock screen, a page whose script never ran (no network right
     // after Answer, say) must not stay up: it was never shown, so leave.
@@ -76,11 +80,35 @@ class MainActivity : Activity() {
                     }
                 }
             }
+
+            // A file field on the page (the logo, a greeting's sound file): the
+            // phone's own picker. A web view has none of its own.
+            override fun onShowFileChooser(view: WebView, files: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
+                pendingFiles?.onReceiveValue(null)
+                pendingFiles = files
+                return try {
+                    startActivityForResult(params.createIntent(), FILES)
+                    true
+                } catch (e: ActivityNotFoundException) {
+                    pendingFiles = null
+                    false
+                }
+            }
         }
         // Any other download goes to the browser: a web view can't download.
         web.setDownloadListener { url, _, _, _, _ -> browser(Uri.parse(url)) }
         web.addJavascriptInterface(Bridge(), "MinivoipAndroid")
-        setContentView(web)
+        // Android 15 and later draw the app under the status and navigation
+        // bars: keep the page between them (and above the keyboard).
+        val frame = FrameLayout(this)
+        frame.setBackgroundColor(getColor(R.color.ground))
+        frame.addView(web)
+        if (Build.VERSION.SDK_INT >= 35) frame.setOnApplyWindowInsetsListener { v, insets ->
+            val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime())
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            WindowInsets.CONSUMED
+        }
+        setContentView(frame)
         open(intent)
     }
 
@@ -161,6 +189,16 @@ class MainActivity : Activity() {
     private fun grant(req: PermissionRequest) {
         val ok = media(req).filter { checkSelfPermission(it.second) == PackageManager.PERMISSION_GRANTED }.map { it.first }
         if (ok.isEmpty()) req.deny() else req.grant(ok.toTypedArray())
+    }
+
+    @Deprecated("A web view's file picker still answers here.")
+    override fun onActivityResult(code: Int, result: Int, data: Intent?) {
+        if (code == FILES) {
+            pendingFiles?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data))
+            pendingFiles = null
+            return
+        }
+        super.onActivityResult(code, result, data)
     }
 
     override fun onRequestPermissionsResult(code: Int, perms: Array<out String>, results: IntArray) {
@@ -255,6 +293,7 @@ class MainActivity : Activity() {
     companion object {
         private const val MIC = 1
         private const val START = 2
+        private const val FILES = 3
 
         // pass is a secret kept in this app's private storage, good for one
         // Answer: reopening the app later can't replay it.

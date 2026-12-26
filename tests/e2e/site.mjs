@@ -645,7 +645,7 @@ try {
   await phoneSize.click('[role="tab"][data-tab="menu"]');
   check(/Our hours/.test(await appRows.nth(1).locator("[data-sum-label]").textContent()), "a change made in the app is saved");
   await phoneSize.click('[data-panel="menu"] button[data-tab="messages"]');
-  check(await phoneSize.isVisible('[data-panel="messages"]'), "the card's Messages link opens the app's Messages");
+  check(await phoneSize.isVisible('[data-panel="calls"]') && (await phoneSize.getAttribute('[data-filter="voicemail"]', "aria-pressed")) === "true", "the card's Calls link opens the app's calls, showing the messages");
   await phoneSize.click('[role="tab"][data-tab="menu"]');
   await openRow(appRows.nth(1));
   await appRows.nth(1).locator("[name=label]").fill("Opening hours");
@@ -771,9 +771,7 @@ try {
   check(/Talk to us/.test(await owner.textContent('[data-panel="calls"] .ap-row[data-kind="answered"]')), "the answered call shows in the call list, with the caller's choice");
 
   step = "basic room tab";
-  await owner.click('[data-tab="room"]');
-  check(await owner.isVisible("[data-room-locked]") && (await owner.locator("[data-room-open]").count()) === 0, "a Basic app's Room tab says what Premium adds");
-  await owner.click('[data-tab="calls"]');
+  check((await owner.locator('[data-tab="room"]').count()) === 0 && (await owner.locator("[data-room-open]").count()) === 0, "a Basic app has no Room tab");
 
   // Basic has its calls and messages; notes say what Premium adds, and the server refuses the rest.
   step = "basic calls tab";
@@ -869,7 +867,7 @@ try {
   check(afterDecline.includes("missed") && afterDecline.includes("voicemail"), `declining sends "Missed call", the message sends "New voicemail" (${afterDecline.join(", ")})`);
   await owner.waitForSelector("[data-voicemail]", { timeout: 10000 });
   check(true, "the phone app shows the new message without reloading");
-  check((await owner.textContent("[data-vm-count]")).trim() === "1", "the Messages tab counts the new message");
+  check((await owner.textContent("[data-vm-count]")).trim() === "1" && (await owner.textContent("[data-vm-chip]")).trim() === "1", "the Calls tab and the Messages chip count the new message");
 
   step = "voicemail choice";
   await caller.click('[data-action="call"]:visible');
@@ -1503,7 +1501,7 @@ try {
   await phoneOnly.waitForSelector('[data-phone][data-online="true"]', { timeout: 10000 });
   check(new URL(phoneOnly.url()).pathname === "/app", "logging in from the phone app stays in the app");
   check(!(await phoneOnly.isVisible('a[href="/dashboard"]')), "the phone app has no dashboard links");
-  await phoneOnly.click('[data-tab="me"]');
+  await phoneOnly.click('.ap-tabs [data-tab="me"]');
   await phoneOnly.click("text=Log out");
   await phoneOnly.waitForSelector("[data-app-login]");
   check(true, "logging out of the phone app returns to the app's log in");

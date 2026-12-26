@@ -9,11 +9,11 @@
   --ap-ring: #e7e7ea; --ap-line: #ececef; --ap-red: #d33a2c; --ap-red-soft: #fdeeec;
   --ap-green: #1f9d55; --ap-green-soft: #ecf8f0; --ap-green-ring: #cfeedb; --ap-green-text: #2f5c41;
   --ap-amber: #c27c0e; --ap-amber-soft: #fff6e6; --ap-amber-ring: #f3dfb5; --ap-amber-text: #6b4a0e;
-  --ap-peach: #ffe4d6; --ap-peach-ink: #b9480f; --ap-orange: #f46422;
+  --ap-peach: #ffe4d6; --ap-peach-ink: #b9480f; --ap-badge: #b8430f;
   --ap-display: "Funnel Display", "Funnel Sans", ui-sans-serif, system-ui, sans-serif;
   --ap-ease: cubic-bezier(.16, 1, .3, 1);
   color-scheme: light;
-  max-width: 640px; min-height: 100dvh; margin: 0 auto;
+  position: relative; max-width: 640px; min-height: 100dvh; margin: 0 auto;
   padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) calc(104px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   background: var(--ap-bg); color: var(--ap-ink);
   font: 400 15px/1.45 "Funnel Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -33,15 +33,22 @@ body:has(> .ap), html:has(.ap) { background: #f6f6f7; color-scheme: light; }
 
 /* ------------------------------------------------------------ top bar, menu, tabs */
 
-.ap-top { display: flex; align-items: center; justify-content: space-between; height: 64px; }
-.ap-top img { height: 22px; width: auto; }
-.ap-avatar { display: grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%;
-  background: var(--ap-ink); color: #fff; font-size: 14px; font-weight: 600; }
-.ap-top .ap-avatar { width: 40px; height: 40px; }
+/* The business's logo (or initials) sits top right on the Calls screen and
+   opens the account. */
+.ap-top { position: absolute; z-index: 5; top: calc(16px + env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); }
+.ap:not([data-view="calls"]) .ap-top { display: none; }
+.ap-me { display: block; padding: 0; border: 0; border-radius: 50%; background: none; }
+.ap-avatar { display: grid; place-items: center; flex: none; width: 36px; height: 36px; overflow: hidden; border-radius: 50%;
+  background: var(--ap-ink); color: #fff; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+.ap-avatar.has-logo { background: #fff; box-shadow: 0 0 0 1px var(--ap-ring); }
+.ap-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.ap-top .ap-avatar { width: 44px; height: 44px; font-size: 15px; }
+.ap-avatar.is-mini { width: 24px; height: 24px; font-size: 10px; }
+.ap-avatar.is-big { width: 104px; height: 104px; font-family: var(--ap-display); font-size: 36px; }
 .ap-side { display: contents; }
 .ap-logo, .ap-acct { display: none; }
 
-.ap-tabs { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+.ap-tabs { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column;
   padding: 8px max(8px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
   background: var(--ap-surface); border-top: 1px solid var(--ap-ring); }
 .ap-tab { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; padding: 4px 0; border: 0;
@@ -50,11 +57,9 @@ body:has(> .ap), html:has(.ap) { background: #f6f6f7; color-scheme: light; }
 .ap-tab-ico svg { width: 20px; height: 20px; }
 .ap-tab[aria-selected="true"] { color: var(--ap-ink); font-weight: 600; }
 .ap-tab[aria-selected="true"] .ap-tab-ico { background: var(--ap-soft); }
-.ap-count { position: absolute; top: 1px; left: calc(50% + 7px); display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px;
-  border-radius: 999px; background: var(--ap-orange); color: #fff; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 2px var(--ap-surface); }
-
-.ap-offline { position: fixed; z-index: 60; top: calc(10px + env(safe-area-inset-top)); left: 50%; translate: -50% 0;
-  padding: 8px 14px; border-radius: 999px; background: var(--ap-ink); color: #fff; font-size: 13px; font-weight: 500; }
+.ap-tab-me[aria-selected="true"] .ap-avatar { box-shadow: 0 0 0 2px var(--ap-surface), 0 0 0 4px var(--ap-ink); }
+.ap-count { position: absolute; top: 1px; left: calc(50% + 7px); display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px;
+  border-radius: 999px; background: var(--ap-badge); color: #fff; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 2px var(--ap-surface); }
 
 /* Someone waits in the meeting room: a dark pill on every tab, just above the
    tabs on a phone, on top on a computer. */
@@ -69,8 +74,9 @@ body:has(> .ap), html:has(.ap) { background: #f6f6f7; color-scheme: light; }
 /* ------------------------------------------------------------ panels */
 
 .ap-main { min-width: 0; }
-.ap-head { display: grid; gap: 4px; padding: 6px 2px 16px; }
-.ap-head h1 { font-family: var(--ap-display); font-size: 30px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.1; }
+.ap-head { display: grid; gap: 4px; padding: 24px 2px 16px; }
+.ap-head h1 { font-family: var(--ap-display); font-size: 32px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.1; }
+#panel-calls > .ap-head { padding-right: 60px; }
 .ap-head p { color: var(--ap-muted); font-size: 14px; overflow-wrap: anywhere; }
 .ap-day { margin: 22px 4px 8px; color: var(--ap-muted); font-size: 13px; font-weight: 600; }
 .ap-head + .ap-day { margin-top: 4px; }
@@ -90,22 +96,45 @@ body:has(> .ap), html:has(.ap) { background: #f6f6f7; color-scheme: light; }
 .ap-status[data-mode="pause"] .ap-dot { background: var(--ap-amber); box-shadow: 0 0 0 4px #f6e2bb; }
 .ap-status[data-mode="off"] .ap-dot { background: #9a9aa1; box-shadow: 0 0 0 4px var(--ap-soft); }
 .ap[data-online="false"] .ap-status .ap-dot { background: #9a9aa1; box-shadow: none; }
+/* Honest: on, but this device won't ring with the app closed (amber); offline (grey). */
+.ap[data-pushed="false"] .ap-status[data-mode="on"] { background: var(--ap-amber-soft); box-shadow: 0 0 0 1px var(--ap-amber-ring); color: var(--ap-amber-text); }
+.ap[data-pushed="false"] .ap-status[data-mode="on"] .ap-dot { background: var(--ap-amber); box-shadow: 0 0 0 4px #f6e2bb; }
+.ap[data-pushed="false"] .ap-status[data-mode="on"] :is(.ap-avail-btn, .ap-seg) { box-shadow: 0 0 0 1px var(--ap-amber-ring); }
+.ap[data-offline] .ap-status { background: var(--ap-soft); box-shadow: 0 0 0 1px var(--ap-ring); color: var(--ap-muted); }
+.ap[data-offline] .ap-status .ap-dot { background: #9a9aa1; box-shadow: none; animation: ap-blink 1.4s ease-in-out infinite; }
+.ap[data-offline] .ap-status :is(.ap-avail, .ap-seg) { display: none; }
+@keyframes ap-blink { 50% { opacity: .35; } }
+.ap-linkbtn { display: inline-block; min-height: 44px; margin: -10px 0 -12px; padding: 0; line-height: 44px; border: 0; background: none; color: var(--ap-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .ap-status-text { flex: 1; min-width: 0; font-size: 14px; }
 .ap-status-text b { display: block; color: var(--ap-ink); font-size: 15px; font-weight: 600; }
 .ap-status-text > [data-for] { display: none; }
 .ap-status[data-mode="on"] [data-for="on"], .ap-status[data-mode="pause"] [data-for="pause"], .ap-status[data-mode="off"] [data-for="off"] { display: inline; }
+.ap[data-pushed="false"] .ap-status[data-mode="on"] [data-for="on"] { display: none; }
+.ap[data-pushed="false"] .ap-status[data-mode="on"] [data-for="open"] { display: inline; }
+.ap[data-offline] .ap-status-text > [data-for] { display: none !important; }
+.ap[data-offline] .ap-status-text > [data-for="offline"] { display: inline !important; }
 .ap-seg { display: none; }
 .ap-avail { flex: none; }
-.ap-avail-btn { display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px 0 14px; border: 0; border-radius: 999px;
+.ap-avail-btn { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 12px 0 14px; border: 0; border-radius: 999px;
   background: var(--ap-surface); box-shadow: 0 0 0 1px var(--ap-green-ring); color: var(--ap-ink); font-size: 14px; font-weight: 600; white-space: nowrap; }
 .ap-status:not([data-mode="on"]) .ap-avail-btn { box-shadow: 0 0 0 1px var(--ap-ring); }
 .ap-avail-btn svg { width: 15px; height: 15px; }
 .ap-avail-menu { position: absolute; z-index: 30; top: calc(100% + 8px); right: 0; width: 264px; padding: 6px; border-radius: 16px;
   background: var(--ap-surface); box-shadow: 0 0 0 1px var(--ap-ring), 0 18px 40px -18px rgb(12 12 13 / .35); }
-.ap-avail-menu button { display: grid; gap: 1px; width: 100%; padding: 10px 12px; border: 0; border-radius: 10px; background: none; text-align: left; }
+.ap-avail-menu button { display: grid; gap: 1px; width: 100%; min-height: 48px; padding: 10px 12px; border: 0; border-radius: 10px; background: none; text-align: left; }
 .ap-avail-menu button:hover, .ap-avail-menu button[aria-current="true"] { background: var(--ap-soft); }
 .ap-avail-menu b { color: var(--ap-ink); font-weight: 600; font-size: 14px; }
 .ap-avail-menu span { color: var(--ap-muted); font-size: 13px; }
+
+/* All, Messages, Missed: the dark chip is the one shown */
+.ap-chips { display: flex; gap: 8px; margin-top: 16px; overflow-x: auto; scrollbar-width: none; }
+.ap-chips button { position: relative; display: flex; flex: none; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border: 0; border-radius: 999px;
+  background: var(--ap-surface); box-shadow: inset 0 0 0 1px var(--ap-ring); color: var(--ap-ink); font-size: 14px; font-weight: 600; }
+.ap-chips button[aria-pressed="true"] { background: var(--ap-ink); color: #fff; box-shadow: none; }
+.ap-chips .ap-count { position: static; box-shadow: none; }
+.ap-chips [aria-pressed="true"] .ap-count { background: #fff; color: var(--ap-ink); }
+.ap-chips + .ap-box { margin-top: 12px; }
+.ap-filter-empty { margin-top: 12px; }
 
 /* Lists: one white card, the days inside it */
 .ap-list { padding: 6px 0; border-radius: 16px; background: var(--ap-surface); box-shadow: 0 0 0 1px var(--ap-ring); overflow: hidden; }
@@ -120,7 +149,9 @@ body:has(> .ap), html:has(.ap) { background: #f6f6f7; color-scheme: light; }
 .ap-row:has(.ap-title-new) .ap-ico { background: var(--ap-peach); color: var(--ap-peach-ink); }
 .ap-row[data-kind="missed"] .ap-ico { background: var(--ap-red-soft); color: var(--ap-red); }
 .ap-row[data-kind="answered"] .ap-ico { background: var(--ap-green-soft); color: var(--ap-green); }
-.ap-row-main { display: flex; flex: 1; flex-direction: column; gap: 1px; min-width: 0; padding: 0; border: 0; background: none; text-align: left; }
+.ap-row-main { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 1px; align-self: stretch; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; text-align: left; }
+.ap-next { display: grid; place-items: center; flex: none; width: 24px; color: #a3a3aa; }
+.ap-next svg { width: 18px; height: 18px; }
 .ap-row-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 5px; font-size: 15px; font-weight: 600; }
 .ap-row[data-kind="missed"] .ap-row-title { color: var(--ap-red); }
 .ap-title-new + .ap-title-old { display: none; }
@@ -129,17 +160,16 @@ body:has(> .ap), html:has(.ap) { background: #f6f6f7; color-scheme: light; }
 .ap-row-sub.ap-wrap { white-space: normal; }
 .ap-key { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--ap-soft); font-weight: 600; }
 
-.ap-play { display: grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%;
+.ap-play { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
   background: var(--ap-ink); color: #fff; }
-.ap-play svg { width: 13px; height: 13px; }
+.ap-play svg { width: 15px; height: 15px; }
 .ap-play .ap-ic-pause, .ap-play.is-playing .ap-ic-play { display: none; }
 .ap-play.is-playing .ap-ic-pause { display: block; }
 .ap-play.is-big { width: 56px; height: 56px; }
 .ap-play.is-big svg { width: 19px; height: 19px; }
-.ap-iconbtn { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ap-muted); }
+.ap-iconbtn { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ap-muted); }
 .ap-iconbtn:hover { background: var(--ap-soft); color: var(--ap-red); }
-.ap-iconbtn svg { width: 17px; height: 17px; }
-.ap-row-del { margin: 0; }
+.ap-iconbtn svg { width: 18px; height: 18px; }
 
 .ap-empty { display: grid; justify-items: center; gap: 6px; padding: 40px 24px; border-radius: 16px;
   background: var(--ap-surface); box-shadow: 0 0 0 1px var(--ap-ring); color: var(--ap-muted); text-align: center; text-wrap: balance; }
@@ -164,14 +194,39 @@ body:has(> .ap), html:has(.ap) { background: #f6f6f7; color-scheme: light; }
 .ap-locked-text { font-weight: 500; text-wrap: pretty; }
 .ap-locked-sub { color: var(--ap-muted); font-size: 13px; }
 
-.ap-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border: 0; border-radius: 999px;
+.ap-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 16px; border: 0; border-radius: 999px;
   background: var(--ap-surface); box-shadow: inset 0 0 0 1px var(--ap-ring); color: var(--ap-ink); font-size: 14px; font-weight: 600; text-decoration: none; }
 .ap-btn:hover { box-shadow: inset 0 0 0 1px #c9c9cf; }
 .ap-btn.is-ink { background: var(--ap-ink); color: #fff; box-shadow: none; }
 .ap-btn.is-red { color: var(--ap-red); }
 .ap-btn svg { width: 16px; height: 16px; }
 .ap-btn:disabled { opacity: .6; }
-.ap-textbtn { padding: 8px 4px; border: 0; background: none; color: var(--ap-muted); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.ap-textbtn { min-height: 44px; padding: 8px 4px; border: 0; background: none; color: var(--ap-muted); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Account: the logo to tap, the business, this phone, then version and Log out */
+.ap-me-pic { display: grid; justify-items: center; gap: 10px; margin: 4px 0 6px; text-align: center; }
+.ap-me-logo { position: relative; padding: 0; border: 0; border-radius: 50%; background: none; }
+.ap-me-pen { position: absolute; right: 0; bottom: 2px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  background: var(--ap-ink); color: #fff; box-shadow: 0 0 0 3px var(--ap-bg); }
+.ap-me-pen svg { width: 15px; height: 15px; }
+.ap-me-pic .ap-muted { font-size: 14px; }
+.ap-fields { display: grid; gap: 6px; }
+.ap-fields label { margin-top: 8px; font-size: 14px; font-weight: 600; }
+.ap-fields label:first-child { margin-top: 0; }
+.ap-fields :is(input, select) { width: 100%; height: 48px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--ap-surface);
+  box-shadow: inset 0 0 0 1px var(--ap-ring); color: var(--ap-ink); font: inherit; font-size: 16px; }
+.ap-fields :is(input, select):focus { outline: none; box-shadow: inset 0 0 0 2px var(--ap-ink); }
+.ap-fields .ap-actions { margin-top: 10px; }
+.ap-me-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 24px 4px 0; }
+.ap-me-foot .ap-logout { margin: 0; }
+.ap-me-foot p { min-width: 0; overflow-wrap: anywhere; }
+
+/* "Message deleted · Undo", above the tabs */
+.ap-toast { position: fixed; z-index: 46; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom)); translate: -50% 0; display: flex; align-items: center; gap: 14px;
+  width: max-content; max-width: calc(100% - 24px); min-height: 48px; padding: 6px 6px 6px 18px; border-radius: 14px; background: var(--ap-ink); color: #fff;
+  font-size: 14px; font-weight: 500; box-shadow: 0 14px 30px -14px rgb(12 12 13 / .6); animation: ap-pop .3s var(--ap-ease); }
+.ap-toast:not(:has(button:not([hidden]))) { padding-right: 18px; }
+.ap-toast button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: rgb(255 255 255 / .14); color: #fff; font-weight: 600; }
 
 /* Log in (AppLogin) */
 .ap.ap-login { display: grid; place-items: center; align-content: center; padding-bottom: max(24px, env(safe-area-inset-bottom)); }
@@ -187,8 +242,30 @@ body:has(> .ap), html:has(.ap) { background: #f6f6f7; color-scheme: light; }
 .ap-form .ap-btn { width: 100%; height: 46px; margin-top: 14px; font-size: 15px; }
 .ap-err { padding: 10px 12px; border-radius: 10px; background: var(--ap-red-soft); color: var(--ap-red); font-size: 14px; }
 
-/* The detail pane only exists on a computer */
-.ap-detail { display: none; }
+/* A row's details: a sheet from the bottom on a phone, the pane on the right
+   on a computer. */
+.ap-detail, .ap-scrim { display: none; }
+.ap-detail-close { position: absolute; top: 12px; right: 12px; }
+@media (max-width: 899.98px) {
+  .ap.has-detail .ap-scrim { position: fixed; z-index: 44; inset: 0; display: block; background: rgb(12 12 13 / .36); animation: ap-fade .25s ease; }
+  .ap.has-detail .ap-detail { position: fixed; z-index: 45; left: 0; right: 0; bottom: 0; display: block; max-height: 88dvh; overflow-y: auto;
+    padding: 28px max(20px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+    border-radius: 22px 22px 0 0; background: var(--ap-surface); box-shadow: 0 -20px 40px -20px rgb(12 12 13 / .4); animation: ap-up .32s var(--ap-ease); }
+  .ap.has-detail .ap-detail-idle { display: none; }
+  .ap-vm { display: grid; gap: 4px; padding-right: 40px; }
+  .ap-vm h2 { font-family: var(--ap-display); font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
+  .ap-vm-when, .ap-vm-option { color: var(--ap-muted); font-size: 15px; }
+  .ap-vm-option mark { padding: 2px 8px; border-radius: 6px; background: var(--ap-peach); color: var(--ap-ink); font-weight: 600; }
+  .ap-vm .ap-player { display: flex; align-items: center; gap: 14px; margin: 16px -40px 4px 0; padding: 14px; border-radius: 16px; background: var(--ap-soft); }
+  .ap-vm .ap-wave { display: flex; flex: 1; align-items: center; gap: 3px; min-width: 0; height: 40px; overflow: hidden; }
+  .ap-vm .ap-wave i { flex: 1 0 2px; max-width: 3px; min-height: 4px; border-radius: 3px; background: #cfcfd4; }
+  .ap-vm .ap-wave i.is-played { background: var(--c); }
+  .ap-vm .ap-time { color: var(--ap-muted); font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ap-vm form.ap-actions { margin: 14px -40px 0 0; }
+  .ap-vm-hint { margin-top: 14px; color: var(--ap-muted); font-size: 14px; }
+}
+@keyframes ap-up { from { translate: 0 40px; opacity: 0; } }
+@keyframes ap-fade { from { opacity: 0; } }
 
 /* ------------------------------------------------------------ call screen (phone) */
 
@@ -264,7 +341,7 @@ body:has(> .ap), html:has(.ap) { background: #f6f6f7; color-scheme: light; }
   .ap { display: grid; grid-template-columns: 248px minmax(0, 1fr); max-width: none; height: 100dvh; min-height: 0; padding: 0; overflow: hidden; }
   .ap-wide { display: inline; }
   .ap-narrow { display: none; }
-  .ap-top { display: none; }
+  .ap-top, .ap-tab-me { display: none !important; }
   .ap-side { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; padding: 22px 14px 16px; background: var(--ap-surface); border-right: 1px solid var(--ap-ring); }
   .ap-logo { display: block; width: auto; height: 24px; margin: 4px 10px 26px; align-self: flex-start; }
   .ap-tabs { position: static; display: flex; flex-direction: column; gap: 2px; padding: 0; background: none; border: 0; }
@@ -277,7 +354,7 @@ body:has(> .ap), html:has(.ap) { background: #f6f6f7; color-scheme: light; }
   .ap-count { position: static; min-width: 22px; height: 22px; margin-left: auto; padding: 0 7px; font-size: 12px; box-shadow: none; }
   .ap-acct { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: auto; padding: 10px; border: 0; border-radius: 12px; background: none; text-align: left; }
   .ap-acct:hover, .ap-acct[aria-current="true"] { background: var(--ap-soft); }
-  .ap-acct .ap-avatar { width: 36px; height: 36px; }
+  .ap-acct .ap-avatar { width: 40px; height: 40px; }
   .ap-acct-who { display: grid; min-width: 0; }
   .ap-acct-who b { overflow: hidden; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
   .ap-acct-who small { overflow: hidden; color: var(--ap-muted); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
@@ -291,6 +368,12 @@ body:has(> .ap), html:has(.ap) { background: #f6f6f7; color-scheme: light; }
   .is-split > .ap-head { padding: 0; }
   .is-split > .ap-box { grid-column: 1; margin: 0; }
   .ap-head { padding: 0 0 16px; }
+  #panel-calls > .ap-head { padding-right: 0; }
+  .is-split > .ap-chips, .is-split > .ap-filter-empty { grid-column: 1; margin: 0; }
+  .ap-detail { position: relative; }
+  .ap-detail-close { display: none; }
+  .ap:has(.ap-row.is-open) .ap-detail-close { display: grid; }
+  .ap-toast { bottom: 24px; left: calc(248px + (100% - 248px) / 2); }
   .ap-head p { font-size: 15px; }
 
   .ap-status { padding: 14px 14px 14px 20px; gap: 14px; }
@@ -299,7 +382,7 @@ body:has(> .ap), html:has(.ap) { background: #f6f6f7; color-scheme: light; }
   .ap-avail { display: none; }
   .ap-seg { display: flex; flex: none; padding: 4px; border-radius: 999px; background: var(--ap-surface); box-shadow: 0 0 0 1px var(--ap-green-ring); }
   .ap-status:not([data-mode="on"]) .ap-seg { box-shadow: 0 0 0 1px var(--ap-ring); }
-  .ap-seg button { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: none;
+  .ap-seg button { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: none;
     color: #3d3d42; font-size: 13.5px; font-weight: 600; }
   .ap-seg button:hover { background: var(--ap-soft); }
   .ap-seg svg { display: none; width: 14px; height: 14px; }
@@ -350,7 +433,7 @@ body:has(> .ap), html:has(.ap) { background: #f6f6f7; color-scheme: light; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ap-call, .ap-answer, .ap-call-state .ap-dot, .ap-room-alert, .ap-call.is-ringing .ap-face > i { animation: none; }
+  .ap-call, .ap-answer, .ap-call-state .ap-dot, .ap-room-alert, .ap-call.is-ringing .ap-face > i, .ap-toast, .ap-detail, .ap-scrim, .ap-status .ap-dot { animation: none !important; }
 }
 
 /* Answering from the lock screen: only the call shows (phone.js). */

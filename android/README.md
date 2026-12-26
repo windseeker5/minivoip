@@ -10,7 +10,9 @@ ring like a phone call (ringtone until answered, call screen over the lock scree
   `/app/calls/{id}/decline`.
 - `MainActivity`: the web view, microphone and camera (video calls, the meeting room), and `window.MinivoipAndroid`
   (start, settings, clearRing, callEnded, callStarted, callStopped, takeAnswer). Only our own pages get the microphone and camera. Over the lock
-  screen the page shows only the call, and Back leaves.
+  screen the page shows only the call, and Back leaves. File fields (the logo on the Account screen, a greeting's
+  sound file) open the phone's own picker (`onShowFileChooser`, since 0.6). On Android 15 and later the app is drawn
+  edge to edge: the page is padded by the status bar, the navigation bar and the keyboard (since 0.6).
 - `CallAlive`: a service with a quiet "On a call" notification while a call or a meeting is on (`callStarted`,
   `callStopped`): without it, Android cuts off the microphone when the screen locks, in the call and in the notes.
 - `Server`: posts with the web view's login cookie; starts Firebase with the settings from `GET /api/android/config`,

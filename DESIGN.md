@@ -300,21 +300,34 @@ calm white page), "exactly like proposed", so the app and the dashboard read as 
 
 - **Look:** the dashboard's: light grey ground #f6f6f7, white cards (16px radius, a 1px ring #e7e7ea), ink #0c0c0d,
   muted #66666c, Funnel Display for titles and Funnel Sans for text, pill buttons. Peach #ffe4d6 for a new message
-  and the caller's choice; orange #f46422 for the count of new messages; green for Available and Answer, amber for a
-  pause, red for missed calls, Decline and Hang up. Always light.
+  and the caller's choice; burnt orange #b8430f with white for the count of new messages (5:1, 12px); green for
+  Available and Answer, amber for a pause or a phone that won't ring, red for missed calls, Decline and Hang up.
+  Always light. Everything you tap is 44px or more.
 - **Plain words on every call:** "New message · 0:42" (then "Message" once played), "You talked · 4:18", "You
   declined", "Missed while you were away", "Missed call"; the second line "Chose “Book a room” · 9:36 PM". The
   dashboard's Latest calls uses the same words (`entryTitle`).
-- **Four tabs:** Calls, Messages (orange count of new ones), What callers hear ("Callers hear" on a phone), Room ("Meeting room" on a computer). The
-  account (ringing and notifications, install, Log out) opens from the round letter: top right on a phone, the
-  business name and email at the foot of the menu on a computer. `#voicemail` still opens Messages.
-- **Does my phone ring?** A band on top of Calls (`Availability`): green "You're available. Calls ring on this
-  computer and on your phone." ("on this phone" on a phone), amber "Paused until 3:04 PM. Callers can leave a
-  message.", white "You're off. Every call goes to a message." On a computer three buttons in the band (Available
-  with a check, Pause 1 hour, Off; the current one filled); on a phone "Change" and a menu. While away, calls go
-  straight to voicemail.
+- **Tabs** (Ken approved the critique's pictures, 2026-12-25, https://claude.ai/artifact/MixBtDzjwECdr6Giqbo38T):
+  Calls (the count of new messages), Greeting ("What callers hear" on a computer), Room (Premium only; Basic has
+  no Room tab), Account (the business's logo in small). The business's logo, or its initials, also sits top right
+  on the Calls screen and opens the account; on a computer the account stays at the foot of the menu. No Messages
+  tab: chips above the calls show All, Messages (with the count) or Missed. `#messages` and `#voicemail` open the
+  calls showing the messages.
+- **Account:** the logo big (104px) with a pencil: tap it to pick a picture, frame it in the same crop window as the
+  dashboard's (`logoCrop`, `logo.js`), and it changes everywhere in the app at once. "Your business": business
+  name, your name (callers see it: "Joe is on another call"), the notes' language on Premium; Save stays on the
+  page. "This phone": ringing with the app closed, Turn on ringing, Test it. Install only in a browser, or in the
+  Android app when an update is ready. At the foot the email, the Android app's version, and Log out.
+- **Does my phone ring?** A band on top of Calls (`Availability`), and it tells the truth: green "This phone rings.
+  Even when it's locked." ("You're available. Calls ring on this computer and on your phone." on a computer); amber
+  "Rings only while the app is open" with "Turn on ringing" when this device has no notifications; amber "Paused
+  until 3:04 PM. Callers can leave a message."; white "You're off. Every call goes to a message."; grey "Offline.
+  Reconnecting…" when the connection drops (no floating pill). On a computer three buttons in the band
+  (Available with a check, Pause 1 hour, Off; the current one filled); on a phone "Change" and a menu. While
+  away, calls go straight to voicemail.
 - **Lists:** one white card, the days (Today, Yesterday) inside it; round icons (peach for a new message, green for
-  talked, red for missed); an ink play button on messages.
+  talked, red for missed); an ink play button on messages, a chevron on calls. Every row opens: on a phone in a
+  sheet from the bottom (Back or ✕ closes it), with a message's big player and Delete. Delete goes at once, with
+  "Message deleted · Undo" for six seconds; nothing deletes from the list itself.
 - **Computer** (900 px and wider): a white menu on the left (248px), then the title and band across the page, the
   list (420px) and on the right the open message or a "Calls ring here" note. The message: when, "New message ·
   0:42", "The caller chose [Book a room]" on peach, a big player with the message's real voice drawn as bars that
@@ -332,7 +345,9 @@ calm white page), "exactly like proposed", so the app and the dashboard read as 
   choice, whose label reads oddly to the owner), and the picture is the business's logo cut into a circle on white
   (the minivoip mark without one), so it stays round where the desktop draws pictures square (Omarchy's mako).
   The browser adds the site's address under the title; a page can't remove it.
-- The Android app's own ring screen (`RingActivity`, native) still has look C.
+- The Android app's own ring screen (`RingActivity`, native) still has look C's layout, in the app's colours since
+  0.6. The Android app keeps the page between the status and navigation bars (Android 15 and later draw under
+  them) and opens the phone's own picker for file fields (the logo, a greeting's sound file).
 
 ## The stage: cameras, screens, whiteboard (2026-10-25)
 

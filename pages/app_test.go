@@ -38,7 +38,7 @@ func sampleApp() AppData {
 			{Outcome: "missed", At: at(26 * time.Hour), Voicemail: v2},
 			{Option: "Leave a message", At: at(30 * time.Hour), Voicemail: v3},
 		},
-		Voicemails:  []store.Voicemail{*v1, *v2, *v3},
+		Language:    store.English,
 		VapidKey:    "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U",
 		CallURL:     "voip.example.com/call/joesbnb",
 		RoomURL:     "https://voip.example.com/room/joesbnb",
@@ -61,7 +61,7 @@ func TestAppRenders(t *testing.T) {
 	d := sampleApp()
 	html := render(t, Phone(d))
 	for _, want := range []string{`data-tab="calls"`, `data-panel="me"`, `data-call-screen`, `data-push-state`,
-		"Missed while you were away", "You declined", "You talked", "New message", `data-tab="messages"`, "Chose “Book a room”", "4:18", "Yesterday", "Opens https://joesbnb.ca", `data-new`,
+		"Missed while you were away", "You declined", "You talked", "New message", `data-filter="voicemail"`, `data-tab="me"`, `action="/app/account"`, `data-logo-crop`, "Chose “Book a room”", "4:18", "Yesterday", "Opens https://joesbnb.ca", `data-new`,
 		`data-panel="room"`, "https://voip.example.com/room/joesbnb", `data-room-alert`} {
 		if !strings.Contains(html, want) {
 			t.Errorf("app is missing %q", want)
@@ -82,16 +82,13 @@ func TestAppRenders(t *testing.T) {
 	if got := render(t, Phone(d)); !strings.Contains(got, "Ana and 2 others are waiting in your meeting room") {
 		t.Error("the app doesn't say who waits in the meeting room")
 	}
-	// Basic: no video tools in calls; the Room tab says what Premium adds.
+	// Basic: no video tools in calls and no Room tab.
 	d.Line.Premium = false
 	basic := render(t, Phone(d))
-	for _, not := range []string{`data-action="camera"`, `data-action="board"`, `data-room-open`, `data-room-url`, `data-room-alert`, "/room/"} {
+	for _, not := range []string{`data-action="camera"`, `data-action="board"`, `data-room-open`, `data-room-url`, `data-room-alert`, "/room/", `data-tab="room"`, `name="language"`} {
 		if strings.Contains(basic, not) {
 			t.Errorf("a Basic app shows %q", not)
 		}
-	}
-	if !strings.Contains(basic, `data-room-locked`) || !strings.Contains(basic, "You're on Basic") {
-		t.Error("a Basic app's Room tab should say what Premium adds")
 	}
 }
 
@@ -104,7 +101,7 @@ func TestAppPreview(t *testing.T) {
 	}
 	d := sampleApp()
 	empty := d
-	empty.History, empty.Voicemails = nil, nil
+	empty.History = nil
 	basic := d
 	basic.Line.Premium = false
 	taking := d
@@ -115,7 +112,6 @@ func TestAppPreview(t *testing.T) {
 		"app-empty.html":   Phone(empty),
 		"app-basic.html":   Phone(basic),
 		"calls.html":       AppCalls(d.History),
-		"voicemails.html":  AppVoicemails(d.Voicemails),
 		"avail-on.html":    Availability(""),
 		"avail-pause.html": Availability(time.Now().Add(time.Hour).UTC().Format(time.DateTime)),
 		"avail-off.html":   Availability(store.Away),

@@ -2993,14 +2993,14 @@ func phoneSheet(email string) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 184, "</p><p class=\"mt-2 text-sm text-muted-foreground\">It opens Google Play. While minivoip is in testing, Google lets you in once Ken has your phone's Gmail address.</p></div></div><div class=\"sm:hidden\"><p class=\"mt-2 text-muted-foreground\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 184, "</p><p class=\"mt-2 text-sm text-muted-foreground\">The phone downloads the app. The first time, Android asks you to allow installs from your browser: allow it, then Install.</p></div></div><div class=\"sm:hidden\"><p class=\"mt-2 text-muted-foreground\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var134 string
-			templ_7745c5c3_Var134, templ_7745c5c3_Err = templ.JoinStringErrs("You get " + latestApp(version) + " It opens Google Play. While minivoip is in testing, Google lets you in once Ken has your phone's Gmail address.")
+			templ_7745c5c3_Var134, templ_7745c5c3_Err = templ.JoinStringErrs("You get " + latestApp(version) + " The first time, Android asks you to allow installs from your browser: allow it, then Install.")
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/dashboard.templ`, Line: 670, Col: 191}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pages/dashboard.templ`, Line: 670, Col: 173}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var134))
 			if templ_7745c5c3_Err != nil {

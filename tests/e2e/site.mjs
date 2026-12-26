@@ -291,7 +291,7 @@ try {
     check(guide.ok() && (await guide.text()).includes(words), `${path} is the setup guide`);
   }
   const appFile = await visitorSite.request.get(BASE + "/download/minivoip.apk", { maxRedirects: 0 });
-  check(appFile.status() === 302 && appFile.headers()["location"].startsWith("https://play.google.com/"), "the address it holds leads to the app on Google Play");
+  check(appFile.status() === 200 && appFile.headers()["content-type"] === "application/vnd.android.package-archive", "the address it holds downloads the signed app, no Google account needed");
   const landingPhone = await newPage(390, 844);
   await landingPhone.goto(BASE + "/");
   check(await landingPhone.isVisible("[data-android-link]") && !(await landingPhone.isVisible("[data-android-qr]")), "on a phone, a link instead of the QR code");

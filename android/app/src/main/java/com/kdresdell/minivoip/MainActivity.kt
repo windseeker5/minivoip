@@ -54,8 +54,12 @@ class MainActivity : Activity() {
         web.webViewClient = object : WebViewClient() {
             // Other sites open in the browser.
             override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
-                // "Update the app" / "Get the Android app": the app comes from Google Play.
-                if (req.url.path == "/download/minivoip.apk") { PlayStoreUpdate.start(this@MainActivity); return true }
+                // "Update the app": installed from Google Play, Play updates it;
+                // installed from the website's download, the browser downloads the new one.
+                if (req.url.path == "/download/minivoip.apk") {
+                    if (fromPlay()) PlayStoreUpdate.start(this@MainActivity) else browser(req.url)
+                    return true
+                }
                 if (req.url.host == Uri.parse(Server.base).host) return false
                 browser(req.url)
                 return true
@@ -140,6 +144,16 @@ class MainActivity : Activity() {
             loaded = true
             web.loadUrl(Server.base + "/app")
         }
+    }
+
+    // fromPlay says whether Google Play installed this app (the website's
+    // download is the other way in).
+    private fun fromPlay(): Boolean = try {
+        val who = if (Build.VERSION.SDK_INT >= 30) packageManager.getInstallSourceInfo(packageName).installingPackageName
+        else @Suppress("DEPRECATION") packageManager.getInstallerPackageName(packageName)
+        who == "com.android.vending"
+    } catch (e: Exception) {
+        false
     }
 
     // browser opens a web address outside the app; anything else is refused.

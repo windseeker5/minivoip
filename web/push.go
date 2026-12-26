@@ -117,12 +117,27 @@ func androidLatest() string {
 	return strings.TrimSpace(string(b))
 }
 
-// androidAPK is the Android app's address (every "Get the Android app" button and
-// the QR code): it sends people to the app on Google Play, the only place it comes
-// from (Play's private testing, family and friends). The address stays the same so
-// QR codes already shared keep working.
+// androidAPK is the Android app's address (every "Get the Android app" button,
+// the QR code and the app's own "Update"): the signed app file, data/android/
+// minivoip.apk, so testers install it from here with no Google account on a
+// list. Without the file it sends people to Google Play. The address stays the
+// same so QR codes already shared keep working.
 func (s *Server) androidAPK(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-cache")
+	path := filepath.Join("data", "android", "minivoip.apk")
+	if f, err := os.Open(path); err == nil {
+		defer f.Close()
+		if st, err := f.Stat(); err == nil && st.Size() > 0 {
+			name := "minivoip.apk"
+			if v := androidLatest(); v != "" {
+				name = "minivoip-" + v + ".apk"
+			}
+			w.Header().Set("Content-Type", "application/vnd.android.package-archive")
+			w.Header().Set("Content-Disposition", `attachment; filename="`+name+`"`)
+			http.ServeContent(w, r, name, st.ModTime(), f)
+			return
+		}
+	}
 	http.Redirect(w, r, s.playURL(), http.StatusFound)
 }
 

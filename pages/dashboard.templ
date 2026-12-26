@@ -663,11 +663,11 @@ templ phoneSheet(email string) {
 			<div>
 				<p class="font-semibold">Android</p>
 				<p class="mt-1 text-muted-foreground" data-phone-words>{ "Scan this with your phone's camera. You always get " + latestApp(version) }</p>
-				<p class="mt-2 text-sm text-muted-foreground">It opens Google Play. While minivoip is in testing, Google lets you in once Ken has your phone's Gmail address.</p>
+				<p class="mt-2 text-sm text-muted-foreground">The phone downloads the app. The first time, Android asks you to allow installs from your browser: allow it, then Install.</p>
 			</div>
 		</div>
 		<div class="sm:hidden">
-			<p class="mt-2 text-muted-foreground">{ "You get " + latestApp(version) + " It opens Google Play. While minivoip is in testing, Google lets you in once Ken has your phone's Gmail address." }</p>
+			<p class="mt-2 text-muted-foreground">{ "You get " + latestApp(version) + " The first time, Android asks you to allow installs from your browser: allow it, then Install." }</p>
 			@button.Button(button.Props{Href: "/download/minivoip.apk", Class: "mt-4 w-full " + pill, Attributes: templ.Attributes{"data-phone-download": ""}}) {
 				Download for Android
 			}

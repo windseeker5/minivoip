@@ -9,6 +9,9 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"minivoip/lines"
@@ -111,5 +114,34 @@ func TestAppLogo(t *testing.T) {
 	}
 	if l, _ := st.LineForAccount(u.AccountID); got.Logo != "/logo/"+l.Logo || l.Logo == "" {
 		t.Fatalf("answer %q, saved %q", got.Logo, l.Logo)
+	}
+}
+
+// The app's address hands out the signed app file when there is one, else
+// sends people to Google Play.
+func TestAndroidDownload(t *testing.T) {
+	s, _, h := testSite(t)
+	s.PlayURL = "https://play.google.com/apps/internaltest/1"
+	dir := t.TempDir()
+	wd, _ := os.Getwd()
+	os.Chdir(dir)
+	defer os.Chdir(wd)
+	get := func() *httptest.ResponseRecorder {
+		r := httptest.NewRequest("GET", "/download/minivoip.apk", nil)
+		r.RemoteAddr = "127.0.0.1:5000"
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		return w
+	}
+	if w := get(); w.Code != http.StatusFound || w.Header().Get("Location") != s.PlayURL {
+		t.Fatalf("no file: %d %s", w.Code, w.Header().Get("Location"))
+	}
+	os.MkdirAll(filepath.Join("data", "android"), 0o755)
+	os.WriteFile(filepath.Join("data", "android", "minivoip.apk"), []byte("PK fake app"), 0o644)
+	os.WriteFile(filepath.Join("data", "android", "version"), []byte("0.7\n"), 0o644)
+	w := get()
+	if w.Code != http.StatusOK || w.Header().Get("Content-Type") != "application/vnd.android.package-archive" ||
+		!strings.Contains(w.Header().Get("Content-Disposition"), "minivoip-0.7.apk") || w.Body.String() != "PK fake app" {
+		t.Fatalf("file: %d %v %q", w.Code, w.Header(), w.Body)
 	}
 }

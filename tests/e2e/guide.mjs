@@ -127,7 +127,7 @@ for (const [lang, path] of [["en", "/install"], ["fr", "/install?lang=fr"]]) {
 for (const [w, h, name] of [[1280, 900, "desk"], [390, 844, "phone"]]) {
   const { ctx, page } = await open(w, h, "/admin/promo", { permissions: ["clipboard-read", "clipboard-write"] });
   check(await overflow(page) <= 0, `admin ${name}: no sideways scroll`);
-  check(await page.isVisible("#invite >> text=Invite a tester") && await page.isVisible("#invite >> text=Google Play Console"), `admin ${name}: the "Invite a tester" steps, with Google Play's testers`);
+  check(await page.isVisible("#invite >> text=Invite a tester") && !(await page.isVisible("#invite >> text=Gmail")), `admin ${name}: the "Invite a tester" steps, no Gmail needed`);
   const want = (code, fr) => page.getAttribute(`#invite-${fr ? "fr" : "en"}-${code}`, "data-value");
   await page.click('[data-fresh-invite] [data-copy="invite-fr-JOE2026"]');
   check(await page.evaluate(() => navigator.clipboard.readText()) === await want("JOE2026", true), `admin ${name}: "Copy in French" copies the new code's invite`);

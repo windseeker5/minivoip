@@ -7,7 +7,6 @@ import (
 	"strconv"
 
 	"minivoip/calls"
-	"minivoip/pages"
 	"minivoip/store"
 )
 
@@ -81,16 +80,6 @@ func (s *Server) uploadVoicemail(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// voicemailFragment is the phone app's voicemail list alone, to refresh it.
-func (s *Server) voicemailFragment(w http.ResponseWriter, r *http.Request, u store.User) {
-	list, err := s.Store.Voicemails(u.AccountID)
-	if err != nil {
-		serverError(w, r, err)
-		return
-	}
-	render(w, r, pages.AppVoicemails(list))
-}
-
 // pathID is the number in an address like /voicemail/{id}/audio; 0 if it isn't one.
 func pathID(r *http.Request) int64 {
 	id, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
@@ -145,5 +134,9 @@ func (s *Server) voicemailRestore(w http.ResponseWriter, r *http.Request, u stor
 		serverError(w, r, err)
 		return
 	}
-	http.Redirect(w, r, "/dashboard/calls", http.StatusSeeOther)
+	back := "/dashboard/calls"
+	if r.FormValue("back") == "/app/calls" { // the app's Undo: its fresh call list
+		back = "/app/calls"
+	}
+	http.Redirect(w, r, back, http.StatusSeeOther)
 }

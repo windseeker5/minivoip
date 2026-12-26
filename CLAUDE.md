@@ -99,7 +99,7 @@ B&B and may become a SaaS.
   data is `pages.HomeTab` in `pages/dashboard_home.go`, its windows are native dialogs), `hear` + `menu.js` + `assets/css/hear.css` ("What callers hear", `/dashboard/menu`: the same
   form on the dashboard and in the app's tab, saved without leaving the page; recordings and sound files ("Upload a file": MP3, M4A, OGG, WebM, checked in the browser) upload to `POST /dashboard/prompt`, `store/prompts.go`; `peaks.js` reads a recording's voice bars), `calls` + `calls.js`
   (the Calls tab, `/dashboard/calls`: calls, messages and meetings with their notes, search and chips, `pages/calls.go`, rows from `store.Calls`; `voicemail.js` marks a message played, in the app too), `notes` + `note.js` (one note, `/dashboard/notes/{id}`, Premium: summary, transcript, next actions to tick, the Share window; `web/notes.go`), `NotePaper` + `paper.js` (the clean page for a PDF and for a private link, `/n/{token}`, `store/share.go`, `layouts.Paper`), `call` + `call.js` (visitor's call window `/call/{line}`) and `app` + `phone.js`
-  (the owner's app `/app`, login required: Calls, Messages, What callers hear and Room tabs, the account from the round letter; a side menu and a detail
+  (the owner's app `/app`, login required: Calls (with All / Messages / Missed chips), Greeting, Room (Premium) and Account tabs; the Account screen changes the logo, the names and the notes' language (`POST /app/account`, `POST /dashboard/logo` with `from=app`); a side menu and a detail
   pane on a computer; the incoming call screen).
 - The owner's app has its own plain CSS, `assets/css/app.css` (the dashboard's look, DESIGN.md "Owner app"); the
   visitor's call window has `assets/css/callscreen.css` (look A, white, DESIGN.md "Call window"; a shared screen or camera fills the window, `data-fill`, and the buttons fade out, `.is-idle` in `call.js`) and its own bare
@@ -159,7 +159,7 @@ B&B and may become a SaaS.
   setup guide. Ken's steps: `docs/admin-cheat-sheet.md`.
 - Testers' setup guide: `/install` (`?lang=fr` for French; `pages/guide.templ`, `gd-` styles in `assets/css/dash.css`,
   a Paper page with "Save as PDF"): the account, the computer (Windows, Linux), the Android phone, a first call. Linked
-  from the landing page's footer, the app's Install card and the dashboard's phone window. `node tests/e2e/guide.mjs`
+  from the landing page's footer, the app's Install card (in a browser) and the dashboard's phone window. `node tests/e2e/guide.mjs`
   checks it and the admin invites without the server, takes its pictures (`assets/guide/`) and prints the PDFs
   (`docs/tester-guide/`).
 - Fonts are served from this site: `assets/fonts/` and `assets/css/fonts.css`, never from Google.
@@ -168,7 +168,7 @@ B&B and may become a SaaS.
 - Sign up needs a promo code (`web.signup`): no free accounts until payments exist.
 - Plans: `account.plan` is `basic` or `premium` (`store.Plan`, `store.Billing`; sign up takes the promo code's plan). `lines.Line.Premium` gates video in calls (`call.templ`, `app.templ` leave out Camera, Screen and
   Whiteboard on Basic), the meeting room (`roomPage` 404s, `Rooms` gets `store.HasRoom`) and the dashboard's and
-  app's room panels. Basic owners see a "Premium" tag there; visitors never see an upsell.
+  app's Room tab (Basic has none). Basic owners see a "Premium" tag on the dashboard's room panel; visitors never see an upsell.
 - `android/`: the Android app (Kotlin, no Compose; see `android/README.md`): a web view on `/app` (the page finds it
   as `window.MinivoipAndroid` in `phone.js`), a service that keeps the microphone open when the screen locks during a call (`CallAlive`), plus a native ring (`CallService` gets the Firebase push, `Ring` shows a
   call notification with the ringtone and `RingActivity` over the lock screen; Answer opens `/app?answer=<call>`,

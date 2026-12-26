@@ -221,15 +221,25 @@ func (s *Server) saveBusiness(w http.ResponseWriter, r *http.Request, u store.Us
 		http.Redirect(w, r, "/dashboard/business?note=noname", http.StatusSeeOther)
 		return
 	}
-	if l.Greeting == lines.StarterGreeting(l.Business) {
-		l.Greeting = lines.StarterGreeting(name)
+	owner := l.Owner
+	if owner == "" || owner == l.Business {
+		owner = name // the owner's own name, set in the app, stays
 	}
-	l.Business, l.Owner = name, name
+	rename(&l, name, owner)
 	if err := s.Store.SaveMenu(u.AccountID, l); err != nil {
 		serverError(w, r, err)
 		return
 	}
 	http.Redirect(w, r, "/dashboard/business?note=named", http.StatusSeeOther)
+}
+
+// rename gives a line a new business name and owner's name. The starter
+// welcome says the business's name, so it follows.
+func rename(l *lines.Line, business, owner string) {
+	if l.Greeting == lines.StarterGreeting(l.Business) {
+		l.Greeting = lines.StarterGreeting(business)
+	}
+	l.Business, l.Owner = business, owner
 }
 
 // checkMenu returns what's wrong with a menu, in plain words, or "".

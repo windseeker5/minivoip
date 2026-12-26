@@ -265,7 +265,7 @@ func hearForm(l lines.Line, inApp bool) templ.Component {
 				return templ_7745c5c3_Err
 			}
 			if inApp {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "<button type=\"button\" class=\"hr-link\" data-tab=\"messages\">Messages</button>.")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "<button type=\"button\" class=\"hr-link\" data-tab=\"messages\">Calls</button>.")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

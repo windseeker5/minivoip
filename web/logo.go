@@ -2,6 +2,7 @@ package web
 
 import (
 	"bytes"
+	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
@@ -34,7 +35,12 @@ func logoFile(r *http.Request) ([]byte, error) {
 func (s *Server) uploadLogo(w http.ResponseWriter, r *http.Request, u store.User) {
 	r.Body = http.MaxBytesReader(w, r.Body, store.MaxLogoBytes+1<<20)
 	b, err := logoFile(r)
+	// The app's Account screen sends it from phone.js and stays put.
+	fromApp := r.FormValue("from") == "app"
 	switch {
+	case (errors.Is(err, store.ErrBadLogo) || err == nil && b == nil) && fromApp:
+		http.Error(w, store.ErrBadLogo.Error(), http.StatusUnprocessableEntity)
+		return
 	case errors.Is(err, store.ErrBadLogo) || err == nil && b == nil:
 		http.Redirect(w, r, "/dashboard/business?note=bad", http.StatusSeeOther)
 		return
@@ -44,6 +50,16 @@ func (s *Server) uploadLogo(w http.ResponseWriter, r *http.Request, u store.User
 	}
 	if err := s.Store.SetLogo(u.AccountID, bytes.NewReader(b)); err != nil {
 		serverError(w, r, err)
+		return
+	}
+	if fromApp {
+		l, err := s.Store.LineForAccount(u.AccountID)
+		if err != nil {
+			serverError(w, r, err)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]string{"logo": "/logo/" + l.Logo})
 		return
 	}
 	http.Redirect(w, r, "/dashboard/business?note=saved", http.StatusSeeOther)

@@ -14,7 +14,7 @@ type AppData struct {
 	Line       lines.Line
 	Email      string
 	History    []store.HistoryEntry
-	Voicemails []store.Voicemail
+	Language   store.Language // what Premium notes are written in
 	VapidKey   string
 	CallURL    string // "voip.example.com/call/joesbnb", for display
 	Devices    int    // devices with notifications on
@@ -252,6 +252,18 @@ templ icTrash() {
 	<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
 }
 
+templ icNext() {
+	<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+}
+
+templ icClose() {
+	<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+}
+
+templ icPencil() {
+	<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.4 3.6a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+}
+
 templ icHangup() {
 	<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 14.6c4.6-4.1 12.2-4.1 16.8 0 .6.5.7 1.4.2 2l-1.3 1.6c-.4.5-1.1.6-1.7.4l-2.6-1a1.4 1.4 0 0 1-.9-1.3v-1.7a10 10 0 0 0-4.2 0v1.7c0 .6-.4 1.1-.9 1.3l-2.6 1c-.6.2-1.3.1-1.7-.4l-1.3-1.6c-.5-.6-.4-1.5.2-2Z"></path></svg>
 }
@@ -268,7 +280,9 @@ templ Availability(until string) {
 	<div class="ap-status" data-avail-state data-mode={ mode } data-on={ strconv.FormatBool(on) } data-until={ pauseEnd(until) }>
 		<i class="ap-dot" aria-hidden="true"></i>
 		<p class="ap-status-text" role="status">
-			<span data-for="on"><b>You're available<span class="ap-wide">.</span></b> <span class="ap-wide">Calls ring on this computer and on your phone.</span><span class="ap-narrow">Calls ring on this phone.</span></span>
+			<span data-for="on"><b><span class="ap-wide">You're available.</span><span class="ap-narrow">This phone rings</span></b> <span class="ap-wide">Calls ring on this computer and on your phone.</span><span class="ap-narrow">Even when it's locked.</span></span>
+			<span data-for="open"><b><span class="ap-wide">Calls ring only while this window is open.</span><span class="ap-narrow">Rings only while the app is open</span></b> <button type="button" class="ap-linkbtn" data-tab="me">Turn on ringing</button></span>
+			<span data-for="offline"><b>Offline</b> Reconnecting…</span>
 			<span data-for="pause">
 				<b>
 					if mode == "pause" {
@@ -347,7 +361,7 @@ templ historyRow(e store.HistoryEntry) {
 						@icMissed()
 				}
 			</span>
-			<span class="ap-row-main">
+			<button type="button" class="ap-row-main" data-open data-title={ entryTitle(e) } data-len={ entryLength(e) } data-option={ e.Option } data-when={ when(e.At) }>
 				<span class="ap-row-title">
 					{ entryTitle(e) }
 					if l := entryLength(e); l != "" {
@@ -355,6 +369,9 @@ templ historyRow(e store.HistoryEntry) {
 					}
 				</span>
 				<span class="ap-row-sub">{ chose(e.Option) }{ clock(e.At) }</span>
+			</button>
+			<span class="ap-next" aria-hidden="true">
+				@icNext()
 			</span>
 		</li>
 	}
@@ -386,44 +403,6 @@ templ AppCalls(list []store.HistoryEntry) {
 	</div>
 }
 
-// AppVoicemails is the list of messages (also GET /app/voicemails).
-templ AppVoicemails(list []store.Voicemail) {
-	<div data-voicemails>
-		if len(list) == 0 {
-			<div class="ap-empty">
-				<span class="ap-empty-ico">
-					@icVoicemail()
-				</span>
-				<p class="ap-empty-title">No messages yet</p>
-				<p>When nobody answers, callers can leave a message. It shows up here.</p>
-			</div>
-		} else {
-			<div class="ap-list">
-				<ul class="ap-group">
-					for _, v := range list {
-						<li class="ap-row" data-kind="voicemail" data-voicemail={ idStr(v.ID) } data-len={ length(v) } data-option={ v.Option } data-when={ when(v.CreatedAt) }>
-							<span class="ap-ico">
-								@icVoicemail()
-							</span>
-							<button type="button" class="ap-row-main" data-open>
-								@messageTitle(v)
-								<span class="ap-row-sub">{ chose(v.Option) }{ when(v.CreatedAt) }</span>
-							</button>
-							<form method="post" action={ templ.SafeURL("/voicemail/" + idStr(v.ID) + "/delete") } class="ap-row-del">
-								<input type="hidden" name="back" value="/app#messages"/>
-								<button type="submit" class="ap-iconbtn" aria-label="Delete this message">
-									@icTrash()
-								</button>
-							</form>
-							@playButton(v, "Play message")
-						</li>
-					}
-				</ul>
-			</div>
-		}
-	</div>
-}
-
 // tab is one of the app's four places: in the menu on the left on a
 // computer, at the bottom on a phone.
 templ tab(name, label, short string) {
@@ -432,8 +411,6 @@ templ tab(name, label, short string) {
 			switch name {
 				case "calls":
 					@icPhone()
-				case "messages":
-					@icVoicemail()
 				case "menu":
 					@icMenu()
 				default:
@@ -446,19 +423,20 @@ templ tab(name, label, short string) {
 		} else {
 			<span>{ label }</span>
 		}
-		if name == "messages" {
+		if name == "calls" {
 			<span class="ap-count" data-vm-count hidden></span>
 		}
 	</button>
 }
 
 // Phone is the owner's app: /app, on the phone and the computer. Four tabs
-// (Calls, Messages, What callers hear, Room) in a menu on the left on a computer, at
-// the bottom on a phone; the account (ringing, install, log out) opens from
-// the round letter. On a computer a message opens on the right. An incoming
-// call takes the whole screen (the whole window on a computer). phone.js runs
-// it; data-show lists the call states each part appears in. Look: DESIGN.md
-// "Owner app" (the dashboard's look).
+// (Calls, What callers hear, Room on Premium, Account) in a menu on the left on
+// a computer, at the bottom on a phone; the business's logo (or initials) on
+// the Calls screen opens the account too. Calls holds the messages: chips show
+// All, Messages or Missed. Any row opens its details: on the right on a
+// computer, in a sheet from the bottom on a phone. An incoming call takes the
+// whole screen (the whole window on a computer). phone.js runs it; data-show
+// lists the call states each part appears in. Look: DESIGN.md "Owner app".
 templ Phone(d AppData) {
 	@layouts.Lean("minivoip", "") {
 		<link rel="stylesheet" href="/assets/css/fonts.css"/>
@@ -466,7 +444,6 @@ templ Phone(d AppData) {
 		<link rel="stylesheet" href="/assets/css/stage.css"/>
 		<link rel="stylesheet" href="/assets/css/hear.css"/>
 		<div class="ap" data-phone data-view="calls" data-premium={ strconv.FormatBool(d.Line.Premium) } data-notes={ strconv.FormatBool(d.Line.Notes) } data-android-latest={ d.Android } data-line={ d.Line.Name } data-business={ d.Line.Business } data-vapid={ d.VapidKey } data-ring={ strconv.Itoa(d.RingSeconds) } data-me-name={ ownerName(d.Line) } data-me-initials={ initials(ownerName(d.Line)) } data-me-logo={ logoURL(d.Line) }>
-			<div class="ap-offline" data-offline hidden role="status">Offline. Reconnecting…</div>
 			if d.Line.Premium {
 				<a class="ap-room-alert" href={ templ.SafeURL(d.RoomURL) } target="_blank" data-room-alert hidden={ len(d.RoomWaiting) == 0 } role="status">
 					<i class="ap-dot" aria-hidden="true"></i>
@@ -475,21 +452,29 @@ templ Phone(d AppData) {
 				</a>
 			}
 			<header class="ap-top">
-				<img src="/assets/brand/logo-minivoip.svg" alt="minivoip" width="121" height="22"/>
-				<button type="button" class="ap-avatar" data-tab="me" aria-label="Your account">{ firstLetter(d.Email) }</button>
+				<button type="button" class="ap-me" data-tab="me" aria-label="Your account">
+					@faceBadge(d.Line, d.Line.Business, "ap-avatar")
+				</button>
 			</header>
 			<aside class="ap-side">
 				<img class="ap-logo" src="/assets/brand/logo-minivoip.svg" alt="minivoip" width="132" height="24"/>
 				<nav class="ap-tabs" role="tablist" aria-label="minivoip">
 					@tab("calls", "Calls", "")
-					@tab("messages", "Messages", "")
-					@tab("menu", "What callers hear", "Callers hear")
-					@tab("room", "Meeting room", "Room")
+					@tab("menu", "What callers hear", "Greeting")
+					if d.Line.Premium {
+						@tab("room", "Meeting room", "Room")
+					}
+					<button type="button" class="ap-tab ap-tab-me" role="tab" data-tab="me" aria-controls="panel-me" aria-selected="false">
+						<span class="ap-tab-ico">
+							@faceBadge(d.Line, d.Line.Business, "ap-avatar is-mini")
+						</span>
+						<span>Account</span>
+					</button>
 				</nav>
 				<button type="button" class="ap-acct" data-tab="me">
-					<span class="ap-avatar" aria-hidden="true">{ firstLetter(d.Email) }</span>
+					@faceBadge(d.Line, d.Line.Business, "ap-avatar")
 					<span class="ap-acct-who">
-						<b>{ d.Line.Business }</b>
+						<b data-business-name>{ d.Line.Business }</b>
 						<small>{ d.Email }</small>
 					</span>
 					<span class="ap-sr">Your account</span>
@@ -501,18 +486,15 @@ templ Phone(d AppData) {
 						<h1>Calls</h1>
 					</header>
 					@Availability(d.Line.AwayUntil)
-					<div class="ap-box" data-calls-box>
+					<div class="ap-chips" role="group" aria-label="Show" data-filters>
+						<button type="button" data-filter="all" aria-pressed="true">All</button>
+						<button type="button" data-filter="voicemail" aria-pressed="false">Messages <span class="ap-count" data-vm-chip hidden></span></button>
+						<button type="button" data-filter="missed" aria-pressed="false">Missed</button>
+					</div>
+					<div class="ap-box" data-calls-box data-show-kind="all">
 						@AppCalls(d.History)
 					</div>
-				</section>
-				<section class="ap-panel is-split" id="panel-messages" role="tabpanel" data-panel="messages" hidden>
-					<header class="ap-head">
-						<h1>Messages</h1>
-						<p>What callers left when nobody answered.</p>
-					</header>
-					<div class="ap-box" data-voicemail-box>
-						@AppVoicemails(d.Voicemails)
-					</div>
+					<p class="ap-empty ap-filter-empty" data-filter-empty hidden></p>
 				</section>
 				<section class="ap-panel" id="panel-menu" role="tabpanel" data-panel="menu" hidden>
 					@hearForm(d.Line, true)
@@ -522,12 +504,12 @@ templ Phone(d AppData) {
 						<button type="button" class="ap-btn" data-copy>Copy</button>
 					</div>
 				</section>
-				<section class="ap-panel" id="panel-room" role="tabpanel" data-panel="room" hidden>
-					<header class="ap-head">
-						<h1>Meeting room</h1>
-						<p>Video meetings with your customers, in the browser.</p>
-					</header>
-					if d.Line.Premium {
+				if d.Line.Premium {
+					<section class="ap-panel" id="panel-room" role="tabpanel" data-panel="room" hidden>
+						<header class="ap-head">
+							<h1>Meeting room</h1>
+							<p>Video meetings with your customers, in the browser.</p>
+						</header>
 						<h2 class="ap-day">Your room link</h2>
 						<div class="ap-card ap-link">
 							<span class="ap-link-url" data-room-url>{ d.RoomURL }</span>
@@ -545,48 +527,81 @@ templ Phone(d AppData) {
 							<li class="ap-row"><span class="ap-key">2</span><span class="ap-row-main"><span class="ap-row-title">They wait for you</span><span class="ap-row-sub ap-wrap">This app tells you when someone is waiting.</span></span></li>
 							<li class="ap-row"><span class="ap-key">3</span><span class="ap-row-main"><span class="ap-row-title">Open the room</span><span class="ap-row-sub ap-wrap">Talk, turn cameras on, show your screen, draw on the whiteboard. Up to 4 people.</span></span></li>
 						</ul>
-					} else {
-						<div class="ap-card ap-locked" data-room-locked>
-							<p class="ap-locked-tag">Premium</p>
-							<p class="ap-locked-text">Your own room for video meetings, plus a camera, screen sharing and a whiteboard in your calls. Up to 4 people, nothing to install.</p>
-							<p class="ap-locked-sub">You're on Basic. Premium opens after the beta.</p>
-						</div>
-					}
-				</section>
-				<section class="ap-panel" id="panel-me" role="region" aria-label="Your account" data-panel="me" hidden>
+					</section>
+				}
+				<section class="ap-panel" id="panel-me" role="tabpanel" aria-label="Your account" data-panel="me" hidden>
 					<header class="ap-head">
-						<h1>Your account</h1>
-						<p>{ d.Line.Business } · { d.Email }</p>
+						<h1>Account</h1>
 					</header>
-					<h2 class="ap-day">Ringing</h2>
+					<form method="post" action="/dashboard/logo" enctype="multipart/form-data" class="ap-me-pic" data-app-logo>
+						<input type="hidden" name="from" value="app"/>
+						<input type="file" id="app-logo" name="logo" accept={ logoAccept } class="ap-sr" tabindex="-1" aria-hidden="true" data-logo-input data-logo-submit/>
+						<button type="button" class="ap-me-logo" data-logo-pick="app-logo" aria-label="Change your logo">
+							@faceBadge(d.Line, d.Line.Business, "ap-avatar is-big")
+							<span class="ap-me-pen" aria-hidden="true">
+								@icPencil()
+							</span>
+						</button>
+						<p class="ap-muted" data-logo-note>Tap the picture to change it. Callers see it when they call.</p>
+						<p class="ap-err" data-logo-error role="alert" hidden></p>
+					</form>
+					<h2 class="ap-day">Your business</h2>
+					<form method="post" action="/app/account" class="ap-card ap-fields" data-app-account>
+						<label for="me-business">Business name</label>
+						<input id="me-business" name="business" value={ d.Line.Business } maxlength="100" required autocomplete="organization"/>
+						<label for="me-owner">Your name</label>
+						<input id="me-owner" name="owner" value={ ownerName(d.Line) } maxlength="100" autocomplete="given-name"/>
+						<p class="ap-muted ap-small">Callers see it: “<span data-owner-hint>{ ownerName(d.Line) }</span> is on another call.”</p>
+						if d.Line.Premium {
+							<label for="me-language">Language of your notes</label>
+							<select id="me-language" name="language">
+								<option value="fr" selected?={ d.Language == store.French }>Français</option>
+								<option value="en" selected?={ d.Language != store.French }>English</option>
+							</select>
+						}
+						<div class="ap-actions">
+							<button type="submit" class="ap-btn is-ink">Save</button>
+							<span class="ap-muted ap-small" data-account-note role="status"></span>
+						</div>
+					</form>
+					<h2 class="ap-day"><span class="ap-narrow">This phone</span><span class="ap-wide">This device</span></h2>
 					<div class="ap-card ap-setting" data-push>
 						<p class="ap-setting-title">Ring when the app is closed</p>
 						<p class="ap-muted" data-push-state>Checking this device…</p>
 						<p class="ap-muted" data-push-ios hidden>On iPhone: tap Share, then “Add to Home Screen”. Open minivoip from that icon and turn notifications on there.</p>
 						<div class="ap-actions">
-							<button type="button" class="ap-btn is-ink" data-push-on hidden>Turn on notifications</button>
-							<button type="button" class="ap-btn" data-push-test hidden>Send a test</button>
+							<button type="button" class="ap-btn is-ink" data-push-on hidden>Turn on ringing</button>
+							<button type="button" class="ap-btn" data-push-test hidden>Test it</button>
 							<button type="button" class="ap-textbtn" data-push-off hidden>Turn off on this device</button>
 						</div>
 						<p class="ap-muted ap-small">{ plural(d.Devices, "device has", "devices have") } notifications on. This device: <span data-conn>connecting…</span></p>
 					</div>
-					<h2 class="ap-day">Install</h2>
-					<div class="ap-card ap-setting" data-install>
-						<p class="ap-setting-title" data-install-title>Put minivoip on this device</p>
-						<p class="ap-muted" data-install-text>Install the app to open it from your home screen or dock, in its own window.</p>
-						<div class="ap-actions">
-							<button type="button" class="ap-btn is-ink" data-install-btn hidden>Install minivoip</button>
-							<a class="ap-btn is-ink" href="/download/minivoip.apk" data-android-get hidden>Get the Android app</a>
-							<a class="ap-btn is-ink" href="/download/minivoip.apk" data-android-update hidden>Update the app</a>
+					<div data-install-box>
+						<h2 class="ap-day">Install</h2>
+						<div class="ap-card ap-setting" data-install>
+							<p class="ap-setting-title" data-install-title>Put minivoip on this device</p>
+							<p class="ap-muted" data-install-text>Install the app to open it from your home screen or dock, in its own window.</p>
+							<div class="ap-actions">
+								<button type="button" class="ap-btn is-ink" data-install-btn hidden>Install minivoip</button>
+								<a class="ap-btn is-ink" href="/download/minivoip.apk" data-android-get hidden>Get the Android app</a>
+								<a class="ap-btn is-ink" href="/download/minivoip.apk" data-android-update hidden>Update the app</a>
+							</div>
+							<p class="ap-muted ap-small" data-install-guide-line><a href="/install" target="_blank" rel="noopener" data-install-guide>The setup guide, step by step</a>: computer and Android phone.</p>
 						</div>
-						<p class="ap-muted ap-small"><a href="/install" target="_blank" rel="noopener" data-install-guide>The setup guide, step by step</a>: computer and Android phone.</p>
 					</div>
-					<form method="post" action="/logout" class="ap-logout">
-						<input type="hidden" name="next" value="/app"/>
-						<button type="submit" class="ap-btn">Log out</button>
-					</form>
+					<div class="ap-me-foot">
+						<p class="ap-muted ap-small">{ d.Email }<span data-app-version></span></p>
+						<form method="post" action="/logout" class="ap-logout">
+							<input type="hidden" name="next" value="/app"/>
+							<button type="submit" class="ap-btn">Log out</button>
+						</form>
+					</div>
 				</section>
-				<aside class="ap-detail" aria-label="Details">
+				<div class="ap-scrim" data-detail-close aria-hidden="true"></div>
+				<aside class="ap-detail" aria-label="Details" data-detail>
+					<button type="button" class="ap-iconbtn ap-detail-close" data-detail-close aria-label="Close">
+						@icClose()
+					</button>
 					<div class="ap-detail-idle" data-detail-idle>
 						<span class="ap-empty-ico">
 							@icPhone()
@@ -611,13 +626,18 @@ templ Phone(d AppData) {
 							<i class="ap-progress" data-vm-bar hidden></i>
 						</div>
 						<form method="post" class="ap-actions" data-vm-delete>
-							<input type="hidden" name="back" value="/app#messages"/>
+							<input type="hidden" name="back" value="/app/calls"/>
 							<button type="submit" class="ap-btn is-red">
 								@icTrash()
 								Delete
 							</button>
 						</form>
 						<p class="ap-vm-hint">Callers are asked to say their name and phone number in the message.</p>
+					</div>
+					<div class="ap-vm" data-detail-call hidden>
+						<p class="ap-vm-when" data-call-when></p>
+						<h2 data-call-what></h2>
+						<p class="ap-vm-option" data-call-option></p>
 					</div>
 				</aside>
 			</main>
@@ -675,11 +695,17 @@ templ Phone(d AppData) {
 					</div>
 				</div>
 			</div>
+			<div class="ap-toast" data-toast hidden role="status">
+				<span data-toast-text></span>
+				<button type="button" data-undo hidden>Undo</button>
+			</div>
+			@logoCrop()
 			<audio data-remote autoplay playsinline></audio>
 		</div>
 		<script src="/assets/js/voicemail.js" defer></script>
 		<script src="/assets/js/meet.js" defer></script>
 		<script src="/assets/js/recorder.js" defer></script>
 		<script src="/assets/js/phone.js" defer></script>
+		<script src="/assets/js/logo.js" defer></script>
 	}
 }
